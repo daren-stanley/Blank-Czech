@@ -1,0 +1,230 @@
+{
+ "id": "village",
+ "name": "Lhota",
+ "w": 32,
+ "h": 28,
+ "start": {
+  "x": 15,
+  "y": 15,
+  "dir": "down"
+ },
+ "ground": [
+  "................................",
+  "................................",
+  "...............==...............",
+  "...............==...............",
+  "...............==...............",
+  "...............==...............",
+  "...............==...............",
+  "...............==.......=.......",
+  "......=........==...............",
+  "......=........==...............",
+  "......=....::::::::::...........",
+  "......=....::::::::::...........",
+  "......=....::::::::::...........",
+  "...========::::::::::========...",
+  "...========::::::::::========...",
+  "......=....::::::::::...........",
+  "...........::::::::::...........",
+  "...........::::::::::...........",
+  "...............==...............",
+  "...............==......=........",
+  "....=========================...",
+  "...............==...............",
+  "...............==....~~~~~~~~...",
+  "...............==...~~~~~~~~~...",
+  "...............==...~~~~~~~~~...",
+  "...............==....~~~~~~~~...",
+  "...............==.....~~~~~~....",
+  "...............==..............."
+ ],
+ "deco": [
+  "tTTtTTtTTtTTtTTtTTtTTtTTtTTtTTtT",
+  "TTtTTtTTtTTtTTtTTtTTtTTtTTtTTtTT",
+  "TtTT T TT TTTTT   TTr  T T TTTTt",
+  "tT f      f      s            tT",
+  "TT f      f *                 TT",
+  "Tt f      f        T          Tt",
+  "tT f      f  b                tT",
+  "TT f      f         b         TT",
+  "Tt f**   bf                   Tt",
+  "tT fffgffff                  rtT",
+  "TT          L       l         TT",
+  "Tt  *             W  k        Tt",
+  "tT       * *        sk        tT",
+  "TT                            TT",
+  "Tt                            Tt",
+  "tTr  s              *         tT",
+  "TT fffgffff n      n          TT",
+  "Tt f    xxfl               c  Tt",
+  "tT fh     f                c  tT",
+  "TT ffffffff        *          TT",
+  "Tt                            Tt",
+  "tT        * T      s       * btT",
+  "TT *    *         b          rTT",
+  "Tt         T b   s            Tt",
+  "tT   T *     r    b           tT",
+  "TT             FF   b         TT",
+  "TtTTtTTtTTtTTtT  TTtTTtTTtTTtTTt",
+  "tTTtTTtTTtTTtTT  TtTTtTTtTTtTTtT"
+ ],
+ "buildings": [
+  {
+   "id": "dum",
+   "kind": "house",
+   "x": 4,
+   "y": 3,
+   "w": 6,
+   "h": 5,
+   "door": [
+    6,
+    7
+   ],
+   "roof": "red",
+   "wall": "white",
+   "door_say": "[Zamčeno|Locked|zamčeno=locked]."
+  },
+  {
+   "id": "kaple",
+   "kind": "chapel",
+   "x": 22,
+   "y": 2,
+   "w": 5,
+   "h": 5,
+   "door": [
+    24,
+    6
+   ],
+   "roof": "grey",
+   "wall": "white",
+   "door_say": "[Kaple je zavřená|The chapel is closed|kaple=chapel (feminine) · je=is · zavřená=closed (feminine, matches kaple)]."
+  },
+  {
+   "id": "hospoda",
+   "kind": "inn",
+   "x": 22,
+   "y": 8,
+   "w": 7,
+   "h": 5,
+   "door": [
+    25,
+    12
+   ],
+   "roof": "red",
+   "wall": "yellow",
+   "sign": "U Lípy",
+   "door_say": "[Zavřeno|Closed|zavřeno=closed (neuter: 'it is closed')]. [Otevíráme brzy|We open soon|otevíráme=we open (otevírat · my) · brzy=soon]."
+  },
+  {
+   "id": "obchod",
+   "kind": "shop",
+   "x": 21,
+   "y": 15,
+   "w": 6,
+   "h": 4,
+   "door": [
+    23,
+    18
+   ],
+   "roof": "brown",
+   "wall": "white",
+   "sign": "Obchod",
+   "door_say": "[Zavřeno|Closed|zavřeno=closed (neuter: 'it is closed')]."
+  }
+ ],
+ "signs": [
+  {
+   "x": 17,
+   "y": 3,
+   "say": "[Lhota|Lhota (the village)|Lhota=a common Czech village name]"
+  },
+  {
+   "x": 5,
+   "y": 15,
+   "say": "[Cvičiště|Training yard|cvičit=to practise · -iště=place for it]"
+  },
+  {
+   "x": 17,
+   "y": 23,
+   "say": "[Do lesa|To the forest|do=to, into (+ genitive) · lesa=forest (les → lesa after do)] ↓"
+  },
+  {
+   "x": 20,
+   "y": 12,
+   "say": "[Náves|Village green|náves=the green at the heart of a Czech village (feminine)]"
+  },
+  {
+   "x": 19,
+   "y": 21,
+   "say": "[Rybník|Pond|rybník=fish pond, from ryba 'fish' (masculine)]"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "horakova",
+   "x": 17,
+   "y": 12,
+   "dir": "down",
+   "wander": 0
+  },
+  {
+   "id": "pepik",
+   "x": 14,
+   "y": 15,
+   "dir": "down",
+   "wander": 2
+  },
+  {
+   "id": "hostinsky",
+   "x": 26,
+   "y": 13,
+   "dir": "down",
+   "wander": 1
+  },
+  {
+   "id": "prodavacka",
+   "x": 24,
+   "y": 19,
+   "dir": "down",
+   "wander": 0
+  },
+  {
+   "id": "karel",
+   "x": 7,
+   "y": 18,
+   "dir": "down",
+   "wander": 1
+  },
+  {
+   "id": "rybar",
+   "x": 22,
+   "y": 21,
+   "dir": "down",
+   "wander": 0
+  },
+  {
+   "id": "myslivec",
+   "x": 16,
+   "y": 24,
+   "dir": "up",
+   "wander": 0
+  },
+  {
+   "id": "kocka",
+   "x": 8,
+   "y": 8,
+   "dir": "down",
+   "wander": 0
+  },
+  {
+   "id": "pes",
+   "x": 28,
+   "y": 14,
+   "dir": "down",
+   "wander": 1
+  }
+ ],
+ "items": {
+  "F": "[Kmen|A tree trunk|kmen=trunk, log (masculine)]. [Tudy ne|Not this way|tudy=this way · ne=no]."
+ }
+}

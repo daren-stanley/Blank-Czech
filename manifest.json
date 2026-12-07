@@ -1,12 +1,12 @@
 {
-  "name": "Czech Championship",
-  "short_name": "Czech GP",
+  "name": "Vzpomínky",
+  "short_name": "Vzpomínky",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0d1015",
-  "theme_color": "#11457e",
+  "orientation": "any",
+  "background_color": "#10131c",
+  "theme_color": "#10131c",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}

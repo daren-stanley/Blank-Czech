@@ -1,0 +1,335 @@
+/* Vzpomínky – pixel art drawn in code (16 x 16 tiles). Our own designs. */
+"use strict";
+const T = 16;
+const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.imageSmoothingEnabled = false; return [c, x]; };
+function hash(x, y, s = 0) {
+  let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+const P = (c, col, x, y, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+/* filled circle-ish blob with outline */
+function blob(c, cx, cy, rx, ry, fill, line) {
+  for (let y = -ry - 1; y <= ry + 1; y++) for (let x = -rx - 1; x <= rx + 1; x++) {
+    const d = (x * x) / ((rx + .5) * (rx + .5)) + (y * y) / ((ry + .5) * (ry + .5));
+    const dO = (x * x) / ((rx + 1.5) * (rx + 1.5)) + (y * y) / ((ry + 1.5) * (ry + 1.5));
+    if (d <= 1) P(c, fill, cx + x, cy + y); else if (line && dO <= 1) P(c, line, cx + x, cy + y);
+  }
+}
+const COL = {
+  ol: "#1c1622",
+  grass: "#5da349", grassD: "#4c8d3b", grassL: "#74b95a",
+  dirt: "#c9a86b", dirtD: "#ab8b52", dirtL: "#dcc08a",
+  stone: "#9a958a", stoneL: "#a9a498", stoneLL: "#b8b3a6", stoneD: "#858075",
+  water: "#3b74c4", waterL: "#6aa6e6", waterD: "#2a5596", foam: "#cfe6ff",
+  leaf: "#2f7d3a", leafL: "#4aa04a", leafLL: "#6cbc5a", leafD: "#1f5a2c",
+  pine: "#23663a", pineL: "#3a8a4a", pineD: "#16472a",
+  bark: "#6a4a30", barkD: "#4a3220", wood: "#a0703e", woodD: "#6a4426", woodL: "#c2925a",
+  straw: "#d8b84a", strawD: "#a8882a"
+};
+
+/* ---------------- ground ---------------- */
+const isPathCh = ch => ch === "=" || ch === ":";
+function drawGround(c, map, x, y, frame) {
+  const X = x * T, Y = y * T, ch = map.ground[y][x];
+  const at = (ax, ay) => (ay < 0 || ay >= map.h || ax < 0 || ax >= map.w) ? "." : map.ground[ay][ax];
+  // grass under everything
+  P(c, COL.grass, X, Y, T, T);
+  for (let i = 0; i < 7; i++) {
+    const r = hash(x, y, i), q = hash(x, y, i + 20);
+    P(c, r < .5 ? COL.grassD : COL.grassL, X + (q * 15 | 0), Y + (hash(x, y, i + 40) * 15 | 0));
+  }
+  if (hash(x, y, 99) < .25) { const tx = X + 3 + (hash(x, y, 98) * 9 | 0), ty = Y + 4 + (hash(x, y, 97) * 8 | 0); P(c, COL.grassD, tx, ty + 1); P(c, COL.grassD, tx + 2, ty + 1); P(c, COL.grassD, tx + 1, ty + 2); }
+  if (ch === "=") {
+    P(c, COL.dirt, X, Y, T, T);
+    for (let i = 0; i < 5; i++) P(c, hash(x, y, i + 5) < .5 ? COL.dirtD : COL.dirtL, X + (hash(x, y, i + 60) * 15 | 0), Y + (hash(x, y, i + 70) * 15 | 0));
+    fringe(c, x, y, X, Y, (ax, ay) => isPathCh(at(ax, ay)) || at(ax, ay) === "~");
+  } else if (ch === ":") {
+    P(c, COL.stoneD, X, Y, T, T);
+    for (let r = 0; r < 4; r++) {
+      const off = ((y * 4 + r) % 2) * 3;
+      for (let sx = -off; sx < T; sx += 6) {
+        const sh = hash(x * 7 + sx, y * 5 + r, 3);
+        const x0 = Math.max(0, sx), x1 = Math.min(T, sx + 5);
+        if (x1 > x0) { P(c, sh < .45 ? COL.stone : sh < .93 ? COL.stoneL : COL.stoneLL, X + x0, Y + r * 4, x1 - x0, 3); }
+      }
+    }
+    fringe(c, x, y, X, Y, (ax, ay) => isPathCh(at(ax, ay)));
+  } else if (ch === "~") {
+    P(c, COL.water, X, Y, T, T);
+    for (let i = 0; i < 3; i++) {
+      const wy = (hash(x, y, i + 1) * 13 | 0) + 1, wx = ((hash(x, y, i + 9) * 12 | 0) + frame * 2) % 12;
+      P(c, COL.waterL, X + wx, Y + wy, 4, 1);
+    }
+    const land = (ax, ay) => at(ax, ay) !== "~";
+    if (land(x, y - 1)) { P(c, COL.waterD, X, Y, T, 3); P(c, COL.foam, X, Y + 3, T, 1); }
+    if (land(x, y + 1)) P(c, COL.foam, X, Y + 15, T, 1);
+    if (land(x - 1, y)) { P(c, COL.waterD, X, Y, 2, T); P(c, COL.foam, X + 2, Y, 1, T); }
+    if (land(x + 1, y)) { P(c, COL.foam, X + 13, Y, 1, T); P(c, COL.waterD, X + 14, Y, 2, T); }
+  }
+}
+/* jagged grass edge where a path meets grass */
+function fringe(c, x, y, X, Y, same) {
+  const g = (px, py) => P(c, COL.grass, px, py);
+  for (let i = 0; i < T; i++) {
+    const r = hash(x, y, i + 200);
+    if (!same(x, y - 1)) { g(X + i, Y); if (r < .5) g(X + i, Y + 1); }
+    if (!same(x, y + 1)) { g(X + i, Y + 15); if (r > .6) g(X + i, Y + 14); }
+    if (!same(x - 1, y)) { g(X, Y + i); if (r < .4) g(X + 1, Y + i); }
+    if (!same(x + 1, y)) { g(X + 15, Y + i); if (r > .55) g(X + 14, Y + i); }
+  }
+}
+
+/* ---------------- small deco baked into the ground ---------------- */
+function drawDeco(c, map, x, y) {
+  const X = x * T, Y = y * T, ch = map.deco[y][x];
+  const at = (ax, ay) => (ay < 0 || ay >= map.h || ax < 0 || ax >= map.w) ? " " : map.deco[ay][ax];
+  if (ch === "*") {
+    const cols = ["#e8484f", "#f2d04e", "#f4f0f0", "#b06ad8"];
+    for (let i = 0; i < 4; i++) {
+      const fx = X + 2 + (hash(x, y, i + 30) * 11 | 0), fy = Y + 2 + (hash(x, y, i + 35) * 11 | 0);
+      P(c, COL.grassD, fx, fy + 2); P(c, cols[(hash(x, y, i) * 4) | 0], fx - 1, fy, 3, 1); P(c, cols[(hash(x, y, i) * 4) | 0], fx, fy - 1, 1, 3); P(c, "#f6e27a", fx, fy);
+    }
+  } else if (ch === "b") {
+    blob(c, X + 8, Y + 9, 6, 5, "#3f8a3a", COL.leafD); blob(c, X + 6, Y + 7, 2, 1, "#5aaa4a"); P(c, "#d84a4a", X + 10, Y + 10); P(c, "#d84a4a", X + 5, Y + 11);
+  } else if (ch === "r") {
+    blob(c, X + 8, Y + 10, 6, 4, "#8a8a92", "#3e3e48"); blob(c, X + 6, Y + 9, 2, 1, "#aeaeb6");
+  } else if (ch === "f" || ch === "g") {
+    if (ch === "g") { P(c, COL.woodD, X + 0, Y + 4, 3, 11); P(c, COL.woodD, X + 13, Y + 4, 3, 11); return; }
+    const fen = (ax, ay) => "fg".includes(at(ax, ay));
+    if (fen(x - 1, y) || fen(x + 1, y)) {
+      P(c, "rgba(0,0,0,.18)", X, Y + 14, T, 2);
+      P(c, COL.wood, X, Y + 6, T, 2); P(c, COL.wood, X, Y + 10, T, 2); P(c, COL.woodD, X, Y + 8, T, 1); P(c, COL.woodD, X, Y + 12, T, 1);
+      P(c, COL.woodD, X + 6, Y + 3, 4, 12); P(c, COL.woodL, X + 7, Y + 3, 2, 10);
+    } else {
+      P(c, "rgba(0,0,0,.18)", X + 9, Y, 2, T);
+      P(c, COL.wood, X + 6, Y, 2, T); P(c, COL.woodD, X + 8, Y, 1, T);
+      P(c, COL.woodD, X + 5, Y + 4, 5, 8); P(c, COL.woodL, X + 6, Y + 4, 3, 6);
+    }
+  } else if (ch === "n") {
+    P(c, "rgba(0,0,0,.2)", X + 1, Y + 12, 14, 2);
+    P(c, COL.woodD, X + 2, Y + 9, 2, 4); P(c, COL.woodD, X + 12, Y + 9, 2, 4);
+    P(c, COL.wood, X + 1, Y + 7, 14, 3); P(c, COL.woodL, X + 1, Y + 7, 14, 1);
+    P(c, COL.wood, X + 1, Y + 3, 14, 2); P(c, COL.woodD, X + 1, Y + 5, 14, 1); P(c, COL.woodD, X + 2, Y + 3, 1, 4); P(c, COL.woodD, X + 13, Y + 3, 1, 4);
+  } else if (ch === "h") {
+    blob(c, X + 8, Y + 9, 7, 6, COL.straw, COL.strawD);
+    for (let i = 0; i < 5; i++) P(c, COL.strawD, X + 3 + i * 2, Y + 6 + (i % 2) * 3, 1, 3);
+  } else if (ch === "k") {
+    P(c, "rgba(0,0,0,.2)", X + 3, Y + 14, 11, 2);
+    P(c, COL.ol, X + 3, Y + 2, 10, 13); P(c, "#8a5a30", X + 4, Y + 3, 8, 11); P(c, "#a8744a", X + 5, Y + 3, 3, 11);
+    P(c, "#3a3a44", X + 4, Y + 5, 8, 1); P(c, "#3a3a44", X + 4, Y + 11, 8, 1); P(c, "#6a4426", X + 4, Y + 2, 8, 2);
+  } else if (ch === "c") {
+    P(c, "rgba(0,0,0,.2)", X + 2, Y + 14, 13, 2);
+    P(c, COL.ol, X + 2, Y + 3, 12, 12); P(c, "#b08048", X + 3, Y + 4, 10, 10);
+    P(c, "#7a5228", X + 3, Y + 8, 10, 1); P(c, "#7a5228", X + 7, Y + 4, 1, 10); P(c, "#cf9e62", X + 3, Y + 4, 10, 1);
+  } else if (ch === "s") {
+    P(c, "rgba(0,0,0,.2)", X + 6, Y + 14, 5, 2);
+    P(c, COL.barkD, X + 7, Y + 8, 2, 7);
+    P(c, COL.ol, X + 1, Y + 2, 14, 8); P(c, "#c09858", X + 2, Y + 3, 12, 6); P(c, "#d8b070", X + 2, Y + 3, 12, 1);
+    P(c, "#6a4a2a", X + 4, Y + 5, 8, 1); P(c, "#6a4a2a", X + 4, Y + 7, 6, 1);
+  } else if (ch === "x") {
+    P(c, "rgba(0,0,0,.2)", X + 4, Y + 14, 8, 2);
+    P(c, COL.barkD, X + 7, Y + 6, 2, 9); P(c, COL.barkD, X + 2, Y + 7, 12, 2);
+    blob(c, X + 8, Y + 9, 3, 3, COL.straw, COL.strawD); blob(c, X + 8, Y + 3, 2, 2, "#e8d8a8", COL.strawD);
+    P(c, "#c83a3a", X + 7, Y + 9, 2, 2);
+  } else if (ch === "F") {
+    const left = at(x - 1, y) !== "F", right = at(x + 1, y) !== "F";
+    P(c, "rgba(0,0,0,.22)", X, Y + 13, T, 3);
+    P(c, COL.ol, X, Y + 3, T, 11); P(c, COL.bark, X, Y + 4, T, 9); P(c, "#8a6440", X, Y + 5, T, 2); P(c, COL.barkD, X, Y + 10, T, 2);
+    for (let i = 1; i < T; i += 5) P(c, COL.barkD, X + i, Y + 6, 2, 1);
+    if (left) { blob(c, X + 2, Y + 8, 2, 4, "#c9a066", COL.ol); P(c, "#8a6440", X + 2, Y + 8); }
+    if (right) { blob(c, X + 13, Y + 8, 2, 4, "#c9a066", COL.ol); P(c, "#8a6440", X + 13, Y + 8); }
+    if (left) { P(c, COL.leafD, X + 6, Y + 1, 3, 3); P(c, COL.leafL, X + 7, Y + 1, 1, 1); }
+  }
+}
+
+/* ---------------- tall sprites (drawn y-sorted) ---------------- */
+const SPR = {};
+function makeSprites() {
+  let [c, x] = mk(16, 24); // deciduous tree
+  P(x, "rgba(0,0,0,.25)", 2, 20, 12, 3);
+  P(x, COL.ol, 5, 14, 6, 9); P(x, COL.bark, 6, 14, 4, 9); P(x, COL.barkD, 8, 15, 1, 7);
+  blob(x, 8, 8, 7, 7, COL.leaf, COL.leafD); blob(x, 6, 6, 3, 3, COL.leafL); blob(x, 5, 5, 1, 1, COL.leafLL);
+  P(x, COL.leafD, 9, 11, 3, 1); P(x, COL.leafD, 11, 9, 1, 2);
+  SPR.T = c;
+  [c, x] = mk(16, 24); // pine
+  P(x, "rgba(0,0,0,.25)", 3, 21, 10, 2);
+  P(x, COL.barkD, 7, 18, 2, 5);
+  for (let i = 0; i < 4; i++) { const top = 1 + i * 4, half = 2 + i * 2; for (let r = 0; r < 6; r++) { const w = Math.min(half, 1 + r); P(x, r === 5 ? COL.pineD : COL.pine, 8 - w, top + r, w * 2, 1); P(x, COL.pineL, 8 - w, top + r, 1, 1); } }
+  SPR.t = c;
+  [c, x] = mk(32, 44); // big linden on the green
+  P(x, "rgba(0,0,0,.25)", 3, 38, 26, 5);
+  P(x, COL.ol, 12, 26, 8, 17); P(x, COL.bark, 13, 26, 6, 17); P(x, COL.barkD, 16, 28, 1, 13); P(x, COL.barkD, 11, 41, 3, 2); P(x, COL.barkD, 18, 41, 3, 2);
+  blob(x, 16, 15, 15, 13, COL.leaf, COL.leafD); blob(x, 11, 10, 6, 5, COL.leafL); blob(x, 9, 8, 2, 2, COL.leafLL); blob(x, 22, 14, 3, 3, COL.leafL);
+  P(x, COL.leafD, 18, 22, 6, 1); P(x, COL.leafD, 6, 18, 4, 1);
+  SPR.L = c;
+  [c, x] = mk(16, 28); // lamp
+  P(x, "rgba(0,0,0,.25)", 5, 26, 7, 2);
+  P(x, "#2a2a34", 7, 8, 2, 19); P(x, "#2a2a34", 5, 25, 6, 2);
+  P(x, COL.ol, 4, 1, 8, 8); P(x, "#f6dc7a", 5, 3, 6, 5); P(x, "#fff4c0", 6, 4, 2, 2); P(x, "#2a2a34", 4, 0, 8, 2);
+  SPR.l = c;
+  [c, x] = mk(16, 26); // well
+  P(x, "rgba(0,0,0,.25)", 1, 23, 15, 3);
+  P(x, COL.woodD, 2, 3, 2, 18); P(x, COL.woodD, 12, 3, 2, 18);
+  P(x, COL.ol, 0, 0, 16, 5); P(x, "#a8432e", 1, 1, 14, 3); P(x, "#c8604a", 1, 1, 14, 1);
+  P(x, COL.woodD, 4, 7, 8, 1); P(x, "#5a5a62", 7, 8, 1, 6); P(x, "#8a5a30", 6, 13, 3, 3);
+  P(x, COL.ol, 1, 15, 14, 10); P(x, COL.stone, 2, 16, 12, 8); P(x, COL.stoneL, 2, 16, 12, 2);
+  for (let i = 0; i < 3; i++) P(x, COL.stoneD, 3 + i * 4, 19, 3, 1); P(x, "#1d2c4a", 4, 17, 8, 1);
+  SPR.W = c;
+}
+
+/* ---------------- buildings ---------------- */
+const ROOF = { red: ["#b5452f", "#87301f", "#d0624a"], brown: ["#8a5a34", "#62401f", "#a8744a"], grey: ["#5a6070", "#3e4350", "#767c8c"] };
+const WALL = { white: ["#ece3cf", "#c9bea6"], yellow: ["#e8cf86", "#c4a960"] };
+function drawBuilding(b) {
+  const over = b.kind === "chapel" ? 22 : 6;
+  const [c, x] = mk(b.w * T, b.h * T + over);
+  const R = (b.h - 2) * T + over, Wd = b.w * T, [rb, rd, rl] = ROOF[b.roof], [wb, wd] = WALL[b.wall];
+  const dx = (b.door[0] - b.x) * T;
+  // wall
+  P(x, COL.ol, 0, R, Wd, 2 * T); P(x, wb, 1, R, Wd - 2, 2 * T - 1); P(x, wd, 1, R + 2 * T - 5, Wd - 2, 4);
+  P(x, "#8a857a", 1, R + 2 * T - 4, Wd - 2, 3);
+  // windows (skip door column)
+  for (let tx = 0; tx < b.w; tx++) {
+    if (tx * T === dx || (b.kind === "shop" && Math.abs(tx * T - dx) === T)) continue;
+    if (tx % 2 === (b.w % 2 ? 1 : 0) || b.w <= 4) {
+      const wx = tx * T + 4, wy = R + 7;
+      P(x, "#3a7a4a", wx - 3, wy - 1, 2, 11); P(x, "#3a7a4a", wx + 9, wy - 1, 2, 11);
+      P(x, COL.ol, wx - 1, wy - 1, 10, 11); P(x, "#f3e6bf", wx, wy, 8, 9); P(x, "#2d4a78", wx + 1, wy + 1, 6, 7);
+      P(x, "#5a7ab0", wx + 1, wy + 1, 2, 2); P(x, "#f3e6bf", wx + 4, wy + 1, 1, 7); P(x, "#f3e6bf", wx + 1, wy + 4, 6, 1);
+      P(x, "#7a4a28", wx - 1, wy + 10, 10, 2); P(x, "#e8484f", wx, wy + 9, 2, 1); P(x, "#f2d04e", wx + 4, wy + 9, 2, 1); P(x, "#e8484f", wx + 7, wy + 9, 1, 1);
+    }
+  }
+  // door
+  P(x, "#8a857a", dx + 2, R + T + 1, 12, 15); P(x, COL.ol, dx + 3, R + T + 2, 10, 14);
+  P(x, "#7a4a28", dx + 4, R + T + 3, 8, 13); P(x, "#5a361c", dx + 7, R + T + 3, 1, 13); P(x, "#f2c14e", dx + 10, R + T + 9, 1, 2);
+  P(x, "#5a361c", dx + 4, R + T + 3, 8, 1);
+  // roof
+  const roofTop = over;
+  P(x, COL.ol, 0, roofTop, Wd, R - roofTop + 2);
+  for (let y = roofTop + 1; y < R; y++) {
+    const band = (y - roofTop - 1) % 4;
+    P(x, band === 3 ? rd : rb, 1, y, Wd - 2, 1);
+    if (band !== 3) for (let sx = ((((y - roofTop) / 4) | 0) % 2) * 3 + 1; sx < Wd - 1; sx += 6) P(x, rd, sx, y, 1, 1);
+  }
+  P(x, rl, 1, roofTop + 1, Wd - 2, 2); P(x, rd, 1, R - 1, Wd - 2, 2); P(x, "rgba(0,0,0,.28)", 1, R + 1, Wd - 2, 2);
+  P(x, rl, 1, roofTop + 1, 2, R - roofTop - 1); P(x, rd, Wd - 3, roofTop + 1, 2, R - roofTop - 1);
+  if (b.kind !== "chapel") { // chimney
+    const cx = Wd - 22; P(x, COL.ol, cx, roofTop - 5, 8, 12); P(x, "#a04a3a", cx + 1, roofTop - 4, 6, 10); P(x, "#c0604a", cx + 1, roofTop - 4, 6, 2); P(x, "#2a2a30", cx + 1, roofTop - 6, 6, 2);
+  }
+  if (b.kind === "inn") { // hanging sign with a mug
+    const sx = dx - 13, sy = R + 6;
+    P(x, "#2a2a34", sx + 1, sy - 2, 12, 1); P(x, COL.ol, sx, sy, 12, 11); P(x, "#c09858", sx + 1, sy + 1, 10, 9);
+    P(x, "#f2c14e", sx + 3, sy + 3, 5, 6); P(x, "#fff6e0", sx + 3, sy + 2, 5, 2); P(x, "#f2c14e", sx + 8, sy + 4, 1, 3);
+  }
+  if (b.kind === "shop") { // striped awning + bread sign
+    const ax = dx - T, aw = 3 * T, ay = R + 1;
+    for (let i = 0; i < aw; i += 4) P(x, (i / 4) % 2 ? "#f4f0e8" : "#c8323a", ax + i, ay, 4, 7);
+    P(x, "rgba(0,0,0,.25)", ax, ay + 7, aw, 2);
+    const sx = dx + T + 2, sy = R + T + 2;
+    P(x, COL.ol, sx, sy, 12, 10); P(x, "#c09858", sx + 1, sy + 1, 10, 8); blob(x, sx + 6, sy + 5, 3, 2, "#c98a3a", "#7a4a1a");
+  }
+  if (b.kind === "chapel") { // tower with a cross
+    const tx = dx + 2, tw = 12, ttop = 8;
+    P(x, COL.ol, tx - 1, ttop, tw + 2, R - ttop + 12); P(x, wb, tx, ttop + 1, tw, R - ttop + 10); P(x, wd, tx + tw - 3, ttop + 1, 3, R - ttop + 10);
+    for (let r = 0; r < 8; r++) P(x, r === 7 ? rd : "#4a5060", tx + 6 - r * .8, ttop - 7 + r, r * 1.6 + 1, 1);
+    P(x, "#f2c14e", tx + 5, 0, 2, 6); P(x, "#f2c14e", tx + 3, 2, 6, 1);
+    blob(x, tx + 6, ttop + 8, 2, 2, "#2d4a78", COL.ol); P(x, "#5a7ab0", tx + 5, ttop + 7);
+  }
+  return { canvas: c, over };
+}
+
+/* ---------------- characters ---------------- */
+/* letters: o outline, h hair, s skin, e eye, c shirt, d shirt shade, w belt, p trousers, b boots */
+const TPL = {
+  down: [
+    "................", ".....oooooo.....", "....ohhhhhho....", "...ohhhhhhhho...",
+    "...ohhsssshho...", "...ohsessesho...", "...osssssssso...", "....osssssso....",
+    "...occcccccco...", "..ocdccccccdco..", "..osdccccccdso..", "...owwwwwwwwo...",
+    "...oppppppppo...", "...opppoopppo...", "...obbo..obbo...", "...oooo..oooo..."],
+  up: [
+    "................", ".....oooooo.....", "....ohhhhhho....", "...ohhhhhhhho...",
+    "...ohhhhhhhho...", "...ohhhhhhhho...", "...ohhhhhhhho...", "....ohhhhhho....",
+    "...occcccccco...", "..ocdccccccdco..", "..osdccccccdso..", "...owwwwwwwwo...",
+    "...oppppppppo...", "...opppoopppo...", "...obbo..obbo...", "...oooo..oooo..."],
+  right: [
+    "................", ".....oooooo.....", "....ohhhhhho....", "...ohhhhhhhho...",
+    "...ohhhhsssso...", "...ohhhssseso...", "...ohhsssssso...", "....ohsssso.....",
+    "....occcccco....", "....occcccco....", "....occsscco....", "....owwwwwwo....",
+    "....oppppppo....", "....oppppppo....", "....obbo.obbbo..", "....oooo.ooooo.."]
+};
+const STEP = {
+  down: { 14: "...obbo..oooo...", 15: "...oooo........." },
+  up: { 14: "...obbo..oooo...", 15: "...oooo........." },
+  right: { 13: "...oppo..oppo...", 14: "..obbo....obbbo.", 15: "..oooo....ooooo." }
+};
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  r = Math.max(0, Math.min(255, r * f | 0)); g = Math.max(0, Math.min(255, g * f | 0)); b = Math.max(0, Math.min(255, b * f | 0));
+  return "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+}
+function charGrid(look, dir, step) {
+  const base = dir === "left" ? "right" : dir;
+  let g = TPL[base].map(r => r.split(""));
+  if (step) for (const [row, s] of Object.entries(STEP[base])) g[row] = s.split("");
+  const set = (x, y, v) => { if (g[y] && x >= 0 && x < 16) g[y][x] = v; };
+  if (look.long) for (let y = 4; y <= 9; y++) {
+    if (base === "right") { if (g[y][3] === "o" || g[y][4] === "o") { set(3, y, "h"); set(2, y, "o"); } }
+    else { set(3, y, "h"); set(2, y, "o"); set(12, y, "h"); set(13, y, "o"); }
+  }
+  if (look.dress) for (let y = 11; y <= 13; y++) for (let x = 0; x < 16; x++) if ("wp".includes(g[y][x])) g[y][x] = "D";
+  if (look.apron) {
+    const xs = base === "right" ? [7, 10] : base === "down" ? [5, 10] : null;
+    if (xs) for (let y = 9; y <= 13; y++) for (let x = xs[0]; x <= xs[1]; x++) if ("cdwpsD".includes(g[y][x])) g[y][x] = "A";
+  }
+  if (look.beard && base !== "up") {
+    const xs = base === "right" ? [7, 10] : [5, 10];
+    for (const y of look.beard === "full" ? [6, 7] : [6]) for (let x = xs[0]; x <= xs[1]; x++) if (g[y][x] === "s" && !(look.beard !== "full" && (x === xs[0] || x === xs[1]))) g[y][x] = "B";
+    if (look.beard === "full" && base === "down") { set(4, 6, "B"); set(11, 6, "B"); }
+  }
+  if (look.scarf) { // headscarf over grey hair, knotted under the chin
+    for (let y = 1; y <= 9; y++) for (let x = 0; x < 16; x++) if (g[y][x] === "h" && (y <= 3 || base === "up" || x <= 4 || x >= 11)) g[y][x] = "H";
+    if (base !== "up") { set(3, 6, "H"); set(12, 6, "H"); set(7, 8, "H"); set(8, 8, "H"); }
+  }
+  if (look.hat) {
+    const rows = { 0: ".....oooooo.....", 1: "....oHHHHHHo....", 2: "....oHHHHHHo....", 3: "..ooHHHHHHHHoo.." };
+    for (const [r, s] of Object.entries(rows)) g[r] = s.split("");
+    if (look.feather) { set(10, 0, "o"); set(11, 0, "F"); set(11, 1, "F"); set(12, 0, "o"); }
+  }
+  if (look.kid) { g.splice(12, 1); g.splice(9, 1); g.unshift(new Array(16).fill(".")); g.unshift(new Array(16).fill(".")); }
+  if (dir === "left") g = g.map(r => r.slice().reverse());
+  return g;
+}
+const charCache = {};
+function charSprite(id, look, dir, step) {
+  const key = id + dir + (step ? 1 : 0);
+  if (charCache[key]) return charCache[key];
+  const [c, x] = mk(16, 16);
+  const col = {
+    o: COL.ol, e: COL.ol, h: look.hair, s: look.skin || "#f0c8a0", c: look.shirt, d: shade(look.shirt, .78),
+    w: shade(look.pants, .7), p: look.pants, b: look.boots || "#4a3020", D: look.dress || look.pants,
+    A: "#f2efe6", B: look.beardCol || look.hair, H: look.hatCol || "#7a6a3a", F: "#d84a3a"
+  };
+  const g = charGrid(look, dir, step);
+  g.forEach((row, y) => row.forEach((ch, xx) => { if (ch !== "." && col[ch]) P(x, col[ch], xx, y); }));
+  return (charCache[key] = c);
+}
+/* animals – small, drawn with blobs */
+function animalSprite(kind, frame) {
+  const key = kind + frame; if (charCache[key]) return charCache[key];
+  const [c, x] = mk(16, 16);
+  P(x, "rgba(0,0,0,.2)", 3, 14, 10, 2);
+  if (kind === "kocka") {
+    blob(x, 8, 11, 4, 3, "#8a8a96", COL.ol); blob(x, 8, 6, 3, 3, "#9a9aa6", COL.ol);
+    P(x, COL.ol, 4, 1, 2, 3); P(x, COL.ol, 10, 1, 2, 3); P(x, "#9a9aa6", 5, 3, 1, 1); P(x, "#9a9aa6", 10, 3, 1, 1);
+    P(x, frame ? "#6a6a74" : "#e8d84a", 6, 6); P(x, frame ? "#6a6a74" : "#e8d84a", 10, 6); P(x, "#e88aa0", 8, 7);
+    P(x, "#6a6a74", 6, 10, 1, 3); P(x, "#6a6a74", 9, 10, 1, 3);
+    P(x, COL.ol, 12, 10 + frame, 1, 4); P(x, "#8a8a96", 13, 9 + frame, 1, 3);
+  } else {
+    blob(x, 8, 11, 5, 3, "#a8703a", COL.ol); blob(x, 8, 6, 3, 3, "#b8804a", COL.ol);
+    P(x, "#6a4020", 4, 4, 2, 5); P(x, "#6a4020", 10, 4, 2, 5); P(x, COL.ol, 7, 6); P(x, COL.ol, 9, 6); P(x, COL.ol, 8, 8);
+    P(x, "#f2efe6", 7, 10, 3, 3); P(x, "#c83a3a", 7, 9, 3, 1);
+    P(x, "#a8703a", 13 - frame, 7, 1, 4);
+  }
+  return (charCache[key] = c);
+}
