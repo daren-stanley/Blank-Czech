@@ -33,15 +33,28 @@
   <div id="tOpts"></div>
 </div>
 
+<div id="battle" class="screen hidden">
+  <div class="bTop"><canvas id="bArt" width="80" height="48"></canvas></div>
+  <div class="bRow"><b id="bName"></b><span id="bTopic"></span></div>
+  <div class="bar mon"><i id="bMonHp"></i></div>
+  <div class="bRow hero"><span>Daren</span><div class="bar"><i id="bHeroHp"></i></div><span id="bHpTxt"></span><span id="bCombo"></span></div>
+  <div id="bQ" class="box"></div>
+  <div id="bNote"></div>
+  <div id="bOpts"></div>
+  <div class="bActs"><button id="bPotion" class="tool">🧪 <span>0</span></button><button id="bSay" class="tool">🔊</button><button id="bFlee" class="tool">🏃 Utéct<small>flee</small></button></div>
+</div>
+
 <div id="gloss" class="hidden"></div>
 <div id="menu" class="screen hidden"></div>
 <div id="title" class="screen"></div>
 
 <script src="js/core.js"></script>
 <script src="js/art.js"></script>
+<script src="js/questions.js"></script>
 <script src="js/npcs.js"></script>
 <script src="js/talk.js"></script>
 <script src="js/world.js"></script>
+<script src="js/battle.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

@@ -119,3 +119,87 @@ const NPCS = {
   pes: { name: "pes", role: "the inn's dog", animal: "pes", first: [{ s: "[Haf haf|Woof woof|haf=woof – Czech dogs say haf]!" }], again: [["[Haf|Woof]!"]] }
 };
 const HERO = { hair: "#6a4228", skin: "#f0c8a0", shirt: "#3a6ab8", pants: "#33384a", boots: "#4a3020" };
+
+/* ---------- quests: dialogue that depends on progress ---------- */
+const NO_THANKS = { t: "Ne, děkuju.", ok: true, then: [{ s: "[Dobře|OK]. [Na shledanou|Goodbye]!" }] };
+NPCS.karel.quest = () => {
+  if (!S.flags.talked_karel) return null;
+  const again = !!S.flags.sword;
+  return [{ ask: again ? "[Ahoj|Hi]! [Chceš zase trénovat|Do you want to train again|chceš=you want (chtít · ty) · zase=again · trénovat=to train]?"
+                       : "[Ahoj, Darene|Hi, Daren]! [Chceš trénovat|Do you want to train|chceš=you want (chtít · ty) · trénovat=to train]?", o: [
+    { t: "Ano, chci!", ok: true, then: [
+      { s: "[Výborně|Excellent]! [Tady je panák|Here's the dummy|tady=here · je=is · panák=dummy (masculine)]. [Odpověz správně a udeříš|Answer correctly and you'll strike|odpověz=answer! (to ty) · správně=correctly · udeříš=you'll hit (udeřit · ty)]!" },
+      { do: "train" }] },
+    { t: "Ne, díky.", ok: true, then: [{ s: "[Tak příště|Next time, then|tak=so, then · příště=next time]!" }] },
+    { t: "Ano, chceš!", react: "[Já|Me]? [Já už trénuju|I already train|už=already · trénuju=I train (trénovat · já)]! [A ty|And you]?",
+      rule: `chtít is irregular: ${C("chci")} = I want, ${C("chceš")} = you want (ty).` }] }];
+};
+NPCS.myslivec.quest = () => {
+  if (S.flags.forestOpen || !S.flags.sword) return null;
+  return [
+    { s: "[Stůjte|Stop|stůjte=stop! (said to vy)]! [Les je nebezpečný|The forest is dangerous|les=forest (masculine) · je=is · nebezpečný=dangerous (masculine, matches les)]." },
+    { ask: "[Máte meč|Have you got a sword|máte=you have (mít · vy) · meč=sword (masculine)]?", o: [
+      { t: "Ano, mám meč.", ok: true },
+      { t: "Ano, máte meč.", react: "[Já ne|Not me]. [Vy|You]!", rule: `${C("mám")} = I have. ${C("máte")} = you have (vy).` },
+      { t: "Ano, jsem meč.", react: "[Vy jste meč|You are a sword]? [Ha ha|Ha ha]!", rule: `'Have' is mít, not být: ${C("Mám meč")}.` }] },
+    { s: "[Dřevěný meč|A wooden sword|dřevěný=wooden (masculine)]? [No dobře|Well, all right]. [Odklidím ten kmen|I'll move that log|odklidím=I'll clear away (odklidit · já) · ten=that (masculine) · kmen=log, trunk]." },
+    { do: "openForest" },
+    { s: "[Buďte opatrný|Be careful|buďte=be! (said to vy) · opatrný=careful (masculine)]! [Příšery v lese mluví česky|The monsters in the forest speak Czech|příšery=monsters · v lese=in the forest · mluví=they speak (mluvit · oni) · česky=in Czech]." }
+  ];
+};
+NPCS.myslivec.againFn = () => S.flags.forestOpen ? [
+  ["[Bludičky jsou u bažiny|The wisps are by the bog|bludičky=will-o'-the-wisps · jsou=are (být · oni) · u bažiny=by the bog (u + genitive)]."],
+  ["[Hejkal bydlí za potokem|The howler lives beyond the stream|bydlí=lives (bydlet · on) · za potokem=beyond the stream (za + instrumental)]."],
+  ["[Skřítci jsou všude|Goblins are everywhere|skřítci=goblins (plural of skřítek) · všude=everywhere]!"]] : NPCS.myslivec.again;
+NPCS.hostinsky.quest = () => {
+  if (!S.flags.forestOpen) return null;
+  if (S.flags.houbyQuest && !S.flags.houbyDone && S.items.houby >= 3) return [
+    { ask: "[Dobrý den|Hello]! [Máte ty houby|Have you got the mushrooms|máte=you have (mít · vy) · ty=those (plural) · houby=mushrooms]?", o: [
+      { t: "Ano, mám tři houby.", ok: true },
+      { t: "Ano, mám tři houba.", react: "[Tři houba|Three mushroom]? [Hm|Hm]…", rule: `After 2, 3 and 4 the noun goes plural: ${C("tři houby")}.` },
+      { t: "Ano, máte tři houby.", react: "[Já|Me]? [Ne|No], [vy|you]!", rule: `${C("mám")} = I have. ${C("máte")} = you have (vy).` }] },
+    { s: "[Výborně|Excellent]! [Tady je třicet korun|Here are thirty crowns|tady=here · je=is · třicet=thirty · korun=crowns (after 5 and up: genitive plural)]." },
+    { do: "houbyReward" },
+    { s: "[Brzy otevřeme restauraci|We'll open the restaurant soon|brzy=soon · otevřeme=we'll open (otevřít · my) · restauraci=restaurant (accusative: restaurace → restauraci)]!" }];
+  if (!S.flags.houbyQuest) return [
+    { s: "[Dobrý den|Hello]! [Potřebuju tři houby|I need three mushrooms|potřebuju=I need (potřebovat · já) · tři=three · houby=mushrooms (after 2, 3, 4: plural)]." },
+    { ask: "[Přinesete mi je z lesa|Will you bring them to me from the forest|přinesete=you'll bring (přinést · vy) · mi=to me · je=them · z lesa=from the forest]?", o: [
+      { t: "Ano, přinesu.", ok: true },
+      { t: "Ano, přinesete.", react: "[Já|Me]? [Ne|No], [vy|you]!", rule: `-u = I (${C("přinesu")}), -ete = you, vy (${C("přinesete")}).` },
+      { t: "Ano, mám.", react: "[Už je máte|You've got them already]? [Kde|Where]?", rule: `He asked about the future. ${C("Přinesu")} = I'll bring (them).` }] },
+    { s: "[Děkuju|Thank you]! [Houby rostou v lese|Mushrooms grow in the forest|houby=mushrooms · rostou=grow (růst · ony) · v lese=in the forest]." },
+    { do: "houbyQuest" }];
+  if (S.hp < S.maxHp) return [
+    { ask: "[Jste unavený|Are you tired|jste=you are (být · vy) · unavený=tired (masculine)]? [Pokoj stojí deset korun|A room costs ten crowns|pokoj=room (masculine) · stojí=costs (stát · on) · deset korun=ten crowns]." , o: [
+      { t: "Ano, prosím.", ok: true, then: [{ do: "rest" }, { s: "[Dobrou noc|Good night|dobrou noc=good night (accusative: dobrá noc → dobrou noc)]!" }] },
+      NO_THANKS,
+      { t: "Ano, jsem unavená.", react: "[Unavená|Tired (feminine)]? [Hm|Hm]…", rule: `You're a man: ${C("unavený")} (-ý). ${C("unavená")} (-á) is for a woman.` }] }];
+  if (S.flags.houbyQuest && !S.flags.houbyDone) return [
+    { s: "[Máte už houby|Have you got the mushrooms yet|máte=you have (mít · vy) · už=already, yet · houby=mushrooms]? [Potřebuju tři|I need three]." }];
+  return null;
+};
+
+/* actions run from dialogue steps ({do: name}) */
+function giveSword() {
+  const k = NPCS.karel;
+  S.flags.sword = true; S.items.lektvar += 1; save(); hud();
+  W.paused = true;
+  startTalk({ name: k.name, role: k.role, portrait: x => x.drawImage(charSprite("karel", k.look, "down", false), 0, 0) }, [
+    { s: "[Výborně|Excellent|výborně=excellent]! [Tady máš dřevěný meč|Here's a wooden sword|tady máš=here you go (to ty) · dřevěný=wooden (masculine, matches meč) · meč=sword]." },
+    { s: "[A jeden lektvar|And one potion|jeden=one (masculine) · lektvar=potion (masculine)]. [Ukaž ten meč myslivci|Show the sword to the forester|ukaž=show! (to ty) · ten meč=the sword · myslivci=to the forester (dative)]." }
+  ], () => { W.paused = false; setTimeout(() => { sfx("xp"); toast("🗡 Dřevěný meč · 🧪 +1 lektvar"); }, 200); });
+}
+const ACT = {
+  train: () => { D.after = () => startBattle("panak", res => { W.paused = false; if (res === "win" && !S.flags.sword) giveSword(); }); },
+  openForest: () => {
+    S.flags.forestOpen = true; save();
+    D.after = () => { loadMap(MAPS.village); hud(); sfx("open"); toast("The road to the forest is open ↓"); };
+  },
+  houbyQuest: () => { S.flags.houbyQuest = true; save(); },
+  houbyReward: () => { S.flags.houbyDone = true; S.items.houby -= 3; S.kc += 30; S.xp += 20; save(); hud(); sfx("coin"); toast("💰 +30 Kč · ⭐ +20"); },
+  rest: () => {
+    const free = S.kc < 10; if (!free) S.kc -= 10;
+    S.hp = S.maxHp; save(); hud(); sfx("heal");
+    toast(free ? "❤ Full · free tonight" : "❤ Full · −10 Kč");
+  }
+};

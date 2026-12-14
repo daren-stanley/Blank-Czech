@@ -1,12 +1,13 @@
 /* Vzpomínky – core: save state, audio (TTS + sound effects), layout, input. */
 "use strict";
-const VERSION = "v2.0";
+const VERSION = "v2.1";
 
 /* ===================== SAVE ===================== */
 const KEY = "vzp_v2", OLD_KEY = "czc_v1";
 const freshSave = () => ({
   v: 2, map: "village", x: null, y: null, dir: "down",
-  flags: {}, mastery: {}, xp: 0, streak: 0, lastDay: null, minutes: 0,
+  flags: {}, mastery: {}, xp: 0,
+  hp: 30, maxHp: 30, lvl: 1, bxp: 0, kc: 0, items: { lektvar: 0, houby: 0 }, skill: {}, review: {}, defeated: {}, picked: {}, streak: 0, lastDay: null, minutes: 0,
   settings: { sfx: true, speed: 0.85, fog: true, text: 1 },
   created: Date.now()
 });
@@ -17,10 +18,16 @@ function normKey(s) {
 function loadSave() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-  if (s && s.v === 2) { S = Object.assign(freshSave(), s); S.settings = Object.assign(freshSave().settings, s.settings || {}); return true; }
+  if (s && s.v === 2) { S = Object.assign(freshSave(), s); fixSave(); return true; }
   S = freshSave();
   importLegacy();
   return false;
+}
+function fixSave() {
+  const f = freshSave();
+  S.settings = Object.assign(f.settings, S.settings || {});
+  S.items = Object.assign(f.items, S.items || {});
+  if (!(S.hp > 0)) S.hp = S.maxHp;
 }
 /* Carry XP, streak, time and phrase mastery over from Czech Championship. */
 function importLegacy() {
@@ -42,7 +49,7 @@ function loadCode(code) {
   if (!code.startsWith("VZP1:")) throw new Error("Not a Vzpomínky save code");
   const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(5)))));
   if (o.v !== 2) throw new Error("Unknown save version");
-  S = Object.assign(freshSave(), o); S.settings = Object.assign(freshSave().settings, o.settings || {});
+  S = Object.assign(freshSave(), o); fixSave();
   if (typeof W !== "undefined") W.player = null; // keep the loaded position
   save();
 }
@@ -91,7 +98,7 @@ function sfx(kind) {
     if (AC.state === "suspended") AC.resume();
     const N = {
       blip: [[880, .04]], ok: [[660, .07], [990, .1]], bad: [[220, .12], [160, .16]],
-      bump: [[110, .05]], open: [[520, .06], [780, .08]], menu: [[440, .05], [660, .05]], xp: [[523, .07], [659, .07], [784, .12]]
+      bump: [[110, .05]], hit: [[300, .04], [180, .07]], crit: [[400, .04], [600, .04], [200, .1]], heal: [[523, .06], [784, .06], [1046, .1]], coin: [[988, .05], [1318, .1]], open: [[520, .06], [780, .08]], menu: [[440, .05], [660, .05]], xp: [[523, .07], [659, .07], [784, .12]]
     }[kind] || [[440, .05]];
     let t = AC.currentTime;
     for (const [f, d] of N) {

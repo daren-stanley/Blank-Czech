@@ -40,6 +40,18 @@ function drawGround(c, map, x, y, frame) {
     P(c, r < .5 ? COL.grassD : COL.grassL, X + (q * 15 | 0), Y + (hash(x, y, i + 40) * 15 | 0));
   }
   if (hash(x, y, 99) < .25) { const tx = X + 3 + (hash(x, y, 98) * 9 | 0), ty = Y + 4 + (hash(x, y, 97) * 8 | 0); P(c, COL.grassD, tx, ty + 1); P(c, COL.grassD, tx + 2, ty + 1); P(c, COL.grassD, tx + 1, ty + 2); }
+  if (map.theme === "forest" && hash(x, y, 77) < .45) {
+    for (let i = 0; i < 3; i++) P(c, hash(x, y, i + 80) < .5 ? "#7a5a30" : "#8a6a3a", X + (hash(x, y, i + 84) * 14 | 0), Y + (hash(x, y, i + 88) * 14 | 0), 2, 1);
+  }
+  if (ch === "#") { // bridge planks over water
+    P(c, COL.water, X, Y, T, T);
+    P(c, COL.ol, X + 1, Y, 14, T); P(c, COL.wood, X + 2, Y, 12, T);
+    for (let i = 0; i < T; i += 4) { P(c, COL.woodD, X + 2, Y + i + 3, 12, 1); P(c, COL.woodL, X + 2, Y + i, 12, 1); }
+    const at2 = (ax) => (ax < 0 || ax >= map.w) ? "." : map.ground[y][ax];
+    if (at2(x - 1) !== "#") { P(c, COL.woodD, X, Y, 2, T); P(c, COL.barkD, X, Y + 2, 2, 2); P(c, COL.barkD, X, Y + 10, 2, 2); }
+    if (at2(x + 1) !== "#") { P(c, COL.woodD, X + 14, Y, 2, T); P(c, COL.barkD, X + 14, Y + 2, 2, 2); P(c, COL.barkD, X + 14, Y + 10, 2, 2); }
+    return;
+  }
   if (ch === "=") {
     P(c, COL.dirt, X, Y, T, T);
     for (let i = 0; i < 5; i++) P(c, hash(x, y, i + 5) < .5 ? COL.dirtD : COL.dirtL, X + (hash(x, y, i + 60) * 15 | 0), Y + (hash(x, y, i + 70) * 15 | 0));
@@ -61,7 +73,7 @@ function drawGround(c, map, x, y, frame) {
       const wy = (hash(x, y, i + 1) * 13 | 0) + 1, wx = ((hash(x, y, i + 9) * 12 | 0) + frame * 2) % 12;
       P(c, COL.waterL, X + wx, Y + wy, 4, 1);
     }
-    const land = (ax, ay) => at(ax, ay) !== "~";
+    const land = (ax, ay) => at(ax, ay) !== "~" && at(ax, ay) !== "#";
     if (land(x, y - 1)) { P(c, COL.waterD, X, Y, T, 3); P(c, COL.foam, X, Y + 3, T, 1); }
     if (land(x, y + 1)) P(c, COL.foam, X, Y + 15, T, 1);
     if (land(x - 1, y)) { P(c, COL.waterD, X, Y, 2, T); P(c, COL.foam, X + 2, Y, 1, T); }
@@ -132,6 +144,30 @@ function drawDeco(c, map, x, y) {
     P(c, COL.barkD, X + 7, Y + 6, 2, 9); P(c, COL.barkD, X + 2, Y + 7, 12, 2);
     blob(c, X + 8, Y + 9, 3, 3, COL.straw, COL.strawD); blob(c, X + 8, Y + 3, 2, 2, "#e8d8a8", COL.strawD);
     P(c, "#c83a3a", X + 7, Y + 9, 2, 2);
+  } else if (ch === "m") { // two porcini mushrooms
+    for (const [mx, my, r] of [[5, 9, 3], [11, 11, 2]]) {
+      P(c, "rgba(0,0,0,.2)", X + mx - r, Y + my + r + 1, r * 2 + 1, 1);
+      P(c, COL.ol, X + mx - 1, Y + my, 3, r + 2); P(c, "#efe2c0", X + mx, Y + my, 1, r + 1);
+      blob(c, X + mx, Y + my - 1, r, Math.max(1, r - 1), "#8a4a24", COL.ol); P(c, "#b0683a", X + mx - 1, Y + my - r + 0, 2, 1);
+    }
+  } else if (ch === "u") { // stump
+    P(c, "rgba(0,0,0,.22)", X + 2, Y + 13, 13, 3);
+    P(c, COL.ol, X + 3, Y + 5, 10, 10); P(c, COL.bark, X + 4, Y + 8, 8, 6); P(c, COL.barkD, X + 6, Y + 9, 1, 5);
+    blob(c, X + 8, Y + 6, 4, 2, "#c9a066", COL.ol); P(c, "#a07a48", X + 7, Y + 6, 3, 1);
+    P(c, COL.leafL, X + 2, Y + 13, 2, 1); P(c, COL.leafL, X + 12, Y + 12, 2, 1);
+  } else if (ch === "e") { // fern
+    for (const [a, b] of [[-5, -4], [-2, -6], [2, -6], [5, -4], [-6, 0], [6, 0]]) {
+      for (let i = 0; i <= 4; i++) P(c, i % 2 ? COL.leafL : COL.leaf, X + 8 + Math.round(a * i / 4), Y + 11 + Math.round(b * i / 4));
+    }
+  } else if (ch === "R") { // reeds
+    for (const rx of [3, 6, 9, 12]) {
+      const h = 6 + (hash(x, y, rx) * 4 | 0);
+      P(c, "#5a7a3a", X + rx, Y + 15 - h, 1, h); P(c, "#6a3a1a", X + rx, Y + 14 - h, 1, 3);
+    }
+  } else if (ch === "o") { // brambles
+    blob(c, X + 8, Y + 9, 7, 6, "#2a4a2a", COL.ol);
+    for (let i = 0; i < 9; i++) P(c, i % 3 ? "#4a2a2a" : "#6a8a4a", X + 2 + (hash(x, y, i) * 12 | 0), Y + 4 + (hash(x, y, i + 9) * 10 | 0), 2, 1);
+    P(c, "#8a2a5a", X + 5, Y + 7); P(c, "#8a2a5a", X + 11, Y + 10); P(c, "#8a2a5a", X + 8, Y + 12);
   } else if (ch === "F") {
     const left = at(x - 1, y) !== "F", right = at(x + 1, y) !== "F";
     P(c, "rgba(0,0,0,.22)", X, Y + 13, T, 3);
@@ -332,4 +368,108 @@ function animalSprite(kind, frame) {
     P(x, "#a8703a", 13 - frame, 7, 1, 4);
   }
   return (charCache[key] = c);
+}
+
+/* ---------------- forest palette ---------------- */
+const FOREST_COL = { grass: "#3f7a3a", grassD: "#326632", grassL: "#4c8a44" };
+function withTheme(map, fn) {
+  if (map.theme !== "forest") return fn();
+  const keep = { grass: COL.grass, grassD: COL.grassD, grassL: COL.grassL };
+  Object.assign(COL, FOREST_COL);
+  try { return fn(); } finally { Object.assign(COL, keep); }
+}
+
+/* ---------------- monsters (our own designs, from Czech folklore) ---------------- */
+/* big: 32 x 32 for battles; small: 16 x 16 for the map. f = animation frame 0/1 */
+function drawMonster(x, kind, big, f) {
+  const s = big ? 2 : 1, o = COL.ol;
+  if (kind === "skritek") { // little house goblin: mossy hood, big nose, grey beard, wooden spoon
+    if (big) {
+      P(x, "rgba(0,0,0,.25)", 8, 29, 16, 2);
+      P(x, o, 10, 26, 5, 4); P(x, o, 17, 26, 5, 4); P(x, "#4a3020", 11, 27, 3, 2); P(x, "#4a3020", 18, 27, 3, 2);
+      blob(x, 16, 21, 7, 6, "#8a5a30", o); P(x, "#6a4220", 11, 24, 10, 1); P(x, "#c8a040", 15, 24, 2, 1);
+      blob(x, 16, 13, 6, 5, "#e0b088", o);
+      for (let i = 0; i < 9; i++) P(x, i === 8 ? o : "#4a7a3a", 9 + i * 0.5 | 0, 9 - i, 15 - i * 1.3 | 0, 1);
+      P(x, o, 8, 9, 17, 1); P(x, "#3a6a2a", 9, 8, 15, 1); P(x, "#6a9a4a", 11, 5, 3, 2); P(x, "#e8d84a", 19, 1 - f, 2, 2);
+      P(x, o, 12, 12, 2, 2); P(x, o, 18, 12, 2, 2); P(x, "#fff", 12, 12); P(x, "#fff", 18, 12);
+      blob(x, 16, 15, 2, 2, "#c8805a", o); P(x, "#e8a07a", 15, 14);
+      blob(x, 16, 19, 4, 2, "#d8d4c8", o); P(x, "#b8b4a8", 14, 20, 4, 1);
+      P(x, o, 23, 14 + f, 2, 12); P(x, COL.woodL, 23, 15 + f, 1, 10); blob(x, 24, 13 + f, 2, 2, COL.wood, o);
+      P(x, "#e0b088", 22, 20, 2, 2); P(x, "#e0b088", 8, 20, 2, 2);
+    } else {
+      P(x, "rgba(0,0,0,.25)", 4, 14, 8, 2);
+      blob(x, 8, 11, 4, 3, "#8a5a30", o); blob(x, 8, 7, 3, 3, "#e0b088", o);
+      P(x, o, 4, 4, 9, 1); P(x, "#4a7a3a", 5, 3, 7, 1); P(x, "#4a7a3a", 6, 2, 5, 1); P(x, "#4a7a3a", 7, 1, 3, 1); P(x, "#4a7a3a", 9, 0, 2, 1);
+      P(x, o, 6, 6); P(x, o, 10, 6); P(x, "#c8805a", 8, 7, 1, 2); P(x, "#d8d4c8", 6, 9, 5, 1);
+      P(x, o, 5, 14 - f, 2, 1); P(x, o, 9, 13 + f, 2, 1);
+    }
+  } else if (kind === "bludicka") { // will-o'-the-wisp: a floating cold flame with a small face
+    const b = f ? 1 : 0;
+    if (big) {
+      P(x, "rgba(120,255,220,.15)", 6, 26, 20, 3);
+      blob(x, 16, 17 - b, 10, 10, "rgba(120,240,210,.18)");
+      blob(x, 16, 18 - b, 7, 7, "#6fe0c4", "#1d6a62");
+      for (let i = 0; i < 9; i++) { const w = Math.max(1, 6 - i * 0.7 | 0); P(x, i % 2 ? "#6fe0c4" : "#9ff4dc", 16 - w + ((i + f) % 3 === 0 ? 1 : 0), 11 - i - b, w * 2 - 1, 1); }
+      P(x, "#1d6a62", 15 + f, 2 - b, 2, 1);
+      blob(x, 16, 19 - b, 4, 4, "#dffff6");
+      P(x, "#1d4a5a", 13, 17 - b, 2, 3); P(x, "#1d4a5a", 18, 17 - b, 2, 3); P(x, "#fff", 13, 17 - b); P(x, "#fff", 18, 17 - b);
+      P(x, "#1d4a5a", 15, 21 - b, 3, 2);
+      for (const [px, py] of [[5, 10], [27, 14], [8, 26], [25, 5]]) P(x, "#bff8ea", px + f, py - b);
+    } else {
+      blob(x, 8, 8 - b, 6, 6, "rgba(120,240,210,.2)");
+      blob(x, 8, 9 - b, 4, 4, "#6fe0c4", "#1d6a62");
+      P(x, "#9ff4dc", 7, 3 - b, 3, 2); P(x, "#9ff4dc", 8, 1 - b + f, 1, 2);
+      blob(x, 8, 10 - b, 2, 2, "#dffff6");
+      P(x, "#1d4a5a", 6, 9 - b); P(x, "#1d4a5a", 10, 9 - b);
+    }
+  } else if (kind === "hejkal") { // forest howler: shaggy moss-green, glowing eyes, twiggy hair
+    if (big) {
+      P(x, "rgba(0,0,0,.28)", 5, 29, 22, 2);
+      P(x, COL.barkD, 9, 2, 1, 6); P(x, COL.barkD, 7, 3, 2, 1); P(x, COL.barkD, 22, 1, 1, 7); P(x, COL.barkD, 23, 3, 2, 1); P(x, "#7aaa4a", 6, 2, 2, 1); P(x, "#7aaa4a", 24, 2, 2, 1);
+      blob(x, 16, 18, 10, 11, "#557a44", o);
+      for (let i = 0; i < 40; i++) P(x, hash(i, 3) < .5 ? "#6f9658" : "#3c5e36", 7 + (hash(i, 1) * 18 | 0), 9 + (hash(i, 2) * 19 | 0), 1, 2);
+      blob(x, 16, 7, 6, 3, "#6a8a4a"); P(x, "#8aaa5a", 13, 5, 3, 1);
+      blob(x, 16, 15, 5, 4, "#203420");
+      P(x, "#f2e04e", 12, 13, 3, 2); P(x, "#f2e04e", 18, 13, 3, 2); P(x, "#fffbe0", 13, 13); P(x, "#fffbe0", 19, 13);
+      blob(x, 16, 18, 2, 1 + f, "#120c10");
+      P(x, "#557a44", 4, 16, 3, 10); P(x, "#557a44", 25, 16, 3, 10); P(x, o, 4, 26 + f, 1, 2); P(x, o, 6, 26 + f, 1, 2); P(x, o, 25, 26 - f, 1, 2); P(x, o, 27, 26 - f, 1, 2);
+      P(x, o, 11, 28, 4, 2); P(x, o, 18, 28, 4, 2);
+    } else {
+      P(x, "rgba(0,0,0,.25)", 3, 14, 10, 2);
+      P(x, COL.barkD, 4, 0, 1, 3); P(x, COL.barkD, 11, 0, 1, 3);
+      blob(x, 8, 8, 5, 6, "#557a44", o); P(x, "#6a8a4a", 5, 3, 6, 1);
+      for (let i = 0; i < 8; i++) P(x, "#4e7448", 4 + (hash(i, 5) * 8 | 0), 6 + (hash(i, 6) * 7 | 0));
+      P(x, "#f2e04e", 6, 6, 1 + f, 1); P(x, "#f2e04e", 9, 6, 1 + f, 1);
+      P(x, o, 5, 14, 2, 1); P(x, o, 9, 14, 2, 1);
+    }
+  } else if (kind === "panak") { // straw training dummy with a sack head
+    if (big) {
+      P(x, "rgba(0,0,0,.25)", 9, 29, 14, 2);
+      P(x, o, 15, 10, 3, 20); P(x, COL.bark, 16, 10, 1, 20);
+      P(x, o, 5, 13, 22, 3); P(x, COL.bark, 6, 14, 20, 1);
+      blob(x, 16, 19, 6, 6, COL.straw, COL.strawD); for (let i = 0; i < 6; i++) P(x, COL.strawD, 12 + i * 2, 15 + (i % 2) * 4, 1, 4);
+      blob(x, 16, 19, 2, 2, "#c83a3a"); P(x, "#f4f0e8", 16, 19);
+      blob(x, 16, 7, 5, 5, "#d8c8a0", "#8a7a5a"); P(x, "#5a4a3a", 13, 6, 2, 1); P(x, "#5a4a3a", 18, 6, 2, 1); P(x, "#5a4a3a", 14, 10, 5, 1);
+      P(x, COL.straw, 4, 12 - f, 2, 3); P(x, COL.straw, 26, 12 + f, 2, 3); P(x, "#8a7a5a", 13, 2, 7, 1);
+    } else {
+      P(x, COL.barkD, 7, 6, 2, 9); P(x, COL.barkD, 2, 7, 12, 2);
+      blob(x, 8, 9, 3, 3, COL.straw, COL.strawD); blob(x, 8, 3, 2, 2, "#d8c8a0", COL.strawD); P(x, "#c83a3a", 7, 9, 2, 2);
+    }
+  }
+}
+function monsterSprite(kind, big, f) {
+  const key = "mon" + kind + (big ? "B" : "s") + f; if (charCache[key]) return charCache[key];
+  const [c, x] = mk(big ? 32 : 16, big ? 32 : 16);
+  drawMonster(x, kind, big, f);
+  return (charCache[key] = c);
+}
+/* battle backdrop, 80 x 48 */
+function drawBackdrop(x, where) {
+  const forest = where !== "yard";
+  const sky = forest ? ["#1d3a2e", "#244836", "#2c5640"] : ["#6aa6e6", "#8ac0f0", "#b8dcf8"];
+  sky.forEach((c, i) => P(x, c, 0, i * 9, 80, 9));
+  for (let i = 0; i < 9; i++) { const tx = i * 10 - 3 + (hash(i, 7) * 4 | 0); x.drawImage(forest ? SPR.t : SPR.T, tx, 4 + (hash(i, 8) * 6 | 0)); }
+  P(x, forest ? "#2f6230" : COL.grass, 0, 27, 80, 21);
+  for (let i = 0; i < 40; i++) P(x, forest ? "#3f7a3a" : COL.grassL, hash(i, 9) * 80 | 0, 28 + (hash(i, 10) * 19 | 0), 2, 1);
+  blob(x, 40, 40, 17, 4, forest ? "#264f28" : COL.grassD);
 }

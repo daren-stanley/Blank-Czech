@@ -207,7 +207,13 @@
    "x": 16,
    "y": 24,
    "dir": "up",
-   "wander": 0
+   "wander": 0,
+   "moved": {
+    "flag": "forestOpen",
+    "x": 17,
+    "y": 24,
+    "dir": "left"
+   }
   },
   {
    "id": "kocka",
@@ -222,6 +228,39 @@
    "y": 14,
    "dir": "down",
    "wander": 1
+  }
+ ],
+ "exits": [
+  {
+   "x": 15,
+   "y": 27,
+   "to": "forest",
+   "tx": 14,
+   "ty": 1,
+   "dir": "down"
+  },
+  {
+   "x": 16,
+   "y": 27,
+   "to": "forest",
+   "tx": 15,
+   "ty": 1,
+   "dir": "down"
+  }
+ ],
+ "gates": [
+  {
+   "flag": "forestOpen",
+   "clear": [
+    [
+     15,
+     25
+    ],
+    [
+     16,
+     25
+    ]
+   ]
   }
  ],
  "items": {

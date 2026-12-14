@@ -1,0 +1,182 @@
+/* Vzpomínky – grammar battles. A right answer hits the monster; a wrong one lets it hit Daren. */
+"use strict";
+const MON = {
+  skritek: { name: "Skřítek", en: "house goblin", topic: "byt", hp: 3, atk: 6, kc: [4, 8], xp: 8,
+    intro: ["Skřítek ti zastoupil cestu!", "A goblin blocks your way!"], win: ["Skřítek utekl do lesa.", "The goblin ran off into the forest."] },
+  bludicka: { name: "Bludička", en: "will-o'-the-wisp", topic: "rod", hp: 4, atk: 7, kc: [6, 10], xp: 12,
+    intro: ["Bludička tě láká do bažiny…", "A wisp lures you towards the bog…"], win: ["Bludička zhasla.", "The wisp went out."] },
+  hejkal: { name: "Hejkal", en: "forest howler", topic: "sloveso", hp: 5, atk: 9, kc: [9, 14], xp: 18,
+    intro: ["Hejkal hlasitě houká!", "The howler hoots loudly!"], win: ["Hejkal zmizel v lese.", "The howler vanished into the forest."] },
+  panak: { name: "Slaměný panák", en: "straw dummy", topic: "mix", hp: 3, atk: 0, practice: true, where: "yard",
+    intro: ["Bojuj s panákem!", "Fight the dummy! (practice – it can't hurt you)"], win: ["Panák spadl!", "The dummy fell over!"] }
+};
+const POTION_HEAL = 15;
+const lvlNeed = l => 30 * l;
+let B = null;
+
+function startBattle(kind, onEnd) {
+  const def = MON[kind];
+  B = { kind, def, hp: def.hp, combo: 0, onEnd, q: null, recent: [], built: [], done: false, shake: 0, flash: 0, hurt: 0, missed: [] };
+  W.paused = true; hideGloss();
+  $("bName").textContent = def.name;
+  $("bTopic").textContent = def.topic === "mix" ? "practice · all topics" : `${TOPICS[def.topic].cz} · ${TOPICS[def.topic].en}`;
+  $("bPotion").classList.toggle("hidden", !!def.practice);
+  $("battle").classList.remove("hidden");
+  sfx("open"); bBars();
+  $("bQ").innerHTML = `<div class="bCz">${esc(def.intro[0])}</div><div class="bEn">${esc(def.intro[1])}</div>`;
+  $("bNote").innerHTML = ""; $("bNote").className = "";
+  speak(def.intro[0]);
+  bGo("Do boje! ▶", nextQ);
+  requestAnimationFrame(bDraw);
+}
+function bBars() {
+  const d = B.def;
+  $("bMonHp").style.width = Math.max(0, 100 * B.hp / d.hp) + "%";
+  $("bHeroHp").style.width = Math.max(0, 100 * S.hp / S.maxHp) + "%";
+  $("bHeroHp").classList.toggle("low", S.hp <= S.maxHp * 0.3);
+  $("bHpTxt").textContent = d.practice ? "practice" : `${Math.max(0, S.hp)} / ${S.maxHp}`;
+  $("bCombo").textContent = B.combo ? "★".repeat(B.combo) : "";
+  $("bPotion").querySelector("span").textContent = S.items.lektvar;
+  $("bPotion").disabled = !S.items.lektvar || B.done;
+}
+function bGo(label, fn) {
+  $("bOpts").className = "one";
+  $("bOpts").innerHTML = `<button class="opt go">${esc(label)}</button>`;
+  $("bOpts").firstChild.onclick = () => { sfx("blip"); fn(); };
+}
+
+function nextQ() {
+  if (!B) return;
+  const q = B.q = makeQuestion(B.def.topic, B.recent);
+  B.answered = false; B.built = [];
+  $("bNote").innerHTML = ""; $("bNote").className = "";
+  if (q.kind === "mc") {
+    $("bQ").innerHTML = `<div class="bCz">${esc(q.cz).replace("___", '<span class="blank">___</span>')}</div><div class="bEn">${esc(q.en)}</div>`;
+    $("bOpts").className = q.o.length === 3 ? "three" : "";
+    $("bOpts").innerHTML = q.o.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join("");
+    $("bOpts").querySelectorAll(".opt").forEach(b => b.onclick = () => answer(q.o[+b.dataset.i] === q.a, b));
+  } else drawBuild();
+  bBars();
+}
+function drawBuild() {
+  const q = B.q;
+  $("bQ").innerHTML = `<div class="bEn">Build it in Czech:</div><div class="bCz small">${esc(q.en)}</div>
+    <div class="bBuilt">${B.built.length ? B.built.map((k, j) => `<button class="tile on" data-j="${j}">${esc(q.tiles[k])}</button>`).join("") : '<span class="bEn">tap the words in order</span>'}</div>`;
+  $("bOpts").className = "tiles";
+  $("bOpts").innerHTML = q.tiles.map((t, k) => `<button class="tile" data-k="${k}" ${B.built.includes(k) ? "disabled" : ""}>${esc(t)}</button>`).join("")
+    + `<button class="opt go check" ${B.built.length ? "" : "disabled"}>Hotovo ✓</button>`;
+  $("bOpts").querySelectorAll(".tile").forEach(b => b.onclick = () => { if (B.answered) return; sfx("blip"); B.built.push(+b.dataset.k); drawBuild(); });
+  $("bQ").querySelectorAll(".tile").forEach(b => b.onclick = () => { if (B.answered) return; B.built.splice(+b.dataset.j, 1); drawBuild(); });
+  $("bOpts").querySelector(".check").onclick = () => {
+    const s = cap(B.built.map(k => q.tiles[k]).join(" ")) + ".";
+    answer(q.ok.some(o => normKey(o) === normKey(s)));
+  };
+}
+
+function answer(ok, btn) {
+  if (B.answered || B.done) return;
+  B.answered = true;
+  const q = B.q, d = B.def, sk = S.skill[q.topic] = S.skill[q.topic] || { r: 0, t: 0 };
+  sk.t++;
+  $("bOpts").querySelectorAll("button").forEach(b => { b.disabled = true; if (q.kind === "mc" && b.textContent === q.a) b.classList.add("right"); });
+  if (ok) {
+    sk.r++; B.combo++;
+    const crit = B.combo >= 3; const dmg = crit ? 2 : 1;
+    if (crit) B.combo = 0;
+    B.hp -= dmg; B.shake = 0.35;
+    sfx(crit ? "crit" : "hit");
+    $("bNote").className = "good";
+    $("bNote").innerHTML = `${crit ? "<b>Kritický zásah! ×2</b> · " : "✓ "}${cz(esc(q.full))}`;
+    speak(q.full);
+  } else {
+    if (btn) btn.classList.add("wrong");
+    B.combo = 0; B.missed.push(q.rule);
+    if (!d.practice) { S.hp -= d.atk; S.review[q.topic] = (S.review[q.topic] || 0) + 1; B.hurt = 0.4; }
+    sfx("bad");
+    $("bNote").className = "";
+    $("bNote").innerHTML = `✗ ${d.practice ? "" : `<b>−${d.atk} ❤</b> · `}Správně: ${cz(esc(q.full))}<br>${q.rule}`;
+    speak(q.full);
+  }
+  bBars(); save();
+  if (B.hp <= 0) return bGo("Dál ▶", win);
+  if (S.hp <= 0) return bGo("Dál ▶", lose);
+  bGo("Dál ▶", nextQ);
+}
+
+function drinkPotion() {
+  if (!B || B.done || !S.items.lektvar || S.hp >= S.maxHp) { if (B && S.hp >= S.maxHp) toast("❤ already full"); return; }
+  S.items.lektvar--; S.hp = Math.min(S.maxHp, S.hp + POTION_HEAL);
+  sfx("heal"); toast(`🧪 +${POTION_HEAL} ❤`);
+  $("bNote").className = "good"; $("bNote").innerHTML = `🧪 Lektvar! +${POTION_HEAL} ❤ <span class="bEn">(that used your turn)</span>`;
+  bBars(); save();
+  bGo("Dál ▶", nextQ);
+}
+
+function win() {
+  const d = B.def; B.done = true; B.hp = 0;
+  let html = `<div class="bCz">Vítězství!</div><div class="bEn">${esc(d.win[1])}</div><div class="bCz small">${esc(d.win[0])}</div>`;
+  speak(d.win[0]);
+  const lines = [];
+  if (!d.practice) {
+    const kc = d.kc[0] + (Math.random() * (d.kc[1] - d.kc[0] + 1) | 0);
+    S.kc += kc; S.xp += d.xp; S.bxp += d.xp;
+    lines.push(`💰 +${kc} Kč`, `⭐ +${d.xp} XP`);
+    if (Math.random() < 0.3) { S.items.lektvar++; lines.push("🧪 +1 lektvar"); }
+    while (S.bxp >= lvlNeed(S.lvl)) {
+      S.bxp -= lvlNeed(S.lvl); S.lvl++; S.maxHp += 5; S.hp = S.maxHp;
+      lines.push(`<b>Úroveň ${S.lvl}!</b> Level up: ❤ max ${S.maxHp}`);
+    }
+  } else { S.xp += 3; lines.push("⭐ +3 XP"); }
+  bumpStreak(); save();
+  sfx("xp");
+  html += `<div class="bLoot">${lines.map(l => `<div>${l}</div>`).join("")}</div>`;
+  $("bQ").innerHTML = html; $("bNote").innerHTML = ""; $("bNote").className = "";
+  bBars(); bGo("Dál ▶", () => endBattle("win"));
+}
+function lose() {
+  B.done = true;
+  const lost = Math.floor(S.kc * 0.25); S.kc -= lost;
+  speak("Omdlel jsi.");
+  const tips = [...new Set(B.missed)].slice(-2).map(r => `<div class="bRule">${r}</div>`).join("");
+  $("bQ").innerHTML = `<div class="bCz">Omdlel jsi…</div><div class="bEn">You fainted.${lost ? ` You lost ${lost} Kč.` : ""} Remember:</div>${tips}`;
+  $("bNote").innerHTML = ""; $("bNote").className = "";
+  save(); bBars();
+  bGo("Dál ▶", () => endBattle("lose"));
+}
+function flee() {
+  if (!B || B.done) return;
+  sfx("bump"); endBattle("flee");
+}
+function endBattle(res) {
+  if (!B) return;
+  const b = B; B = null;
+  $("battle").classList.add("hidden");
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  hud(); save();
+  b.onEnd && b.onEnd(res);
+}
+function battleKey(k) {
+  if (!B) return false;
+  if (k === "A") { const g = $("bOpts").querySelector(".opt.go:not(.check)"); if (g) g.click(); }
+  return true;
+}
+$("bPotion").onclick = drinkPotion;
+$("bFlee").onclick = flee;
+$("bSay").onclick = () => { if (!B || !B.q) return; if (B.answered) speak(B.q.full); else if (B.q.kind === "mc") speak(B.q.cz.replace("___", "…")); };
+
+/* the monster on its backdrop, with idle bob, hit shake and hurt flash */
+function bDraw(t) {
+  if (!B) return;
+  const c = $("bArt"), x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+  drawBackdrop(x, B.def.where);
+  const f = (t / 450 | 0) % 2, dt = 1 / 60;
+  let ox = 24, oy = 12 + (f ? 1 : 0);
+  if (B.shake > 0) { B.shake -= dt; ox += Math.sin(B.shake * 60) * 2; }
+  if (B.hp > 0 || !B.done) {
+    x.globalAlpha = B.shake > 0 && (t / 60 | 0) % 2 ? 0.4 : 1;
+    x.drawImage(monsterSprite(B.kind, true, f), Math.round(ox), oy);
+    x.globalAlpha = 1;
+  }
+  if (B.hurt > 0) { B.hurt -= dt; x.fillStyle = `rgba(215,20,26,${B.hurt})`; x.fillRect(0, 0, 80, 48); }
+  requestAnimationFrame(bDraw);
+}

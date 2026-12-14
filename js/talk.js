@@ -81,6 +81,7 @@ function showStep(you) {
   const st = D.steps[D.i];
   $("tNote").textContent = ""; $("tNote").className = "";
   if (!st) return endTalk(true);
+  if (st.do) { ACT[st.do](); D.i++; return showStep(you); }
   if (st.s) {
     setLine(st.s, you); hear(st.s);
     speak(czOf(st.s), { queue: !!you });
@@ -96,6 +97,7 @@ function choose(st, o) {
   if (o.ok) {
     sfx("ok"); speak(o.t);
     gain(o.t, 1); parseLine(st.ask).forEach(s => s.cz && gain(s.cz, 0.5));
+    if (o.then) D.steps = D.steps.slice(0, D.i + 1).concat(o.then);
     D.i++; showStep(o.t);
   } else {
     sfx("bad"); speak(o.t);
@@ -110,6 +112,7 @@ function endTalk(done) {
   const d = D; D = null; save();
   if (d.newWords.length) setTimeout(() => toast("✨ Now in Czech: " + d.newWords.slice(0, 3).join(", ") + (d.newWords.length > 3 ? "…" : ""), 3200), 300);
   d.onEnd && d.onEnd(done);
+  if (d.after && done) d.after();
 }
 function talkKey(k) {
   if (!D) return false;

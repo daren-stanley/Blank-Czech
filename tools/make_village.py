@@ -121,7 +121,8 @@ npcs = [
     {"id": "prodavacka", "x": 24, "y": 19, "dir": "down", "wander": 0},
     {"id": "karel", "x": 7, "y": 18, "dir": "down", "wander": 1},
     {"id": "rybar", "x": 22, "y": 21, "dir": "down", "wander": 0},
-    {"id": "myslivec", "x": 16, "y": 24, "dir": "up", "wander": 0},
+    {"id": "myslivec", "x": 16, "y": 24, "dir": "up", "wander": 0,
+     "moved": {"flag": "forestOpen", "x": 17, "y": 24, "dir": "left"}},
     {"id": "kocka", "x": 8, "y": 8, "dir": "down", "wander": 0},
     {"id": "pes", "x": 28, "y": 14, "dir": "down", "wander": 1},
 ]
@@ -137,6 +138,9 @@ out = {
     "ground": [''.join(r) for r in ground],
     "deco": [''.join(r) for r in deco],
     "buildings": buildings, "signs": signs, "npcs": npcs,
+    "exits": [{"x": 15, "y": 27, "to": "forest", "tx": 14, "ty": 1, "dir": "down"},
+              {"x": 16, "y": 27, "to": "forest", "tx": 15, "ty": 1, "dir": "down"}],
+    "gates": [{"flag": "forestOpen", "clear": [[15, 25], [16, 25]]}],
     "items": {"F": "[Kmen|A tree trunk|kmen=trunk, log (masculine)]. [Tudy ne|Not this way|tudy=this way · ne=no]."},
 }
 path = os.path.join(os.path.dirname(__file__), '..', 'maps', 'village.json')

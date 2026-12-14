@@ -4,7 +4,19 @@ A Czech-learning RPG in the style of the 16-bit classics. Daren wakes in a Czech
 
 **Play:** https://daren-stanley.github.io/Blank-Czech/ (install it from the browser menu to use it like an app; it works offline once loaded).
 
-## What's playable (v2.0 – phase 1: engine and village)
+## What's playable (v2.1 – phase 2: battles and the forest)
+
+- **Training yard:** after meeting Karel, talk to him again to fight the straw dummy (practice, no damage). Win to get a wooden sword and a potion.
+- **The forest road:** show the sword to the forester and he clears the log. Walk south into **Les**.
+- **Grammar battles:** each monster is one topic. A right answer hits it, a wrong one hurts you and shows the right answer with its rule. Three right in a row is a critical hit (×2).
+  - Skřítek – být and mít · Bludička – noun gender (ten/ta/to, -ý/-á/-é) · Hejkal – present-tense verbs (-at, -it/-et, -ovat)
+  - Question types: multiple choice and build-a-sentence tiles.
+  - Potions (🧪) heal 15 but use your turn; you can flee. Faint and you wake at the inn, minus a quarter of your koruna.
+- **Koruna (Kč), XP and levels:** wins pay coins and XP; levelling up raises max HP. Monsters come back after a couple of minutes.
+- **Inn:** the innkeeper rents a room (10 Kč) to restore HP, and has a mushroom errand (pick them in the forest; they regrow daily).
+- Menu → Postava shows level, HP, coins, potions and your hit rate per grammar topic.
+
+## Phase 1 (v2.0): engine and village
 
 - Walk around **Lhota**: the village green with its linden tree, the inn U Lípy, the shop, the chapel, the pond, the training yard and the road to the forest.
 - Talk to seven villagers (and a cat and a dog). Each conversation asks you to pick the right Czech reply: **ty or vy**, **být**, **mít** and **jmenovat se**. A wrong reply confuses them, shows the rule in one line, and you try again.
@@ -25,4 +37,4 @@ Czech Championship is kept at `legacy/championship.html` (linked from the menu) 
 
 ## For development
 
-Plain HTML, JavaScript and canvas, no build step. The map is built by `tools/make_village.py` into `maps/village.json`. `tools/test_game.py` plays the game in Chrome at phone and unfolded sizes. Font: Pixelify Sans (SIL OFL, see `fonts/`). All art is drawn in code.
+Plain HTML, JavaScript and canvas, no build step. Maps are built by `tools/make_village.py` and `tools/make_forest.py` into `maps/*.json`. `tools/test_game.py` and `tools/test_battle.py` play the game in Chrome at phone and unfolded sizes. Font: Pixelify Sans (SIL OFL, see `fonts/`). All art is drawn in code.

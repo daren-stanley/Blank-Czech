@@ -1,0 +1,197 @@
+{
+ "id": "forest",
+ "name": "Les",
+ "theme": "forest",
+ "w": 30,
+ "h": 40,
+ "start": {
+  "x": 14,
+  "y": 1,
+  "dir": "down"
+ },
+ "ground": [
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  ".....===========..............",
+  ".....=........==..............",
+  ".....=...~~...==..............",
+  "...~.=...~~...==..............",
+  "...~.=........==..............",
+  ".....=........==..............",
+  ".......~~~....==..............",
+  "..~~~..~~~....==..............",
+  "..~~~.........==..............",
+  "......~~......==..............",
+  "..............==..............",
+  "~~~~~~~~~~~~~~##~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~##~~~~~~~~~~~~~~",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............===========.....",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  ".............................."
+ ],
+ "deco": [
+  "tTTTtTTTtTTTtT  tTTTtTTTtTTTtT",
+  "TtTtrTeTTtbTT    ttTTuTTTTTTTt",
+  "TTTTTrTTTTtTt   bTTTTrTTTTtTTT",
+  "TTbT             Tt        eTT",
+  "tTTT  u          TT     e  TtT",
+  "TtTe m          e T        tTt",
+  "TTTT       r b   rT      m eTT",
+  "TTTr            eTT b      eTT",
+  "tTrTTtTtTTrees  eee        rtT",
+  "TtTrtTTTe  e         rTrTTbTTt",
+  "TTTttTTuT          b TTTTTtTTT",
+  "TTTetttTT   u    m   TuTTtTTTT",
+  "tTTT  s               eTt  TtT",
+  "TtTT                 TTTTTTTTt",
+  "TT        e       r  TutTbTTTT",
+  "TT m                 TTTbTteTT",
+  "tT          ee   etTeTTt eTttT",
+  "Tt          T    bebTTTTtTTrTt",
+  "TTR       R Te  etTTtttTTeTTTT",
+  "TT  R       T    ttbtTTTTTeTTT",
+  "tT          r    trubTrTTtrttT",
+  "Tt    R R  Rt    TTb uTTTTTeTt",
+  "TT         mT   eTTTTebTTTtrTT",
+  "TT   R      Ts   uTrbrTTuTTeTT",
+  "tT                          tT",
+  "Tt                          Tt",
+  "TTttrtrtttttte   trtttrtrtttTT",
+  "TTtrtttttbtttb      m       TT",
+  "tTt         b      e      r tT",
+  "Ttu         t               Tt",
+  "TTt       m te              TT",
+  "TTr  u      t               TT",
+  "tTt         e               tT",
+  "Ttt m    e  t     u      e  Tt",
+  "TTt         e   e         m TT",
+  "TTttttrettbtt         b     TT",
+  "tTttr ttttttts  e           tT",
+  "Ttebttttttttt    tttttrttt  Tt",
+  "TTtTTTtTTTtTTTooTTtTTTtTTTtTTT",
+  "TTTtTTTtTTTtTTTTTTTtTTTtTTTtTT"
+ ],
+ "buildings": [],
+ "signs": [
+  {
+   "x": 13,
+   "y": 8,
+   "say": "[Les|Forest|les=forest (masculine)] · [Lhota|Lhota] ↑"
+  },
+  {
+   "x": 6,
+   "y": 12,
+   "say": "[Bažina|The bog|bažina=bog, marsh (feminine)] ↓ · [Pozor, bludičky|Careful, will-o'-the-wisps|pozor=careful! watch out · bludičky=will-o'-the-wisps (plural of bludička)]!"
+  },
+  {
+   "x": 13,
+   "y": 23,
+   "say": "[Potok|Stream|potok=stream, brook (masculine)]"
+  },
+  {
+   "x": 13,
+   "y": 36,
+   "say": "[Do městečka|To the market town|do=to, into (+ genitive) · městečka=little town (městečko → městečka after do)] ↓"
+  }
+ ],
+ "npcs": [],
+ "monsters": [
+  {
+   "kind": "skritek",
+   "x": 8,
+   "y": 5,
+   "wander": 2
+  },
+  {
+   "kind": "skritek",
+   "x": 22,
+   "y": 5,
+   "wander": 2
+  },
+  {
+   "kind": "skritek",
+   "x": 17,
+   "y": 13,
+   "wander": 2
+  },
+  {
+   "kind": "bludicka",
+   "x": 5,
+   "y": 20,
+   "wander": 2
+  },
+  {
+   "kind": "bludicka",
+   "x": 9,
+   "y": 17,
+   "wander": 2
+  },
+  {
+   "kind": "bludicka",
+   "x": 4,
+   "y": 22,
+   "wander": 1
+  },
+  {
+   "kind": "hejkal",
+   "x": 21,
+   "y": 32,
+   "wander": 2
+  },
+  {
+   "kind": "hejkal",
+   "x": 25,
+   "y": 29,
+   "wander": 2
+  },
+  {
+   "kind": "hejkal",
+   "x": 7,
+   "y": 31,
+   "wander": 2
+  }
+ ],
+ "exits": [
+  {
+   "x": 14,
+   "y": 0,
+   "to": "village",
+   "tx": 15,
+   "ty": 26,
+   "dir": "up"
+  },
+  {
+   "x": 15,
+   "y": 0,
+   "to": "village",
+   "tx": 16,
+   "ty": 26,
+   "dir": "up"
+  }
+ ],
+ "items": {
+  "o": "[Trní|Brambles|trní=thorns, brambles (neuter)]. [Tudy zatím ne|Not this way yet|tudy=this way · zatím=for now · ne=not]."
+ }
+}

@@ -2,6 +2,7 @@
 "use strict";
 function screenKey(k) {
   if (!$("gloss").classList.contains("hidden")) { hideGloss(); return true; }
+  if (!$("battle").classList.contains("hidden")) return battleKey(k);
   if (!$("talk").classList.contains("hidden")) return talkKey(k);
   if (!$("menu").classList.contains("hidden")) { if (k === "B") closeMenu(); return true; }
   if (!$("title").classList.contains("hidden")) { if (k === "A") $("title").querySelector(".primary")?.click(); return true; }
@@ -42,7 +43,7 @@ function startGame(fresh) {
   if (fresh) { W.player = null; const keep = S.settings; S = freshSave(); S.settings = keep; importLegacy(); save(); }
   $("title").classList.add("hidden");
   sfx("menu");
-  loadMap(VILLAGE); hud(); W.paused = false;
+  loadMap(MAPS[S.map] || MAPS.village); hud(); W.paused = false;
   if (!S.flags.tip) { S.flags.tip = true; setTimeout(() => toast("Walk up to someone and press A"), 600); }
   save();
 }
@@ -69,7 +70,13 @@ function drawMenu() {
     const met = Object.keys(NPCS).filter(k => S.flags["talked_" + k]).length;
     m.innerHTML = `<div class="mTitle">Postava · Daren</div>
       <div class="stat"><span>⭐ XP</span><b>${S.xp}</b></div>
+      <div class="stat"><span>Úroveň · level</span><b>${S.lvl} <small>(${S.bxp}/${lvlNeed(S.lvl)})</small></b></div>
+      <div class="stat"><span>❤ Health</span><b>${Math.max(0, S.hp)} / ${S.maxHp}</b></div>
+      <div class="stat"><span>💰 Koruna</span><b>${S.kc} Kč</b></div>
+      <div class="stat"><span>🧪 Lektvary · potions</span><b>${S.items.lektvar}</b></div>
+      ${S.items.houby ? `<div class="stat"><span>🍄 Houby · mushrooms</span><b>${S.items.houby}</b></div>` : ""}
       <div class="stat"><span>🔥 Streak</span><b>${streakNow()} days</b></div>
+      ${Object.entries(TOPICS).map(([k, t]) => { const s = S.skill[k]; return s && s.t ? `<div class="stat"><span>⚔ ${t.cz} · ${t.en}</span><b>${Math.round(100 * s.r / s.t)}% <small>of ${s.t}</small></b></div>` : ""; }).join("")}
       <div class="stat"><span>Czech you can read</span><b>${known} / ${keys.length}</b></div>
       <div class="stat"><span>Villagers met</span><b>${met} / ${Object.keys(NPCS).length}</b></div>
       <div class="stat"><span>Time played</span><b>${(S.minutes / 60).toFixed(1)} h</b></div>
@@ -94,7 +101,7 @@ function drawMenu() {
       <div class="msg" id="cMsg"></div>${back}`;
     $("cCopy").onclick = () => { const t = $("cOut"); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => $("cMsg").textContent = "Copied ✓", () => { document.execCommand("copy"); $("cMsg").textContent = "Copied ✓"; }); };
     $("cLoad").onclick = () => {
-      try { loadCode($("cIn").value); $("cMsg").textContent = "Loaded ✓"; sfx("ok"); loadMap(VILLAGE); hud(); }
+      try { loadCode($("cIn").value); $("cMsg").textContent = "Loaded ✓"; sfx("ok"); loadMap(MAPS[S.map] || MAPS.village); hud(); }
       catch (e) { $("cMsg").textContent = "That code didn't work: " + e.message; sfx("bad"); }
     };
   }
@@ -112,12 +119,11 @@ $("menu").addEventListener("click", e => {
 });
 
 /* ---------- boot ---------- */
-let VILLAGE = null;
 input.onA = () => interact();
 input.onB = () => openMenu();
 (async function boot() {
   loadSave(); layout(); makeSprites();
-  try { VILLAGE = await (await fetch("maps/village.json")).json(); }
+  try { for (const id of ["village", "forest"]) MAPS[id] = await (await fetch(`maps/${id}.json`)).json(); }
   catch (e) { $("title").innerHTML = `<div class="warn">Couldn't load the map. Check your connection and reopen the game.</div>`; return; }
   if (document.fonts && document.fonts.load) { try { await Promise.race([document.fonts.load("700 20px Pixelify"), new Promise(r => setTimeout(r, 1500))]); } catch (e) {} }
   showTitle();
