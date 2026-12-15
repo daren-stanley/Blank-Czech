@@ -53,10 +53,28 @@ function loadMap(src) {
   W.mons = (m.monsters || []).map((mo, i) => ({ ...mo, id: `${m.id}:${i}`, mon: true, def: MON[mo.kind],
     home: { x: mo.x, y: mo.y }, px: mo.x * T, py: mo.y * T, dir: "down", moving: false, mt: 0, step: false, timer: 1 + Math.random() * 2 }))
     .filter(mo => !(S.defeated[mo.id] && Date.now() - S.defeated[mo.id] < RESPAWN_MS));
+  // a saved spot you can't walk out of (e.g. inside the trees) goes back to the map's start
+  const lost = S.x != null && !reachable(m, solid, S.x, S.y);
+  if (lost) { S.x = m.start.x; S.y = m.start.y; S.dir = m.start.dir; }
   const sx = S.x != null ? S.x : m.start.x, sy = S.y != null ? S.y : m.start.y;
   W.player = { x: sx, y: sy, px: sx * T, py: sy * T, dir: S.dir || m.start.dir, moving: false, mt: 0, step: false, hold: 0, lastDir: null, bumpT: 0 };
   S.map = m.id;
   $("hudPlace").textContent = m.name;
+}
+/* can you walk between the map's start and this tile? */
+function reachable(m, solid, x, y) {
+  if (!(x >= 0 && y >= 0 && x < m.w && y < m.h)) return false;
+  const seen = new Uint8Array(m.w * m.h), todo = [[m.start.x, m.start.y]];
+  seen[m.start.y * m.w + m.start.x] = 1;
+  while (todo.length) {
+    const [cx, cy] = todo.pop();
+    for (const [dx, dy] of Object.values(DIRS)) {
+      const nx = cx + dx, ny = cy + dy, i = ny * m.w + nx;
+      if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || solid[i] || seen[i]) continue;
+      seen[i] = 1; todo.push([nx, ny]);
+    }
+  }
+  return !!seen[y * m.w + x];
 }
 function rebakeTile(x, y) {
   const m = W.map;
@@ -66,7 +84,8 @@ function rebakeTile(x, y) {
 function goMap(id, x, y, dir) {
   W.paused = true; W.fade = 1.6;
   setTimeout(() => {
-    S.x = x; S.y = y; S.dir = dir; save();
+    // no save() between these lines: it copies the old map's position back over S.x / S.y
+    S.x = x; S.y = y; S.dir = dir;
     loadMap(MAPS[id]); hud(); save();
     W.paused = false; W.grace = 1.2;
     if (id === "forest" && !S.flags.forestTip) { S.flags.forestTip = true; setTimeout(() => toast("Walk into a monster to fight it"), 500); }

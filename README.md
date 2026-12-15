@@ -4,6 +4,8 @@ A Czech-learning RPG in the style of the 16-bit classics. Daren wakes in a Czech
 
 **Play:** https://daren-stanley.github.io/Blank-Czech/ (install it from the browser menu to use it like an app; it works offline once loaded).
 
+**v2.21 fix:** walking between Lhota and the forest now always brings you out at the matching end of the road. A save that was stuck in the trees is moved back to the village green when you press play.
+
 ## What's new in v2.2 – phase 3: the shop and memoria crystals
 
 - **Obchod (the shop):** once the forest road is open, talk to the shopkeeper and the shop opens (her or the shop door). Ask for each thing in Czech – what you ask for goes in the **accusative**: *jeden lektvar*, *jednu nápovědu*, *jedno kouzlo*, *jeden krystal*. A wrong form gets the rule in one line. Sometimes you pay with *Tady máte.*

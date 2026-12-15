@@ -139,7 +139,27 @@ def run(p, name, w, h):
     page.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] * .86); page.mouse.down(); page.wait_for_timeout(400); page.mouse.up()
     page.wait_for_timeout(900)
     check(page.evaluate('W.map.id') == 'forest', f'{name}: the south exit leads into the forest')
+    check(page.evaluate('[W.player.x, W.player.y].join()') in ('14,1', '14,2', '14,3', '14,4'), f'{name}: you arrive at the north entrance of the forest')
     page.screenshot(path=f'{OUT}/{name}_b5_forest.png')
+    # and back again with the real d-pad, then in once more by the other lane
+    def hold(up, ms):
+        page.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] * (.14 if up else .86))
+        page.mouse.down(); page.wait_for_timeout(ms); page.mouse.up(); page.wait_for_timeout(900)
+    place(page, 15, 2, 'up'); hold(True, 600)
+    check(page.evaluate('W.map.id') == 'village' and page.evaluate('W.player.x === 16 && W.player.y >= 24'), f'{name}: walking back north leads to the south road of the village')
+    page.screenshot(path=f'{OUT}/{name}_b5b_back.png')
+    y0 = page.evaluate('W.player.y'); hold(True, 600)
+    check(page.evaluate('W.player.y') < y0, f'{name}: you can walk on into the village')
+    place(page, 16, 25, 'down'); hold(False, 600)
+    check(page.evaluate('W.map.id') == 'forest' and page.evaluate('W.player.x === 15 && W.player.y <= 4'), f'{name}: and back into the forest')
+    # a v2.2 save stuck in the trees is rescued on loading
+    page.evaluate("""() => { const s = JSON.parse(JSON.stringify(S)); Object.assign(s, {map: 'village', x: 15, y: 0, dir: 'right'});
+        W.map = null; S = s; save(); S = null; }""")
+    page.reload(); page.wait_for_timeout(1000)
+    page.click('#tPlay'); page.wait_for_timeout(400)
+    check(page.evaluate('[W.map.id, W.player.x, W.player.y].join()') == 'village,15,15', f'{name}: a save stuck in the trees is moved to the green')
+    page.screenshot(path=f'{OUT}/{name}_b5c_rescued.png')
+    page.evaluate("S.x = 14; S.y = 2; S.dir = 'down'; loadMap(MAPS.forest)"); page.wait_for_timeout(200)
     check(page.evaluate('W.mons.length') == 9, f'{name}: nine monsters in the forest')
 
     # see each monster on the map
