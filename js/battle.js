@@ -21,6 +21,7 @@ function startBattle(kind, onEnd) {
   $("bName").textContent = def.name;
   $("bTopic").textContent = def.topic === "mix" ? "practice · all topics" : `${TOPICS[def.topic].cz} · ${TOPICS[def.topic].en}`;
   $("bPotion").classList.toggle("hidden", !!def.practice);
+  $("bHint").classList.toggle("hidden", !!def.practice);
   $("battle").classList.remove("hidden");
   sfx("open"); bBars();
   $("bQ").innerHTML = `<div class="bCz">${esc(def.intro[0])}</div><div class="bEn">${esc(def.intro[1])}</div>`;
@@ -38,6 +39,8 @@ function bBars() {
   $("bCombo").textContent = B.combo ? "★".repeat(B.combo) : "";
   $("bPotion").querySelector("span").textContent = S.items.lektvar;
   $("bPotion").disabled = !S.items.lektvar || B.done;
+  $("bHint").querySelector("span").textContent = S.items.napoveda || 0;
+  $("bHint").disabled = !S.items.napoveda || B.done || !B.q || B.answered || B.hinted;
 }
 function bGo(label, fn) {
   $("bOpts").className = "one";
@@ -48,7 +51,7 @@ function bGo(label, fn) {
 function nextQ() {
   if (!B) return;
   const q = B.q = makeQuestion(B.def.topic, B.recent);
-  B.answered = false; B.built = [];
+  B.answered = false; B.built = []; B.hinted = false; B.gone = [];
   $("bNote").innerHTML = ""; $("bNote").className = "";
   if (q.kind === "mc") {
     $("bQ").innerHTML = `<div class="bCz">${esc(q.cz).replace("___", '<span class="blank">___</span>')}</div><div class="bEn">${esc(q.en)}</div>`;
@@ -63,7 +66,7 @@ function drawBuild() {
   $("bQ").innerHTML = `<div class="bEn">Build it in Czech:</div><div class="bCz small">${esc(q.en)}</div>
     <div class="bBuilt">${B.built.length ? B.built.map((k, j) => `<button class="tile on" data-j="${j}">${esc(q.tiles[k])}</button>`).join("") : '<span class="bEn">tap the words in order</span>'}</div>`;
   $("bOpts").className = "tiles";
-  $("bOpts").innerHTML = q.tiles.map((t, k) => `<button class="tile" data-k="${k}" ${B.built.includes(k) ? "disabled" : ""}>${esc(t)}</button>`).join("")
+  $("bOpts").innerHTML = q.tiles.map((t, k) => B.gone.includes(k) ? "" : `<button class="tile" data-k="${k}" ${B.built.includes(k) ? "disabled" : ""}>${esc(t)}</button>`).join("")
     + `<button class="opt go check" ${B.built.length ? "" : "disabled"}>Hotovo ✓</button>`;
   $("bOpts").querySelectorAll(".tile").forEach(b => b.onclick = () => { if (B.answered) return; sfx("blip"); B.built.push(+b.dataset.k); drawBuild(); });
   $("bQ").querySelectorAll(".tile").forEach(b => b.onclick = () => { if (B.answered) return; B.built.splice(+b.dataset.j, 1); drawBuild(); });
@@ -160,6 +163,22 @@ function battleKey(k) {
   if (k === "A") { const g = $("bOpts").querySelector(".opt.go:not(.check)"); if (g) g.click(); }
   return true;
 }
+/* hint scroll: takes two wrong options away (one if there are only three); in a build question, the spare word */
+function useHint() {
+  if (!B || B.done || !B.q || B.answered || B.hinted || !S.items.napoveda) return;
+  const q = B.q; S.items.napoveda--; B.hinted = true; save(); sfx("crystal");
+  if (q.kind === "mc") {
+    const wrong = shuffle(q.o.filter(o => o !== q.a)).slice(0, q.o.length > 3 ? 2 : 1);
+    $("bOpts").querySelectorAll(".opt").forEach(b => { if (wrong.includes(b.textContent)) { b.disabled = true; b.classList.add("gone"); } });
+  } else {
+    const need = q.ok[0].replace(/\.$/, "").split(" "), left = [...q.tiles.keys()];
+    for (const w of need) { const i = left.findIndex(k => q.tiles[k] === w); if (i >= 0) left.splice(i, 1); }
+    B.gone = left; B.built = B.built.filter(k => !left.includes(k)); drawBuild();
+  }
+  $("bNote").className = "good"; $("bNote").innerHTML = "💡 Nápověda! <span class='bEn'>(your turn isn't used)</span>";
+  bBars();
+}
+$("bHint").onclick = useHint;
 $("bPotion").onclick = drinkPotion;
 $("bFlee").onclick = flee;
 $("bSay").onclick = () => { if (!B || !B.q) return; if (B.answered) speak(B.q.full); else if (B.q.kind === "mc") speak(B.q.cz.replace("___", "…")); };

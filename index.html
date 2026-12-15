@@ -25,10 +25,12 @@
   </div>
 </div>
 
+<div id="shop" class="screen hidden"></div>
+
 <div id="talk" class="screen hidden">
   <div class="tHead"><canvas id="portrait" width="16" height="16"></canvas><div><div id="tName"></div><div id="tRole"></div></div></div>
   <div id="tLine" class="tLine"></div>
-  <div class="tTools"><button id="tSay" class="tool">🔊</button><button id="tSlow" class="tool">🐢</button><span class="tHint">Tap a word to hear it</span></div>
+  <div class="tTools"><button id="tSay" class="tool">🔊</button><button id="tSlow" class="tool">🐢</button><button id="tCharm" class="tool hidden">🔮 <span>0</span></button><span class="tHint">Tap a word to hear it</span></div>
   <div id="tNote"></div>
   <div id="tOpts"></div>
 </div>
@@ -41,11 +43,12 @@
   <div id="bQ" class="box"></div>
   <div id="bNote"></div>
   <div id="bOpts"></div>
-  <div class="bActs"><button id="bPotion" class="tool">🧪 <span>0</span></button><button id="bSay" class="tool">🔊</button><button id="bFlee" class="tool">🏃 Utéct<small>flee</small></button></div>
+  <div class="bActs"><button id="bPotion" class="tool">🧪 <span>0</span></button><button id="bHint" class="tool">💡 <span>0</span></button><button id="bSay" class="tool">🔊</button><button id="bFlee" class="tool">🏃 Utéct<small>flee</small></button></div>
 </div>
 
 <div id="gloss" class="hidden"></div>
 <div id="menu" class="screen hidden"></div>
+<div id="lesson" class="screen hidden"></div>
 <div id="title" class="screen"></div>
 
 <script src="js/core.js"></script>
@@ -55,6 +58,9 @@
 <script src="js/talk.js"></script>
 <script src="js/world.js"></script>
 <script src="js/battle.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/story.js"></script>
+<script src="js/shop.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

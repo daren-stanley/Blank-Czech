@@ -1,13 +1,13 @@
 /* Vzpomínky – core: save state, audio (TTS + sound effects), layout, input. */
 "use strict";
-const VERSION = "v2.1";
+const VERSION = "v2.2";
 
 /* ===================== SAVE ===================== */
 const KEY = "vzp_v2", OLD_KEY = "czc_v1";
 const freshSave = () => ({
   v: 2, map: "village", x: null, y: null, dir: "down",
   flags: {}, mastery: {}, xp: 0,
-  hp: 30, maxHp: 30, lvl: 1, bxp: 0, kc: 0, items: { lektvar: 0, houby: 0 }, skill: {}, review: {}, defeated: {}, picked: {}, streak: 0, lastDay: null, minutes: 0,
+  hp: 30, maxHp: 30, lvl: 1, bxp: 0, kc: 0, items: { lektvar: 0, houby: 0, napoveda: 0, kouzlo: 0, krystal: 0 }, crystals: 0, bought: {}, skill: {}, review: {}, defeated: {}, picked: {}, streak: 0, lastDay: null, minutes: 0,
   settings: { sfx: true, speed: 0.85, fog: true, text: 1 },
   created: Date.now()
 });
@@ -27,6 +27,7 @@ function fixSave() {
   const f = freshSave();
   S.settings = Object.assign(f.settings, S.settings || {});
   S.items = Object.assign(f.items, S.items || {});
+  S.bought = S.bought || {}; S.crystals = S.crystals || 0;
   if (!(S.hp > 0)) S.hp = S.maxHp;
 }
 /* Carry XP, streak, time and phrase mastery over from Czech Championship. */
@@ -98,7 +99,7 @@ function sfx(kind) {
     if (AC.state === "suspended") AC.resume();
     const N = {
       blip: [[880, .04]], ok: [[660, .07], [990, .1]], bad: [[220, .12], [160, .16]],
-      bump: [[110, .05]], hit: [[300, .04], [180, .07]], crit: [[400, .04], [600, .04], [200, .1]], heal: [[523, .06], [784, .06], [1046, .1]], coin: [[988, .05], [1318, .1]], open: [[520, .06], [780, .08]], menu: [[440, .05], [660, .05]], xp: [[523, .07], [659, .07], [784, .12]]
+      bump: [[110, .05]], hit: [[300, .04], [180, .07]], crit: [[400, .04], [600, .04], [200, .1]], heal: [[523, .06], [784, .06], [1046, .1]], coin: [[988, .05], [1318, .1]], open: [[520, .06], [780, .08]], menu: [[440, .05], [660, .05]], xp: [[523, .07], [659, .07], [784, .12]], crystal: [[1046, .06], [1318, .06], [1568, .06], [2093, .14]]
     }[kind] || [[440, .05]];
     let t = AC.currentTime;
     for (const [f, d] of N) {

@@ -141,6 +141,7 @@ out = {
     "exits": [{"x": 15, "y": 27, "to": "forest", "tx": 14, "ty": 1, "dir": "down"},
               {"x": 16, "y": 27, "to": "forest", "tx": 15, "ty": 1, "dir": "down"}],
     "gates": [{"flag": "forestOpen", "clear": [[15, 25], [16, 25]]}],
+    "pickups": [{"id": "krystal1", "x": 12, "y": 12, "flag": "krystal1", "item": "krystal"}],
     "items": {"F": "[Kmen|A tree trunk|kmen=trunk, log (masculine)]. [Tudy ne|Not this way|tudy=this way · ne=no]."},
 }
 path = os.path.join(os.path.dirname(__file__), '..', 'maps', 'village.json')

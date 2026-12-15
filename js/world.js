@@ -88,7 +88,8 @@ function thingAt(x, y) {
   if (!inMap(x, y)) return null;
   const n = npcAt(x, y); if (n) return { kind: "npc", n };
   const mo = monAt(x, y); if (mo) return { kind: "mon", n: mo };
-  for (const b of W.map.buildings) if (b.door[0] === x && b.door[1] === y) return { kind: "door", b };
+  const pu = pickupAt(x, y); if (pu) return { kind: "pickup", pu };
+  for (const b of W.map.buildings) if (b.door[0] === x && b.door[1] === y) return { kind: b.id === "obchod" && S.flags.shopOpen ? "shop" : "door", b };
   const s = W.map.signs.find(s => s.x === x && s.y === y); if (s) return { kind: "sign", s };
   const d = W.map.deco[y][x];
   if (d === "m") return { kind: "pick", x, y };
@@ -112,6 +113,8 @@ function interact() {
   if (th.kind === "npc") return talkTo(th.n);
   if (th.kind === "mon") return fight(th.n);
   if (th.kind === "pick") return pickMushroom(th.x, th.y);
+  if (th.kind === "pickup") return pickUp(th.pu);
+  if (th.kind === "shop") return openShop();
   if (th.kind === "door") { const b = th.b; return sayNarration(b.door_say, x => x.drawImage(b._img, (b.door[0] - b.x) * T, b._img.height - T, T, T, 0, 0, 16, 16), "dveře · door"); }
   if (th.kind === "sign") return sayNarration(th.s.say, x => drawDeco(x, { deco: ["s"], ground: ["."], w: 1, h: 1 }, 0, 0), "cedule · sign");
   if (th.kind === "item") return sayNarration(th.say, x => x.drawImage(W.ground[0], fx * T, fy * T, T, T, 0, 0, 16, 16));
@@ -166,6 +169,17 @@ function pickMushroom(x, y) {
     c => withTheme(W.map, () => { const mini = { theme: W.map.theme, deco: ["m"], ground: ["."], w: 1, h: 1 }; drawGround(c, mini, 0, 0, 0); drawDeco(c, mini, 0, 0); }), "houba · mushroom");
 }
 
+/* things lying on the ground that you walk over or pick up with A (e.g. the crystal under the linden) */
+const pickupAt = (x, y) => (W.map.pickups || []).find(p => p.x === x && p.y === y && !S.flags[p.flag]);
+function pickUp(pu) {
+  S.flags[pu.flag] = true; S.items[pu.item] = (S.items[pu.item] || 0) + 1; save(); sfx("crystal");
+  W.paused = true;
+  startTalk({ name: "krystal · crystal", role: "", portrait: x => x.drawImage(crystalSprite(1), 0, 0) }, [
+    { s: "[Krystal|A crystal|krystal=crystal (masculine)]! [Svítí|It's glowing|svítí=it shines (svítit · on)]." },
+    { s: "[Je studený|It's cold|je=it is · studený=cold (masculine, matches krystal)]. Something stirs, just out of reach…" }
+  ], () => { W.paused = false; if (S.crystals === 0 && S.items.krystal) setTimeout(() => useCrystal(() => toast("💎 More crystals: the shop · Menu → Vzpomínky", 3500)), 200); });
+}
+
 /* ---------- update ---------- */
 let saveT = 0;
 function tryMove(e, d, time) {
@@ -191,6 +205,7 @@ function update(dt) {
       advance(p, dt);
       if (!p.moving) {
         S.x = p.x; S.y = p.y; S.dir = p.dir;
+        const pu = pickupAt(p.x, p.y); if (pu) return pickUp(pu);
         const ex = (W.map.exits || []).find(e => e.x === p.x && e.y === p.y);
         if (ex) return goMap(ex.to, ex.tx, ex.ty, ex.dir);
         const d = heldDir(); if (d) tryMove(p, d, STEP_TIME);
@@ -206,7 +221,7 @@ function update(dt) {
           if (p.bumpT <= 0) {
             p.bumpT = 0.45; sfx("bump");
             const [fx, fy] = facing(), th = thingAt(fx, fy);
-            if (th && th.kind === "door" && d === "up") interact();
+            if (th && (th.kind === "door" || th.kind === "shop") && d === "up") interact();
             if (th && th.kind === "mon" && W.grace <= 0) return fight(th.n);
           }
         }
@@ -251,6 +266,7 @@ function render() {
   vctx.drawImage(W.ground[(W.t / 0.7 | 0) % 2], -cx, -cy);
   const list = [];
   for (const s of W.statics) if (s.x - cx < 170 && s.x + s.img.width - cx > -10 && s.y - cy < 160 && s.base - cy > -10) list.push(s);
+  for (const pu of W.map.pickups || []) if (!S.flags[pu.flag]) list.push({ img: crystalSprite((W.t * 2 | 0) % 2), x: pu.x * T, y: pu.y * T - 2 - (Math.sin(W.t * 3) > 0 ? 1 : 0), base: pu.y * T + 1 });
   const chars = [...W.npcs, ...W.mons, W.player];
   for (const e of chars) list.push({ e, base: e.py + T + (e === W.player ? 0.5 : 0) });
   list.sort((a, b) => a.base - b.base);

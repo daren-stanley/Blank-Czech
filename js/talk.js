@@ -1,6 +1,6 @@
 /* Vzpomínky – dialogue: full-screen talk, language fog, tap-a-word glosses, reply choices. */
 "use strict";
-const CHUNK = /\[([^\]|]+)\|([^\]|]*)(?:\|([^\]]*))?\]/g;
+const CHUNK = /\[([^\][|]+)\|([^\]|]*)(?:\|([^\]]*))?\]/g;
 function parseLine(line) {
   const out = []; let last = 0, m; CHUNK.lastIndex = 0;
   while ((m = CHUNK.exec(line))) {
@@ -49,7 +49,8 @@ function drawPortrait(fn) {
 }
 /* who: {name, role, portrait(ctx)}; steps: list; onEnd(completed) */
 function startTalk(who, steps, onEnd) {
-  D = { who, steps, i: 0, onEnd, newWords: [], heard: new Set() };
+  D = { who, steps, i: 0, onEnd, newWords: [], heard: new Set(), charm: false };
+  charmBtn();
   $("tName").textContent = who.name || "";
   $("tRole").textContent = who.role || "";
   drawPortrait(who.portrait || (() => {}));
@@ -62,7 +63,7 @@ function hear(line) {
   parseLine(line).forEach(s => s.cz && gain(s.cz, 0.34));
 }
 function setLine(line, you) {
-  $("tLine").innerHTML = (you ? `<div class="you">Ty: ${esc(you)}</div>` : "") + lineHtml(line);
+  $("tLine").innerHTML = (you ? `<div class="you">Ty: ${esc(you)}</div>` : "") + lineHtml(line) + (D.charm ? transHtml(line) : "");
   D.line = line;
 }
 function opts(list) {
@@ -74,6 +75,19 @@ $("tOpts").addEventListener("click", e => {
   D.opts[+b.dataset.i].fn();
 });
 $("tLine").addEventListener("click", e => { const c = e.target.closest(".ck"); if (c) showGloss(c); });
+/* translation charm: the whole line in English for the rest of this conversation */
+const transHtml = line => `<div class="trans">🔮 ${esc(parseLine(line).map(s => s.t != null ? s.t : s.en).join(""))}</div>`;
+function charmBtn() {
+  const b = $("tCharm"), n = S.items.kouzlo || 0;
+  b.classList.toggle("hidden", !n && !(D && D.charm));
+  b.classList.toggle("on", !!(D && D.charm));
+  b.querySelector("span").textContent = D && D.charm ? "✓" : n;
+}
+$("tCharm").addEventListener("click", () => {
+  if (!D || D.charm || !S.items.kouzlo) return;
+  S.items.kouzlo--; D.charm = true; save(); sfx("crystal"); charmBtn();
+  if (D.line && !$("tLine").querySelector(".trans")) $("tLine").insertAdjacentHTML("beforeend", transHtml(D.line));
+});
 $("tSay").addEventListener("click", () => D && speak(czOf(D.line)));
 $("tSlow").addEventListener("click", () => D && speak(czOf(D.line), { rate: 0.6 }));
 

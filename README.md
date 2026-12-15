@@ -4,7 +4,14 @@ A Czech-learning RPG in the style of the 16-bit classics. Daren wakes in a Czech
 
 **Play:** https://daren-stanley.github.io/Blank-Czech/ (install it from the browser menu to use it like an app; it works offline once loaded).
 
-## What's playable (v2.1 – phase 2: battles and the forest)
+## What's new in v2.2 – phase 3: the shop and memoria crystals
+
+- **Obchod (the shop):** once the forest road is open, talk to the shopkeeper and the shop opens (her or the shop door). Ask for each thing in Czech – what you ask for goes in the **accusative**: *jeden lektvar*, *jednu nápovědu*, *jedno kouzlo*, *jeden krystal*. A wrong form gets the rule in one line. Sometimes you pay with *Tady máte.*
+  - 🧪 lektvar 12 Kč – heals 15, in battle or from the bag · 💡 nápověda 8 Kč – in a battle, takes wrong answers away (doesn't use your turn) · 🔮 kouzlo 15 Kč – in a conversation, shows the whole line in English · 💎 krystal 25 Kč and up (five for sale).
+- **Memoria crystals:** something glints on the green under the linden. Each crystal opens a short lesson with the why (ty a vy, být a mít, rod, slovesa, akuzativ, vokativ), ends with a quick check, then gives back a memory. A crystal is only used up once you pass the check.
+- **Menu:** *Batoh* (bag: use potions and crystals), *Vzpomínky* (replay any lesson or reread any memory), *Deník* (every phrase you've met, by who said it, with mastery dots; tap to hear).
+
+## Phase 2 (v2.1): battles and the forest
 
 - **Training yard:** after meeting Karel, talk to him again to fight the straw dummy (practice, no damage). Win to get a wooden sword and a potion.
 - **The forest road:** show the sword to the forester and he clears the log. Walk south into **Les**.
@@ -37,4 +44,4 @@ Czech Championship is kept at `legacy/championship.html` (linked from the menu) 
 
 ## For development
 
-Plain HTML, JavaScript and canvas, no build step. Maps are built by `tools/make_village.py` and `tools/make_forest.py` into `maps/*.json`. `tools/test_game.py` and `tools/test_battle.py` play the game in Chrome at phone and unfolded sizes. Font: Pixelify Sans (SIL OFL, see `fonts/`). All art is drawn in code.
+Plain HTML, JavaScript and canvas, no build step. Maps are built by `tools/make_village.py` and `tools/make_forest.py` into `maps/*.json`. `tools/test_game.py`, `tools/test_battle.py` and `tools/test_shop.py` play the game in Chrome at phone and unfolded sizes. Font: Pixelify Sans (SIL OFL, see `fonts/`). All art is drawn in code. The story lives in `story/*.dat`, sealed (`tools/story.py`) – please don't decode it, it spoils the game.
