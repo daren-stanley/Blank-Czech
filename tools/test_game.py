@@ -52,6 +52,7 @@ def run(p, name, w, h):
     page.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
     page.goto(URL); page.wait_for_timeout(1200)
     page.screenshot(path=f'{OUT}/{name}_1_title.png')
+    page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click()
     page.click('#tPlay'); page.wait_for_timeout(700)
     page.screenshot(path=f'{OUT}/{name}_2_village.png')
     # controls size
@@ -113,6 +114,7 @@ def run(p, name, w, h):
     pos = page.evaluate('[W.player.x, W.player.y]')
     page.evaluate('save()')
     page.reload(); page.wait_for_timeout(1200)
+    page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click()
     page.click('#tPlay'); page.wait_for_timeout(500)
     pos2 = page.evaluate('[W.player.x, W.player.y]')
     check(pos == pos2 and page.evaluate('!!S.flags.talked_horakova'), f'{name}: save persists across reload {pos} == {pos2}')
@@ -124,6 +126,7 @@ def run(p, name, w, h):
     page.click('#tOpts .opt.go'); page.wait_for_timeout(200)
     # import the save code into a fresh page
     page.evaluate('localStorage.clear()'); page.reload(); page.wait_for_timeout(1000)
+    page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click()
     page.click('#tPlay'); page.wait_for_timeout(300)
     press(page, '#btnB'); page.click('[data-go=code]')
     page.fill('#cIn', code); page.click('#cLoad'); page.wait_for_timeout(300)

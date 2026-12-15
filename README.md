@@ -4,9 +4,17 @@ A Czech-learning RPG in the style of the 16-bit classics. Daren wakes in a Czech
 
 **Play:** https://daren-stanley.github.io/Blank-Czech/ (install it from the browser menu to use it like an app; it works offline once loaded).
 
-**v2.21 fix:** walking between Lhota and the forest now always brings you out at the matching end of the road. A save that was stuck in the trees is moved back to the village green when you press play.
+## What's new in v2.3 – a clearer font and the restaurace
 
-## What's new in v2.2 – phase 3: the shop and memoria crystals
+- **Fonts:** the old pixel font made s, z, 2, 5 and 8 look alike, so it's gone. Pick one of four the first time you open the game; change it in Menu → Nastavení.
+- **Restaurace U Lípy:** bring the innkeeper his three mushrooms, then talk to him again. The inn opens and you can walk inside.
+  - Sit at a free table (walk up to it, press A). You're told what you fancy; find it on the Czech **jídelní lístek**, then order it: **Dám si** + accusative (*polévku*, *svíčkovou*, *guláš*, *smaženého kapra*).
+  - The menu, prices and waiter's questions change on every visit. At the end ask for the bill and listen for the price.
+  - No mistakes: the meal is free and you get 10 Kč. Otherwise you pay. Either way the food restores HP.
+  - Each dish shows its English until you know it. After that, **?** shows it again but costs the free meal.
+  - The innkeeper is now behind the bar, where he still rents the room (10 Kč).
+
+## v2.2 – phase 3: the shop and memoria crystals
 
 - **Obchod (the shop):** once the forest road is open, talk to the shopkeeper and the shop opens (her or the shop door). Ask for each thing in Czech – what you ask for goes in the **accusative**: *jeden lektvar*, *jednu nápovědu*, *jedno kouzlo*, *jeden krystal*. A wrong form gets the rule in one line. Sometimes you pay with *Tady máte.*
   - 🧪 lektvar 12 Kč – heals 15, in battle or from the bag · 💡 nápověda 8 Kč – in a battle, takes wrong answers away (doesn't use your turn) · 🔮 kouzlo 15 Kč – in a conversation, shows the whole line in English · 💎 krystal 25 Kč and up (five for sale).
@@ -46,4 +54,4 @@ Czech Championship is kept at `legacy/championship.html` (linked from the menu) 
 
 ## For development
 
-Plain HTML, JavaScript and canvas, no build step. Maps are built by `tools/make_village.py` and `tools/make_forest.py` into `maps/*.json`. `tools/test_game.py`, `tools/test_battle.py` and `tools/test_shop.py` play the game in Chrome at phone and unfolded sizes. Font: Pixelify Sans (SIL OFL, see `fonts/`). All art is drawn in code. The story lives in `story/*.dat`, sealed (`tools/story.py`) – please don't decode it, it spoils the game.
+Plain HTML, JavaScript and canvas, no build step. Maps are built by `tools/make_village.py`, `tools/make_forest.py` and `tools/make_hospoda.py` into `maps/*.json`. `tools/test_game.py`, `tools/test_battle.py`, `tools/test_shop.py` and `tools/test_restaurace.py` play the game in Chrome at phone and unfolded sizes. Fonts: Atkinson Hyperlegible Next, Andika, Jersey 20 and VT323 (all SIL OFL, see `fonts/`). All art is drawn in code. The story lives in `story/*.dat`, sealed (`tools/story.py`) – please don't decode it, it spoils the game.

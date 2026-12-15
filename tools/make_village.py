@@ -117,7 +117,7 @@ for s in signs:
 npcs = [
     {"id": "horakova", "x": 17, "y": 12, "dir": "down", "wander": 0},
     {"id": "pepik", "x": 14, "y": 15, "dir": "down", "wander": 2},
-    {"id": "hostinsky", "x": 26, "y": 13, "dir": "down", "wander": 1},
+    {"id": "hostinsky", "x": 26, "y": 13, "dir": "down", "wander": 1, "gone": "restOpen"},
     {"id": "prodavacka", "x": 24, "y": 19, "dir": "down", "wander": 0},
     {"id": "karel", "x": 7, "y": 18, "dir": "down", "wander": 1},
     {"id": "rybar", "x": 22, "y": 21, "dir": "down", "wander": 0},

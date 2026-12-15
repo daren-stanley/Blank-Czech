@@ -1,6 +1,6 @@
 /* Vzpomínky – core: save state, audio (TTS + sound effects), layout, input. */
 "use strict";
-const VERSION = "v2.21";
+const VERSION = "v2.3";
 
 /* ===================== SAVE ===================== */
 const KEY = "vzp_v2", OLD_KEY = "czc_v1";
@@ -8,7 +8,7 @@ const freshSave = () => ({
   v: 2, map: "village", x: null, y: null, dir: "down",
   flags: {}, mastery: {}, xp: 0,
   hp: 30, maxHp: 30, lvl: 1, bxp: 0, kc: 0, items: { lektvar: 0, houby: 0, napoveda: 0, kouzlo: 0, krystal: 0 }, crystals: 0, bought: {}, skill: {}, review: {}, defeated: {}, picked: {}, streak: 0, lastDay: null, minutes: 0,
-  settings: { sfx: true, speed: 0.85, fog: true, text: 1 },
+  settings: { sfx: true, speed: 0.85, fog: true, text: 1, font: null },
   created: Date.now()
 });
 let S = null;
@@ -50,7 +50,9 @@ function loadCode(code) {
   if (!code.startsWith("VZP1:")) throw new Error("Not a Vzpomínky save code");
   const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(5)))));
   if (o.v !== 2) throw new Error("Unknown save version");
+  const font = S && S.settings.font;
   S = Object.assign(freshSave(), o); fixSave();
+  S.settings.font = S.settings.font || font;
   if (typeof W !== "undefined") W.player = null; // keep the loaded position
   save();
 }
@@ -115,12 +117,20 @@ function sfx(kind) {
    Chrome on the Fold can switch to "desktop site" (≈980 px wide), which would shrink every control.
    --k scales the controls back to the phone's real size. Portrait (cover screen): view on top,
    controls below. Wide (unfolded / desktop): view in the middle, d-pad and buttons at the sides. */
+const FONTS = [
+  { id: "clear", fam: "VzClear", name: "Clear", what: "made to keep letters apart" },
+  { id: "school", fam: "VzSchool", name: "Schoolbook", what: "made for learning to read" },
+  { id: "pixel", fam: "VzPixel", name: "Chunky pixel", what: "16-bit look" },
+  { id: "retro", fam: "VzRetro", name: "Retro screen", what: "thin, old computer" }
+];
+const fontNow = () => FONTS.find(f => f.id === (S && S.settings.font)) || FONTS[0];
 function layout() {
   const W = innerWidth, H = innerHeight, sw = screen.width || W, r = W / sw;
   const k = (r > 1.25 && r < 4) ? r : 1;
   const root = document.documentElement.style;
   root.setProperty("--k", k.toFixed(3));
   root.setProperty("--t", (S ? S.settings.text : 1) || 1);
+  root.setProperty("--font", `"${fontNow().fam}"`);
   const game = $("game"), wrap = $("viewWrap");
   const wide = W / H > 1.15;
   game.classList.toggle("wide", wide);

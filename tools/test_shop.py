@@ -69,6 +69,7 @@ def run(p, name, w, h):
     page.on('console', lambda m: m.type == 'error' and errors.append(f'{name}: {m.text}'))
     page.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
     page.goto(URL); page.wait_for_timeout(1000)
+    page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click()
     page.click('#tPlay'); page.wait_for_timeout(500)
     page.evaluate('S.flags.forestOpen = true; S.flags.sword = true; S.kc = 100; loadMap(MAPS.village)')
 
@@ -173,7 +174,7 @@ def run(p, name, w, h):
     page.screenshot(path=f'{OUT}/{name}_s16_journal.png')
 
     # persistence
-    page.evaluate('save()'); page.reload(); page.wait_for_timeout(1000); page.click('#tPlay'); page.wait_for_timeout(300)
+    page.evaluate('save()'); page.reload(); page.wait_for_timeout(1000); page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click(); page.click('#tPlay'); page.wait_for_timeout(300)
     check(page.evaluate('S.crystals === 2 && S.flags.shopOpen && S.flags.krystal1 && S.bought.krystal === 1'), f'{name}: crystals and the shop persist after reload')
     check(page.evaluate('!pickupAt(12, 12)'), f'{name}: the linden crystal stays picked up')
     br.close()

@@ -1,7 +1,7 @@
 /* Vzpomínky – world: tile map, movement, NPCs, interaction, rendering. */
 "use strict";
 const VIEW_W = 10, VIEW_H = 9, STEP_TIME = 0.21;
-const SOLID_DECO = "TtbrfnlxhkcWsFumo";
+const SOLID_DECO = "TtbrfnlxhkcWsFumoBM";
 const MAPS = {};
 const RESPAWN_MS = 120000;
 const W = { map: null, solid: null, ground: [], gctx: [], statics: [], npcs: [], mons: [], player: null, cam: { x: 0, y: 0 }, t: 0, paused: true, grace: 0, fade: 0 };
@@ -19,7 +19,7 @@ function loadMap(src) {
   const setS = (x, y, v = 1) => { if (x >= 0 && y >= 0 && x < m.w && y < m.h) solid[y * m.w + x] = v; };
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
     const d = m.deco[y][x];
-    if (m.ground[y][x] === "~" || SOLID_DECO.includes(d)) setS(x, y);
+    if ("~XvOKA".includes(m.ground[y][x]) || SOLID_DECO.includes(d)) setS(x, y);
     if (d === "L") { setS(x, y + 1); setS(x + 1, y + 1); }
   }
   W.statics = [];
@@ -46,7 +46,7 @@ function loadMap(src) {
     if (d === "W") W.statics.push({ img: SPR.W, x: x * T, y: y * T - 10, base: (y + 1) * T });
     if (d === "L") W.statics.push({ img: SPR.L, x: x * T, y: y * T - 12, base: (y + 2) * T });
   }
-  W.npcs = m.npcs.map(n0 => {
+  W.npcs = m.npcs.filter(n => !(n.gone && S.flags[n.gone])).map(n0 => {
     const n = Object.assign({}, n0, n0.moved && S.flags[n0.moved.flag] ? n0.moved : {});
     return { ...n, home: { x: n.x, y: n.y }, px: n.x * T, py: n.y * T, moving: false, mt: 0, step: false, timer: 1 + Math.random() * 3, def: NPCS[n.id] };
   });
@@ -107,12 +107,15 @@ function thingAt(x, y) {
   if (!inMap(x, y)) return null;
   const n = npcAt(x, y); if (n) return { kind: "npc", n };
   const mo = monAt(x, y); if (mo) return { kind: "mon", n: mo };
+  if (W.map.deco[y][x] === "B") { const h = npcAt(x, y - 1); if (h) return { kind: "npc", n: h }; } // across the bar
+  if (W.map.deco[y][x] === "M") return { kind: "table", x, y };
   const pu = pickupAt(x, y); if (pu) return { kind: "pickup", pu };
-  for (const b of W.map.buildings) if (b.door[0] === x && b.door[1] === y) return { kind: b.id === "obchod" && S.flags.shopOpen ? "shop" : "door", b };
+  for (const b of W.map.buildings) if (b.door[0] === x && b.door[1] === y) return { kind: b.id === "obchod" && S.flags.shopOpen ? "shop" : b.id === "hospoda" && S.flags.restOpen ? "inn" : "door", b };
   const s = W.map.signs.find(s => s.x === x && s.y === y); if (s) return { kind: "sign", s };
   const d = W.map.deco[y][x];
   if (d === "m") return { kind: "pick", x, y };
   if (W.map.items[d]) return { kind: "item", say: W.map.items[d] };
+  if (W.map.items[W.map.ground[y][x]]) return { kind: "item", say: W.map.items[W.map.ground[y][x]] };
   if (W.map.ground[y][x] === "~") return { kind: "item", say: "[Voda|Water|voda=water (feminine)]. [Je studená|It's cold|je=is · studená=cold (feminine, matches voda)]." };
   const up = W.map.deco[y - 1] || "";
   if (up[x] === "L" || up[x - 1] === "L") return { kind: "item", say: "[Lípa|A linden tree|lípa=linden, the Czech national tree (feminine)]." };
@@ -134,9 +137,19 @@ function interact() {
   if (th.kind === "pick") return pickMushroom(th.x, th.y);
   if (th.kind === "pickup") return pickUp(th.pu);
   if (th.kind === "shop") return openShop();
+  if (th.kind === "inn") { sfx("open"); return enterInn(); }
+  if (th.kind === "table") return sitDown(th.x, th.y);
   if (th.kind === "door") { const b = th.b; return sayNarration(b.door_say, x => x.drawImage(b._img, (b.door[0] - b.x) * T, b._img.height - T, T, T, 0, 0, 16, 16), "dveře · door"); }
   if (th.kind === "sign") return sayNarration(th.s.say, x => drawDeco(x, { deco: ["s"], ground: ["."], w: 1, h: 1 }, 0, 0), "cedule · sign");
   if (th.kind === "item") return sayNarration(th.say, x => x.drawImage(W.ground[0], fx * T, fy * T, T, T, 0, 0, 16, 16));
+}
+function sitDown(x, y) {
+  if (W.npcs.some(n => n.id !== "cisnik" && n.y === y && Math.abs(n.x - x) === 1)) return sayNarration("[Obsazeno|Taken|obsazeno=occupied]. [Ostatní stoly jsou volné|The other tables are free|ostatní=the other, remaining · stoly=tables (plural) · jsou=are · volné=free (plural)].", c => c.drawImage(W.ground[0], x * T, y * T, T, T, 0, 0, 16, 16), "stůl · table");
+  // take the nearer chair and face the table
+  const p = W.player, near = p.x > x ? 1 : -1;
+  const side = [near, -near].find(s => !blocked(x + s, y) || (p.x === x + s && p.y === y));
+  if (side) Object.assign(p, { x: x + side, y, px: (x + side) * T, py: y * T, dir: side > 0 ? "left" : "right" });
+  return dine();
 }
 function talkTo(n) {
   const p = W.player, def = n.def;
@@ -240,7 +253,7 @@ function update(dt) {
           if (p.bumpT <= 0) {
             p.bumpT = 0.45; sfx("bump");
             const [fx, fy] = facing(), th = thingAt(fx, fy);
-            if (th && (th.kind === "door" || th.kind === "shop") && d === "up") interact();
+            if (th && ["door", "shop", "inn"].includes(th.kind) && d === "up") interact();
             if (th && th.kind === "mon" && W.grace <= 0) return fight(th.n);
           }
         }

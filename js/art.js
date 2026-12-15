@@ -33,6 +33,7 @@ const isPathCh = ch => ch === "=" || ch === ":";
 function drawGround(c, map, x, y, frame) {
   const X = x * T, Y = y * T, ch = map.ground[y][x];
   const at = (ax, ay) => (ay < 0 || ay >= map.h || ax < 0 || ax >= map.w) ? "." : map.ground[ay][ax];
+  if ("wXvOKAD".includes(ch)) return drawIndoor(c, map, x, y, X, Y, ch, frame);
   // grass under everything
   P(c, COL.grass, X, Y, T, T);
   for (let i = 0; i < 7; i++) {
@@ -78,6 +79,37 @@ function drawGround(c, map, x, y, frame) {
     if (land(x, y + 1)) P(c, COL.foam, X, Y + 15, T, 1);
     if (land(x - 1, y)) { P(c, COL.waterD, X, Y, 2, T); P(c, COL.foam, X + 2, Y, 1, T); }
     if (land(x + 1, y)) { P(c, COL.foam, X + 13, Y, 1, T); P(c, COL.waterD, X + 14, Y, 2, T); }
+  }
+}
+/* inside the inn: floor, walls, window, fireplace, bar shelves */
+function drawIndoor(c, map, x, y, X, Y, ch, frame) {
+  if (ch === "w" || ch === "D") {
+    P(c, "#c09560", X, Y, T, T);
+    for (let r = 0; r < 4; r++) {
+      P(c, "#a37646", X, Y + r * 4 + 3, T, 1); P(c, "#cda470", X, Y + r * 4, T, 1);
+      P(c, "#a37646", X + ((r * 7 + x * 5) % T), Y + r * 4, 1, 3);
+    }
+    if (map.ground[y - 1] && "vOKA".includes(map.ground[y - 1][x])) P(c, "rgba(0,0,0,.25)", X, Y, T, 2);
+    if (ch === "D") { P(c, "#7d1f26", X, Y + 2, T, 11); P(c, "#b8323a", X, Y + 4, T, 7); for (let i = 1; i < T; i += 4) P(c, "#f2c14e", X + i, Y + 7, 2, 1); }
+    return;
+  }
+  if (ch === "X") { P(c, "#2c1d16", X, Y, T, T); P(c, "#3c2a20", X + 1, Y + 1, T - 2, T - 2); P(c, "#2c1d16", X, Y + 8, T, 1); return; }
+  // wall face: plaster over wooden panelling
+  P(c, "#e6d5ae", X, Y, T, T); P(c, "#4a3220", X, Y, T, 2); P(c, "#8a5a30", X, Y + 10, T, 6); P(c, "#a8744a", X, Y + 10, T, 1);
+  for (let i = 3; i < T; i += 5) P(c, "#6a4426", X + i, Y + 11, 1, 5);
+  if (ch === "O") {
+    P(c, COL.ol, X + 2, Y + 2, 12, 11); P(c, "#f3e6bf", X + 3, Y + 3, 10, 9); P(c, "#24386a", X + 4, Y + 4, 8, 7);
+    for (let i = 0; i < 6; i++) P(c, "#eef6ff", X + 4 + (hash(i, 3) * 8 | 0), Y + 4 + ((hash(i, 4) * 7 | 0)) % 7);
+    P(c, "#f3e6bf", X + 8, Y + 4, 1, 7); P(c, "#b8323a", X + 2, Y + 2, 2, 8); P(c, "#b8323a", X + 12, Y + 2, 2, 8);
+  } else if (ch === "K") {
+    P(c, COL.ol, X, Y + 1, T, 15); P(c, COL.stone, X + 1, Y + 2, 14, 14); P(c, COL.stoneLL, X, Y + 2, T, 2);
+    for (let i = 0; i < 4; i++) P(c, COL.stoneD, X + 1, Y + 6 + i * 3, 2, 1), P(c, COL.stoneD, X + 13, Y + 5 + i * 3, 2, 1);
+    P(c, "#17100e", X + 3, Y + 6, 10, 10); P(c, "#5a361c", X + 4, Y + 14, 8, 2);
+    const f = frame; P(c, "#d7541a", X + 5, Y + 10 - f, 6, 4 + f); P(c, "#f29a2e", X + 6, Y + 9 + f, 4, 5 - f); P(c, "#ffe08a", X + 7, Y + 11, 2, 3); P(c, "#d7541a", X + 6 + f * 3, Y + 8, 1, 2);
+  } else if (ch === "A") {
+    P(c, COL.woodD, X, Y + 2, T, 12); P(c, "#4a2e18", X, Y + 3, T, 4); P(c, "#4a2e18", X, Y + 9, T, 4); P(c, COL.woodL, X, Y + 7, T, 1); P(c, COL.woodL, X, Y + 13, T, 1);
+    const cols = ["#3f8a4a", "#c8a040", "#b8323a", "#8ac0f0", "#f2efe6"];
+    for (let i = 0; i < 4; i++) { P(c, cols[hash(x, i, 5) * 5 | 0], X + 1 + i * 4, Y + 4, 2, 3); P(c, cols[hash(x, i, 6) * 5 | 0], X + 2 + i * 4, Y + 10, 2, 3); }
   }
 }
 /* jagged grass edge where a path meets grass */
@@ -144,6 +176,20 @@ function drawDeco(c, map, x, y) {
     P(c, COL.barkD, X + 7, Y + 6, 2, 9); P(c, COL.barkD, X + 2, Y + 7, 12, 2);
     blob(c, X + 8, Y + 9, 3, 3, COL.straw, COL.strawD); blob(c, X + 8, Y + 3, 2, 2, "#e8d8a8", COL.strawD);
     P(c, "#c83a3a", X + 7, Y + 9, 2, 2);
+  } else if (ch === "B") { // bar counter
+    P(c, "rgba(0,0,0,.25)", X, Y + 14, T, 2); P(c, COL.ol, X, Y + 1, T, 14); P(c, "#c2925a", X, Y + 2, T, 4); P(c, "#dcb07a", X, Y + 2, T, 1);
+    P(c, "#7a4a28", X, Y + 6, T, 8); for (let i = 2; i < T; i += 6) P(c, "#5a361c", X + i, Y + 7, 1, 6);
+    if (at(x - 1, y) !== "B") { P(c, COL.ol, X, Y + 1, 1, 14); P(c, "#f2c14e", X + 5, Y + 1, 3, 4); P(c, "#fff6e0", X + 5, Y, 3, 2); }
+    if (at(x + 1, y) !== "B") P(c, COL.ol, X + 15, Y + 1, 1, 14);
+  } else if (ch === "M") { // table with a checked cloth and a candle
+    P(c, "rgba(0,0,0,.25)", X + 1, Y + 14, 14, 2); P(c, COL.woodD, X + 2, Y + 11, 2, 4); P(c, COL.woodD, X + 12, Y + 11, 2, 4);
+    P(c, COL.ol, X, Y + 2, T, 11); P(c, "#f4f0e8", X + 1, Y + 3, 14, 9);
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) P(c, "#d0565c", X + 1 + i * 2, Y + 3 + j * 2, 2, 2);
+    P(c, "#c9bea6", X + 1, Y + 11, 14, 1); P(c, "#f4f0e8", X + 7, Y + 4, 2, 4); P(c, "#f29a2e", X + 7, Y + 2, 2, 2); P(c, "#ffe08a", X + 7, Y + 3, 1, 1);
+  } else if (ch === "j") { // chair, its back away from the table
+    const r = at(x - 1, y) === "M", bx = r ? X + 11 : X + 3;
+    P(c, "rgba(0,0,0,.2)", X + 3, Y + 14, 10, 1); P(c, COL.woodD, X + 4, Y + 11, 1, 4); P(c, COL.woodD, X + 11, Y + 11, 1, 4);
+    P(c, COL.ol, X + 3, Y + 8, 10, 4); P(c, COL.wood, X + 4, Y + 9, 8, 2); P(c, COL.ol, bx - 1, Y + 1, 3, 9); P(c, COL.woodL, bx, Y + 2, 1, 7);
   } else if (ch === "m") { // two porcini mushrooms
     for (const [mx, my, r] of [[5, 9, 3], [11, 11, 2]]) {
       P(c, "rgba(0,0,0,.2)", X + mx - r, Y + my + r + 1, r * 2 + 1, 1);

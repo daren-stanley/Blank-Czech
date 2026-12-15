@@ -101,6 +101,11 @@ function showStep(you) {
     speak(czOf(st.s), { queue: !!you });
     const last = D.i === D.steps.length - 1;
     opts([{ label: last ? "Konec ✓" : "Dál ▶", go: true, fn: () => { sfx("blip"); D.i++; showStep(); } }]);
+  } else if (st.listen) { // hear it, then pick what you heard; shown as text if the phone has no Czech voice
+    $("tLine").innerHTML = `<div class="you">${csVoice ? "🔊 Poslouchej…" : esc(czOf(st.listen))}</div>How much is it? ${csVoice ? "Listen, then pick." : ""}`;
+    D.line = st.listen;
+    speak(czOf(st.listen), { queue: !!you });
+    opts(shuffle(st.o).map(o => ({ label: o.t, fn: () => choose(st, o) })));
   } else if (st.ask) {
     setLine(st.ask, you); hear(st.ask);
     speak(czOf(st.ask), { queue: !!you });
@@ -109,12 +114,14 @@ function showStep(you) {
 }
 function choose(st, o) {
   if (o.ok) {
-    sfx("ok"); speak(o.t);
-    gain(o.t, 1); parseLine(st.ask).forEach(s => s.cz && gain(s.cz, 0.5));
+    sfx("ok");
+    if (!st.listen) { speak(o.t); gain(o.t, 1); }
+    parseLine(st.ask || st.listen).forEach(s => s.cz && gain(s.cz, 0.5));
     if (o.then) D.steps = D.steps.slice(0, D.i + 1).concat(o.then);
     D.i++; showStep(o.t);
   } else {
-    sfx("bad"); speak(o.t);
+    sfx("bad"); if (!st.listen) speak(o.t);
+    if (D.who.onWrong) D.who.onWrong();
     setLine(o.react, o.t); hear(o.react); speak(czOf(o.react), { queue: true });
     $("tNote").innerHTML = o.rule;
     opts([{ label: "Zkusit znovu ↺", go: true, fn: () => { sfx("blip"); showStep(); } }]);

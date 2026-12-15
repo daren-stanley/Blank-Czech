@@ -179,7 +179,8 @@
    "x": 26,
    "y": 13,
    "dir": "down",
-   "wander": 1
+   "wander": 1,
+   "gone": "restOpen"
   },
   {
    "id": "prodavacka",

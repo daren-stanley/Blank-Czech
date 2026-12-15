@@ -4,6 +4,7 @@ function screenKey(k) {
   if (!$("gloss").classList.contains("hidden")) { hideGloss(); return true; }
   if (!$("battle").classList.contains("hidden")) return battleKey(k);
   if (!$("lesson").classList.contains("hidden")) return lessonKey(k);
+  if (listekKey(k)) return true;
   if (!$("talk").classList.contains("hidden")) return talkKey(k);
   if (shopKey(k)) return true;
   if (!$("menu").classList.contains("hidden")) { if (k === "B") closeMenu(); return true; }
@@ -35,6 +36,16 @@ function showTitle() {
   drawTitleArt();
   $("tPlay").onclick = () => startGame(false);
   if (has) $("tNew").onclick = e => twice(e.currentTarget, () => startGame(true));
+}
+/* pick a font: shown once on the title screen, then in Nastavení */
+const fontCards = () => FONTS.map(f => `<button class="box fontBtn ${S.settings.font === f.id ? "sel" : ""}" data-font="${f.id}" style="font-family:${f.fam}">
+  <small><span style="all:unset">${f.name}</span><span style="all:unset">${S.settings.font === f.id ? "✓ " : ""}${f.what}</span></small>
+  <b>s z 5 2 8 · S Z B 3 6</b><span>Příště zase růže za 258 Kč</span></button>`).join("");
+function setFont(id) { S.settings.font = id; save(); sfx("ok"); layout(); }
+function showFontPicker() {
+  const t = $("title");
+  t.innerHTML = `<div class="mTitle">Which is easiest to read?</div><div class="msg">Tap one. You can change it later in Menu → Nastavení.</div>${fontCards()}`;
+  t.querySelectorAll(".fontBtn").forEach(b => b.onclick = () => { setFont(b.dataset.font); showTitle(); });
 }
 function twice(b, fn) {
   if (b.dataset.arm) { fn(); return; }
@@ -84,6 +95,7 @@ function drawMenu() {
       ${Object.entries(TOPICS).map(([k, t]) => { const s = S.skill[k]; return s && s.t ? `<div class="stat"><span>⚔ ${t.cz} · ${t.en}</span><b>${Math.round(100 * s.r / s.t)}% <small>of ${s.t}</small></b></div>` : ""; }).join("")}
       <div class="stat"><span>Czech you can read</span><b>${known} / ${keys.length}</b></div>
       <div class="stat"><span>Villagers met</span><b>${met} / ${Object.keys(NPCS).length}</b></div>
+      ${S.visits ? `<div class="stat"><span>🍽 Meals at U Lípy</span><b>${S.visits} <small>(${S.perfect || 0} perfect)</small></b></div>` : ""}
       <div class="stat"><span>Time played</span><b>${(S.minutes / 60).toFixed(1)} h</b></div>
       <div class="msg">Phrases you hear and use switch from English to Czech once you know them.</div>${back}`;
   } else if (menuPage === "bag") {
@@ -119,6 +131,7 @@ function drawMenu() {
       <div class="lbl">Sound effects</div>${seg("sfx", [["🔊 On", true], ["🔇 Off", false]])}
       <div class="lbl">Voice speed</div>${seg("speed", [["🐢 Slow", 0.6], ["Normal", 0.85], ["Fast", 1.05]])}
       <div class="lbl">Language fog (unknown phrases in English)</div>${seg("fog", [["On", true], ["Always Czech", false]])}
+      <div class="lbl">Font</div>${fontCards()}
       <div class="lbl">Text size</div>${seg("text", [["S", 0.9], ["M", 1], ["L", 1.15], ["XL", 1.3]])}
       ${voiceWarn()}<button class="box mBtn" id="vTest">Test the Czech voice<small>Dobrý den!</small></button>${back}`;
     $("vTest").onclick = () => speak("Dobrý den! Jak se máte?");
@@ -147,6 +160,7 @@ $("menu").addEventListener("click", e => {
   if (b.dataset.use === "krystal") return useCrystal();
   if (b.dataset.les) return openLesson(+b.dataset.les, true);
   if (b.dataset.mem) { L = { idx: +b.dataset.mem, replay: true }; W.paused = true; $("lesson").classList.remove("hidden"); return showMemory(+b.dataset.mem, false); }
+  if (b.dataset.font) { setFont(b.dataset.font); drawMenu(); return; }
   if (b.dataset.say) { speak(b.dataset.say); return; }
   if (b.dataset.go) {
     sfx("blip");
@@ -163,10 +177,11 @@ input.onA = () => interact();
 input.onB = () => openMenu();
 (async function boot() {
   loadSave(); layout(); makeSprites();
-  try { for (const id of ["village", "forest"]) MAPS[id] = await (await fetch(`maps/${id}.json`)).json(); }
+  try { for (const id of ["village", "forest", "hospoda"]) MAPS[id] = await (await fetch(`maps/${id}.json`)).json(); }
   catch (e) { $("title").innerHTML = `<div class="warn">Couldn't load the map. Check your connection and reopen the game.</div>`; return; }
-  if (document.fonts && document.fonts.load) { try { await Promise.race([document.fonts.load("700 20px Pixelify"), new Promise(r => setTimeout(r, 1500))]); } catch (e) {} }
+  if (document.fonts && document.fonts.load) { try { await Promise.race([document.fonts.load(`700 20px ${fontNow().fam}`, "Příště"), new Promise(r => setTimeout(r, 1500))]); } catch (e) {} }
   buildDict(); warmStory();
   showTitle();
+  if (!S.settings.font) showFontPicker();
   requestAnimationFrame(loop);
 })();

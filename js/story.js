@@ -150,5 +150,6 @@ function buildDict() {
   addDict(String(wakeAtInn), NPCS.hostinsky.name);
   addDict(String(shopSteps) + String(buyItem), NPCS.prodavacka.name);
   for (const m of Object.values(MAPS)) addDict(JSON.stringify([m.signs, m.items, m.buildings.map(b => b.door_say)]), m.name);
+  dishDict();
   addDict(String(thingAt) + String(pickMushroom) + String(pickUp), "Kolem · around you");
 }
