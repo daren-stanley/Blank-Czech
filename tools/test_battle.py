@@ -99,7 +99,7 @@ def run(p, name, w, h):
     page.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
     page.goto(URL); page.wait_for_timeout(1000)
     page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click()
-    page.click('#tPlay'); page.wait_for_timeout(500)
+    page.evaluate('S.flags.tip = true; save()'); page.click('#tPlay'); page.wait_for_timeout(500)
     check(page.evaluate('S.hp === 30 && S.kc === 0'), f'{name}: new save starts with 30 HP and 0 Kč')
 
     # Karel: first chat, then training
@@ -158,7 +158,7 @@ def run(p, name, w, h):
         W.map = null; S = s; save(); S = null; }""")
     page.reload(); page.wait_for_timeout(1000)
     page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click()
-    page.click('#tPlay'); page.wait_for_timeout(400)
+    page.evaluate('S.flags.tip = true; save()'); page.click('#tPlay'); page.wait_for_timeout(400)
     check(page.evaluate('[W.map.id, W.player.x, W.player.y].join()') == 'village,15,15', f'{name}: a save stuck in the trees is moved to the green')
     page.screenshot(path=f'{OUT}/{name}_b5c_rescued.png')
     page.evaluate("S.x = 14; S.y = 2; S.dir = 'down'; loadMap(MAPS.forest)"); page.wait_for_timeout(200)
@@ -218,7 +218,7 @@ def run(p, name, w, h):
             page.screenshot(path=f'{OUT}/{name}_b15_mushroom.png')
         talk_through(page, [])
     check(page.evaluate('S.items.houby') == 3, f'{name}: three mushrooms picked')
-    page.evaluate('save()'); page.reload(); page.wait_for_timeout(1000); page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click(); page.click('#tPlay'); page.wait_for_timeout(400)
+    page.evaluate('save()'); page.reload(); page.wait_for_timeout(1000); page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click(); page.evaluate('S.flags.tip = true; save()'); page.click('#tPlay'); page.wait_for_timeout(400)
     check(page.evaluate('W.map.id') == 'forest' and page.evaluate('W.map.deco[11][17]') == ' ', f'{name}: forest position and picked mushrooms persist after reload')
     page.evaluate('S.x = 23; S.y = 13; loadMap(MAPS.village)'); page.wait_for_timeout(200)
     stand_by_npc(page, 'hostinsky'); press_a(page)

@@ -98,7 +98,7 @@ def run(p, name, w, h):
     check('VzPixel' in page.evaluate('getComputedStyle(document.body).fontFamily'), f'{name}: the picked font is used')
     page.reload(); page.wait_for_timeout(1000)
     check(page.locator('.fontBtn').count() == 0 and page.evaluate('S.settings.font') == 'pixel', f'{name}: the font is remembered')
-    page.click('#tPlay'); page.wait_for_timeout(400)
+    page.evaluate('S.flags.tip = true; save()'); page.click('#tPlay'); page.wait_for_timeout(400)
     page.locator('#btnB').click(); page.click('[data-go=settings]'); page.wait_for_timeout(150)
     page.locator('.fontBtn[data-font=clear]').click(); page.wait_for_timeout(150)
     page.screenshot(path=f'{OUT}/{name}_r2_settings.png')
@@ -145,7 +145,7 @@ def run(p, name, w, h):
     check(page.evaluate('S.hp === S.maxHp && S.kc === 40'), f'{name}: a room restores HP for 10 Kč')
 
     # save inside, reload, walk out
-    page.evaluate('save()'); page.reload(); page.wait_for_timeout(1000); page.click('#tPlay'); page.wait_for_timeout(300)
+    page.evaluate('save()'); page.reload(); page.wait_for_timeout(1000); page.evaluate('S.flags.tip = true; save()'); page.click('#tPlay'); page.wait_for_timeout(300)
     check(page.evaluate('W.map.id === "hospoda" && W.player.y === 4'), f'{name}: a save inside the inn reloads there')
     put(page, 4, 7, 'down')
     page.keyboard.down('ArrowDown'); page.wait_for_timeout(330); page.keyboard.up('ArrowDown'); page.wait_for_timeout(900)

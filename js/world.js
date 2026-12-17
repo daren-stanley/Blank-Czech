@@ -1,7 +1,7 @@
 /* Vzpomínky – world: tile map, movement, NPCs, interaction, rendering. */
 "use strict";
 const VIEW_W = 10, VIEW_H = 9, STEP_TIME = 0.21;
-const SOLID_DECO = "TtbrfnlxhkcWsFumoBM";
+const SOLID_DECO = "TtbrfnlxhkcWsFumoBMNZYq";
 const MAPS = {};
 const RESPAWN_MS = 120000;
 const W = { map: null, solid: null, ground: [], gctx: [], statics: [], npcs: [], mons: [], player: null, cam: { x: 0, y: 0 }, t: 0, paused: true, grace: 0, fade: 0 };
@@ -12,6 +12,7 @@ function loadMap(src) {
   // a working copy: deco as editable rows, gates opened by story flags, picked mushrooms removed
   const m = Object.assign({}, src, { deco: src.deco.map(r => r.split("")) });
   for (const g of m.gates || []) if (S.flags[g.flag]) for (const [x, y] of g.clear) m.deco[y][x] = " ";
+  for (const g of m.sets || []) if (S.flags[g.flag]) for (const [x, y, ch] of g.at) m.deco[y][x] = ch; // things that appear with the story
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++)
     if (m.deco[y][x] === "m" && S.picked[`${m.id}:${x},${y}`] === dayStr()) m.deco[y][x] = " ";
   W.map = m;
@@ -44,9 +45,10 @@ function loadMap(src) {
     if (d === "T" || d === "t") W.statics.push({ img: SPR[d], x: x * T, y: y * T - 8, base: (y + 1) * T });
     if (d === "l") W.statics.push({ img: SPR.l, x: x * T, y: y * T - 12, base: (y + 1) * T });
     if (d === "W") W.statics.push({ img: SPR.W, x: x * T, y: y * T - 10, base: (y + 1) * T });
+    if (d === "Y") W.statics.push({ img: SPR.Y, x: x * T, y: y * T - 8, base: (y + 1) * T });
     if (d === "L") W.statics.push({ img: SPR.L, x: x * T, y: y * T - 12, base: (y + 2) * T });
   }
-  W.npcs = m.npcs.filter(n => !(n.gone && S.flags[n.gone])).map(n0 => {
+  W.npcs = m.npcs.filter(n => !(n.gone && S.flags[n.gone]) && !(n.when && !S.flags[n.when])).map(n0 => {
     const n = Object.assign({}, n0, n0.moved && S.flags[n0.moved.flag] ? n0.moved : {});
     return { ...n, home: { x: n.x, y: n.y }, px: n.x * T, py: n.y * T, moving: false, mt: 0, step: false, timer: 1 + Math.random() * 3, def: NPCS[n.id] };
   });
@@ -110,7 +112,7 @@ function thingAt(x, y) {
   if (W.map.deco[y][x] === "B") { const h = npcAt(x, y - 1); if (h) return { kind: "npc", n: h }; } // across the bar
   if (W.map.deco[y][x] === "M") return { kind: "table", x, y };
   const pu = pickupAt(x, y); if (pu) return { kind: "pickup", pu };
-  for (const b of W.map.buildings) if (b.door[0] === x && b.door[1] === y) return { kind: b.id === "obchod" && S.flags.shopOpen ? "shop" : b.id === "hospoda" && S.flags.restOpen ? "inn" : "door", b };
+  for (const b of W.map.buildings) if (b.door[0] === x && b.door[1] === y) return { kind: b.id === "obchod" && S.flags.shopOpen ? "shop" : b.id === "hospoda" && S.flags.restOpen ? "inn" : b.id === "dum" && S.flags.houseOpen ? "home" : "door", b };
   const s = W.map.signs.find(s => s.x === x && s.y === y); if (s) return { kind: "sign", s };
   const d = W.map.deco[y][x];
   if (d === "m") return { kind: "pick", x, y };
@@ -138,6 +140,7 @@ function interact() {
   if (th.kind === "pickup") return pickUp(th.pu);
   if (th.kind === "shop") return openShop();
   if (th.kind === "inn") { sfx("open"); return enterInn(); }
+  if (th.kind === "home") { sfx("open"); return enterHome(); }
   if (th.kind === "table") return sitDown(th.x, th.y);
   if (th.kind === "door") { const b = th.b; return sayNarration(b.door_say, x => x.drawImage(b._img, (b.door[0] - b.x) * T, b._img.height - T, T, T, 0, 0, 16, 16), "dveře · door"); }
   if (th.kind === "sign") return sayNarration(th.s.say, x => drawDeco(x, { deco: ["s"], ground: ["."], w: 1, h: 1 }, 0, 0), "cedule · sign");
@@ -227,8 +230,16 @@ function advance(e, dt) {
   const k = e.moving ? e.mt : 0, ox = e.moving ? e.tx - e.x : 0, oy = e.moving ? e.ty - e.y : 0;
   e.px = Math.round((e.x + ox * k) * T); e.py = Math.round((e.y + oy * k) * T);
 }
+/* snow over the village once Christmas Eve has begun; dusk once everything is ready */
+const snowOn = () => !!(W.map && W.map.id === "village" && S.flags.ste_start);
+const duskOn = () => !!(W.map && W.map.id === "village" && S.flags.ste_start && !S.flags.ste_done && typeof steDoneN === "function" && steDoneN() >= 4);
+function snowStep(dt) {
+  if (!W.flakes) W.flakes = Array.from({ length: 46 }, (_, i) => ({ x: hash(i, 1) * 160, y: hash(i, 2) * 144, v: 9 + hash(i, 3) * 12, p: hash(i, 4) * 6.3 }));
+  for (const f of W.flakes) { f.y += f.v * dt; f.x += Math.sin(W.t * 1.3 + f.p) * 7 * dt; if (f.y > 146) { f.y = -2; f.x = Math.random() * 160; } if (f.x < -2) f.x += 164; if (f.x > 162) f.x -= 164; }
+}
 function update(dt) {
   W.t += dt;
+  if (snowOn()) snowStep(dt);
   const p = W.player;
   if (W.fade > 0) W.fade = Math.max(0, W.fade - dt * 2.5);
   if (!W.paused) {
@@ -253,7 +264,7 @@ function update(dt) {
           if (p.bumpT <= 0) {
             p.bumpT = 0.45; sfx("bump");
             const [fx, fy] = facing(), th = thingAt(fx, fy);
-            if (th && ["door", "shop", "inn"].includes(th.kind) && d === "up") interact();
+            if (th && ["door", "shop", "inn", "home"].includes(th.kind) && d === "up") interact();
             if (th && th.kind === "mon" && W.grace <= 0) return fight(th.n);
           }
         }
@@ -316,6 +327,8 @@ function render() {
     if (flip) { vctx.save(); vctx.translate(x + 16, y); vctx.scale(-1, 1); vctx.drawImage(img, 0, 0); vctx.restore(); }
     else vctx.drawImage(img, x, y);
   }
+  if (duskOn()) { vctx.fillStyle = "rgba(28,22,78,.34)"; vctx.fillRect(0, 0, 160, 144); }
+  if (snowOn() && W.flakes) { vctx.fillStyle = "rgba(255,255,255,.92)"; for (const f of W.flakes) vctx.fillRect(Math.round(f.x), Math.round(f.y), f.v > 15 ? 2 : 1, f.v > 15 ? 2 : 1); }
   // "!" over whatever you can talk to
   if (!W.paused && !W.player.moving) {
     const [fx, fy] = facing(), th = thingAt(fx, fy);

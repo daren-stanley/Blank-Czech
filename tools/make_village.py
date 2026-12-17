@@ -125,6 +125,7 @@ npcs = [
      "moved": {"flag": "forestOpen", "x": 17, "y": 24, "dir": "left"}},
     {"id": "kocka", "x": 8, "y": 8, "dir": "down", "wander": 0},
     {"id": "pes", "x": 28, "y": 14, "dir": "down", "wander": 1},
+    {"id": "kaprar", "x": 18, "y": 15, "dir": "down", "wander": 0, "when": "ste_start"},   # the carp stall, Christmas Eve only
 ]
 
 # sanity: nothing solid on NPC tiles or start
@@ -141,6 +142,8 @@ out = {
     "exits": [{"x": 15, "y": 27, "to": "forest", "tx": 14, "ty": 1, "dir": "down"},
               {"x": 16, "y": 27, "to": "forest", "tx": 15, "ty": 1, "dir": "down"}],
     "gates": [{"flag": "forestOpen", "clear": [[15, 25], [16, 25]]}],
+    # things that appear with the story: two tubs of live carp beside the stall
+    "sets": [{"flag": "ste_start", "at": [[17, 15, "q"], [19, 15, "q"]]}],
     "pickups": [{"id": "krystal1", "x": 12, "y": 12, "flag": "krystal1", "item": "krystal"}],
     "items": {"F": "[Kmen|A tree trunk|kmen=trunk, log (masculine)]. [Tudy ne|Not this way|tudy=this way · ne=no]."},
 }

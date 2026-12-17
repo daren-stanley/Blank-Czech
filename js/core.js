@@ -1,6 +1,6 @@
 /* Vzpomínky – core: save state, audio (TTS + sound effects), layout, input. */
 "use strict";
-const VERSION = "v2.3";
+const VERSION = "v2.4";
 
 /* ===================== SAVE ===================== */
 const KEY = "vzp_v2", OLD_KEY = "czc_v1";

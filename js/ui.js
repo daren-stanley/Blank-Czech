@@ -56,9 +56,11 @@ function startGame(fresh) {
   if (fresh) { W.player = null; const keep = S.settings; S = freshSave(); S.settings = keep; importLegacy(); save(); }
   $("title").classList.add("hidden");
   sfx("menu");
+  if (!S.flags.tip && !S.scene) { S.scene = { name: "opening", i: 0 }; S.map = "village"; S.x = 13; S.y = 12; S.dir = "down"; } // a new game wakes under the linden
   loadMap(MAPS[S.map] || MAPS.village); hud(); W.paused = false;
-  if (!S.flags.tip) { S.flags.tip = true; setTimeout(() => toast("Walk up to someone and press A"), 600); }
   save();
+  if (S.scene) runScene(S.scene.name, S.scene.i);
+  else if (!S.flags.tip) { S.flags.tip = true; setTimeout(() => toast("Walk up to someone and press A"), 600); save(); }
 }
 
 /* ---------- menu ---------- */
@@ -75,6 +77,7 @@ function drawMenu() {
     m.innerHTML = `<div class="mTitle">Menu</div>
       <button class="box mBtn primary" data-go="close">Pokračovat<small>Back to the game</small></button>
       <button class="box mBtn" data-go="bag">Batoh<small>Bag · ${bagCount()} things</small></button>
+      <button class="box mBtn" data-go="quests">Úkoly<small>Quests${S.flags.ste_start && !S.flags.ste_done ? " · " + steDoneN() + "/4" : ""}</small></button>
       <button class="box mBtn" data-go="mem">Vzpomínky<small>Crystals & memories · ${S.crystals}/${LESSONS.length}</small></button>
       <button class="box mBtn" data-go="journal">Deník<small>Word journal</small></button>
       <button class="box mBtn" data-go="hero">Postava<small>Daren's progress</small></button>
@@ -108,6 +111,8 @@ function drawMenu() {
       ${row("💎", "krystal", "memoria crystal", S.items.krystal, S.crystals < LESSONS.length ? "krystal" : null, "A grammar lesson and a lost memory")}
       ${S.items.houby ? row("🍄", "houby", "mushrooms", S.items.houby, null, "For the innkeeper") : ""}
       <div class="msg">${S.flags.shopOpen ? "The shop on the green sells all of these." : "The shop on the green is still closed."}</div>${back}`;
+  } else if (menuPage === "quests") {
+    m.innerHTML = questsHtml(back);
   } else if (menuPage === "mem") {
     m.innerHTML = `<div class="mTitle">Vzpomínky</div><div class="msg">Each memoria crystal teaches a rule and brings back a memory. Replay any of them here.</div>
       ${LESSONS.map((l, i) => i < S.crystals ? `<div class="box memRow"><span class="memN">💎 ${i + 1}</span><span class="sTxt"><b>${esc(l.cz)}</b><small>${esc(l.en)}</small></span>
@@ -177,7 +182,7 @@ input.onA = () => interact();
 input.onB = () => openMenu();
 (async function boot() {
   loadSave(); layout(); makeSprites();
-  try { for (const id of ["village", "forest", "hospoda"]) MAPS[id] = await (await fetch(`maps/${id}.json`)).json(); }
+  try { for (const id of ["village", "forest", "hospoda", "dum"]) MAPS[id] = await (await fetch(`maps/${id}.json`)).json(); }
   catch (e) { $("title").innerHTML = `<div class="warn">Couldn't load the map. Check your connection and reopen the game.</div>`; return; }
   if (document.fonts && document.fonts.load) { try { await Promise.race([document.fonts.load(`700 20px ${fontNow().fam}`, "Příště"), new Promise(r => setTimeout(r, 1500))]); } catch (e) {} }
   buildDict(); warmStory();

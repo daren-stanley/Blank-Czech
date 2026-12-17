@@ -229,6 +229,14 @@
    "y": 14,
    "dir": "down",
    "wander": 1
+  },
+  {
+   "id": "kaprar",
+   "x": 18,
+   "y": 15,
+   "dir": "down",
+   "wander": 0,
+   "when": "ste_start"
   }
  ],
  "exits": [
@@ -260,6 +268,23 @@
     [
      16,
      25
+    ]
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "flag": "ste_start",
+   "at": [
+    [
+     17,
+     15,
+     "q"
+    ],
+    [
+     19,
+     15,
+     "q"
     ]
    ]
   }

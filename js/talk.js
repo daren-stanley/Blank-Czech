@@ -54,7 +54,7 @@ function startTalk(who, steps, onEnd) {
   $("tName").textContent = who.name || "";
   $("tRole").textContent = who.role || "";
   drawPortrait(who.portrait || (() => {}));
-  $("talk").classList.remove("hidden");
+  $("talk").classList.remove("hidden", "narr");
   sfx("open");
   showStep();
 }
@@ -88,17 +88,20 @@ $("tCharm").addEventListener("click", () => {
   S.items.kouzlo--; D.charm = true; save(); sfx("crystal"); charmBtn();
   if (D.line && !$("tLine").querySelector(".trans")) $("tLine").insertAdjacentHTML("beforeend", transHtml(D.line));
 });
-$("tSay").addEventListener("click", () => D && speak(czOf(D.line)));
-$("tSlow").addEventListener("click", () => D && speak(czOf(D.line), { rate: 0.6 }));
+/* what to read aloud: a narrator's English is never spoken, only the Czech chunks in it */
+const talkSay = line => D && D.who && D.who.narrator ? parseLine(line).filter(p => p.cz).map(p => p.cz).join(". ") : czOf(line);
+$("tSay").addEventListener("click", () => D && speak(talkSay(D.line)));
+$("tSlow").addEventListener("click", () => D && speak(talkSay(D.line), { rate: 0.6 }));
 
 function showStep(you) {
   const st = D.steps[D.i];
   $("tNote").textContent = ""; $("tNote").className = "";
   if (!st) return endTalk(true);
   if (st.do) { ACT[st.do](); D.i++; return showStep(you); }
+  if (st.w && typeof setWho === "function" && D.cur !== st.w) { setWho(st.w); D.cur = st.w; } // scenes: the speaker can change line by line
   if (st.s) {
     setLine(st.s, you); hear(st.s);
-    speak(czOf(st.s), { queue: !!you });
+    speak(talkSay(st.s), { queue: !!you });
     const last = D.i === D.steps.length - 1;
     opts([{ label: last ? "Konec ✓" : "Dál ▶", go: true, fn: () => { sfx("blip"); D.i++; showStep(); } }]);
   } else if (st.listen) { // hear it, then pick what you heard; shown as text if the phone has no Czech voice
@@ -108,7 +111,7 @@ function showStep(you) {
     opts(shuffle(st.o).map(o => ({ label: o.t, fn: () => choose(st, o) })));
   } else if (st.ask) {
     setLine(st.ask, you); hear(st.ask);
-    speak(czOf(st.ask), { queue: !!you });
+    speak(talkSay(st.ask), { queue: !!you });
     opts(shuffle(st.o).map(o => ({ label: o.t, fn: () => choose(st, o) })));
   }
 }
@@ -122,7 +125,7 @@ function choose(st, o) {
   } else {
     sfx("bad"); if (!st.listen) speak(o.t);
     if (D.who.onWrong) D.who.onWrong();
-    setLine(o.react, o.t); hear(o.react); speak(czOf(o.react), { queue: true });
+    setLine(o.react, o.t); hear(o.react); speak(talkSay(o.react), { queue: true });
     $("tNote").innerHTML = o.rule;
     opts([{ label: "Zkusit znovu ↺", go: true, fn: () => { sfx("blip"); showStep(); } }]);
   }
@@ -138,6 +141,6 @@ function endTalk(done) {
 function talkKey(k) {
   if (!D) return false;
   if (k === "A") { const go = D.opts && D.opts.length === 1 && D.opts[0].go; if (go) D.opts[0].fn(); return true; }
-  if (k === "B") { endTalk(false); return true; }
+  if (k === "B") { if (!D.who.sticky) endTalk(false); return true; }
   return false;
 }

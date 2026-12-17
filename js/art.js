@@ -186,8 +186,30 @@ function drawDeco(c, map, x, y) {
     P(c, COL.ol, X, Y + 2, T, 11); P(c, "#f4f0e8", X + 1, Y + 3, 14, 9);
     for (let i = 0; i < 7; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) P(c, "#d0565c", X + 1 + i * 2, Y + 3 + j * 2, 2, 2);
     P(c, "#c9bea6", X + 1, Y + 11, 14, 1); P(c, "#f4f0e8", X + 7, Y + 4, 2, 4); P(c, "#f29a2e", X + 7, Y + 2, 2, 2); P(c, "#ffe08a", X + 7, Y + 3, 1, 1);
+  } else if (ch === "N") { // the family table: lace cloth, plates, a candle in the middle
+    const l = at(x - 1, y) !== "N", rr = at(x + 1, y) !== "N", mid = at(x - 1, y) === "N" && at(x + 1, y) === "N";
+    P(c, "rgba(0,0,0,.25)", X + (l ? 1 : 0), Y + 14, T - (l ? 1 : 0) - (rr ? 1 : 0), 2); P(c, COL.woodD, X + 2, Y + 11, 2, 4); P(c, COL.woodD, X + 12, Y + 11, 2, 4);
+    P(c, COL.ol, X + (l ? 0 : -1), Y + 2, T + (l ? 0 : 1) + (rr ? 0 : 0), 11);
+    P(c, "#f6f2ea", X + (l ? 1 : 0), Y + 3, T - (l ? 1 : 0) - (rr ? 1 : 0), 9); P(c, "#dcd2bc", X, Y + 11, T, 1);
+    for (let i = 0; i < T; i += 3) P(c, "#cfc4aa", X + i, Y + 3, 1, 1);
+    P(c, "#7d1f26", X, Y + 6, T, 1);
+    if (mid) { P(c, "#f4f0e8", X + 7, Y + 4, 2, 4); P(c, "#f29a2e", X + 7, Y + 2, 2, 2); P(c, "#ffe08a", X + 7, Y + 3, 1, 1); P(c, "#3f8a4a", X + 5, Y + 8, 6, 2); P(c, "#b8323a", X + 6, Y + 8); P(c, "#b8323a", X + 9, Y + 9); }
+    else { blob(c, X + 8, Y + 8, 4, 2, "#ffffff", "#b8b3a6"); P(c, "#d8d2c2", X + 6, Y + 8, 4, 1); }
+  } else if (ch === "Z") { // dresser with a lace runner, a candle and a framed photograph
+    P(c, "rgba(0,0,0,.25)", X + 1, Y + 14, 14, 2);
+    P(c, COL.ol, X + 1, Y + 4, 14, 11); P(c, "#8a5a30", X + 2, Y + 5, 12, 9); P(c, "#a8744a", X + 2, Y + 5, 12, 1);
+    P(c, COL.ol, X + 2, Y + 9, 12, 1); P(c, "#6a4426", X + 3, Y + 7, 4, 1); P(c, "#6a4426", X + 9, Y + 7, 4, 1);
+    P(c, "#f2c14e", X + 4, Y + 8); P(c, "#f2c14e", X + 11, Y + 8); P(c, "#f2c14e", X + 4, Y + 12); P(c, "#f2c14e", X + 11, Y + 12);
+    P(c, "#f6f2ea", X + 2, Y + 4, 12, 2);
+    P(c, COL.ol, X + 3, Y - 1, 6, 6); P(c, "#d8b070", X + 4, Y, 4, 4); P(c, "#7aa86a", X + 4, Y, 4, 2); P(c, "#8a5a30", X + 5, Y + 2, 2, 2);
+    P(c, "#f4f0e8", X + 11, Y + 1, 2, 3); P(c, "#f29a2e", X + 11, Y - 1, 2, 2); P(c, "#ffe08a", X + 11, Y, 1, 1);
+  } else if (ch === "q") { // a tub of live carp at the stall
+    P(c, "rgba(0,0,0,.25)", X + 2, Y + 14, 13, 2);
+    blob(c, X + 8, Y + 9, 7, 5, "#8a5a30", COL.ol); P(c, "#a8744a", X + 3, Y + 6, 3, 1);
+    blob(c, X + 8, Y + 8, 5, 3, "#3b74c4"); P(c, "#6aa6e6", X + 5, Y + 7, 3, 1);
+    blob(c, X + 8, Y + 8, 3, 1, "#d98a3a", "#8a4a1a"); P(c, "#d98a3a", X + 11, Y + 7, 2, 2); P(c, COL.ol, X + 6, Y + 8); P(c, "#cfe6ff", X + 11, Y + 6);
   } else if (ch === "j") { // chair, its back away from the table
-    const r = at(x - 1, y) === "M", bx = r ? X + 11 : X + 3;
+    const r = "MN".includes(at(x - 1, y)), bx = r ? X + 11 : X + 3;
     P(c, "rgba(0,0,0,.2)", X + 3, Y + 14, 10, 1); P(c, COL.woodD, X + 4, Y + 11, 1, 4); P(c, COL.woodD, X + 11, Y + 11, 1, 4);
     P(c, COL.ol, X + 3, Y + 8, 10, 4); P(c, COL.wood, X + 4, Y + 9, 8, 2); P(c, COL.ol, bx - 1, Y + 1, 3, 9); P(c, COL.woodL, bx, Y + 2, 1, 7);
   } else if (ch === "m") { // two porcini mushrooms
@@ -258,6 +280,13 @@ function makeSprites() {
   P(x, COL.ol, 1, 15, 14, 10); P(x, COL.stone, 2, 16, 12, 8); P(x, COL.stoneL, 2, 16, 12, 2);
   for (let i = 0; i < 3; i++) P(x, COL.stoneD, 3 + i * 4, 19, 3, 1); P(x, "#1d2c4a", 4, 17, 8, 1);
   SPR.W = c;
+  [c, x] = mk(16, 24); // Christmas tree: a small spruce with baubles, candles and a star
+  P(x, "rgba(0,0,0,.25)", 2, 21, 12, 3);
+  P(x, COL.ol, 4, 17, 8, 6); P(x, "#8a3a2a", 5, 18, 6, 4); P(x, "#b8523a", 5, 18, 6, 1);
+  for (let i = 0; i < 4; i++) { const top = 3 + i * 4, half = 2 + i * 2; for (let r = 0; r < 5; r++) { const w = Math.min(half, 1 + r); P(x, r === 4 ? COL.pineD : COL.pine, 8 - w, top + r, w * 2, 1); P(x, COL.pineL, 8 - w, top + r, 1, 1); } }
+  for (const [px, py, col] of [[7, 6, "#e8484f"], [5, 10, "#f2c14e"], [10, 11, "#e8484f"], [7, 14, "#8ac0f0"], [4, 16, "#e8484f"], [11, 16, "#f2c14e"], [8, 9, "#fff6c0"], [6, 13, "#fff6c0"], [10, 14, "#fff6c0"]]) P(x, col, px, py, 1, 1);
+  P(x, "#f2c14e", 7, 0, 2, 2); P(x, "#f2c14e", 6, 1, 4, 1); P(x, "#fff6c0", 7, 1);
+  SPR.Y = c;
 }
 
 /* ---------------- buildings ---------------- */

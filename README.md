@@ -4,7 +4,16 @@ A Czech-learning RPG in the style of the 16-bit classics. Daren wakes in a Czech
 
 **Play:** https://daren-stanley.github.io/Blank-Czech/ (install it from the browser menu to use it like an app; it works offline once loaded).
 
-## What's new in v2.3 – a clearer font and the restaurace
+## What's new in v2.4 – Štědrý den (Christmas Eve)
+- A new game now opens with a short scene under the linden.
+- Snow falls over the village once paní Horáková has asked for your help. She appears after you own two memoria crystals.
+- Four errands, all in Czech: a live carp from the man on the green (hear the price and pay), things for the potato salad at the shop (accusative, numbers), the Christmas biscuits, and carrying the tree with Pepík (ty, vocative).
+- The house on the green opens with your key: a family table, a dresser, a stove and the tree.
+- When everything is ready, the evening begins. It is a longer scene with its own Czech phrases to answer.
+- **Menu → Úkoly** shows what is left to do. Every errand gives XP, and finishing gives a reward.
+- An interrupted scene picks up where it left off when you reopen the game.
+
+## v2.3 – a clearer font and the restaurace
 
 - **Fonts:** the old pixel font made s, z, 2, 5 and 8 look alike, so it's gone. Pick one of four the first time you open the game; change it in Menu → Nastavení.
 - **Restaurace U Lípy:** bring the innkeeper his three mushrooms, then talk to him again. The inn opens and you can walk inside.
@@ -54,4 +63,4 @@ Czech Championship is kept at `legacy/championship.html` (linked from the menu) 
 
 ## For development
 
-Plain HTML, JavaScript and canvas, no build step. Maps are built by `tools/make_village.py`, `tools/make_forest.py` and `tools/make_hospoda.py` into `maps/*.json`. `tools/test_game.py`, `tools/test_battle.py`, `tools/test_shop.py` and `tools/test_restaurace.py` play the game in Chrome at phone and unfolded sizes. Fonts: Atkinson Hyperlegible Next, Andika, Jersey 20 and VT323 (all SIL OFL, see `fonts/`). All art is drawn in code. The story lives in `story/*.dat`, sealed (`tools/story.py`) – please don't decode it, it spoils the game.
+Plain HTML, JavaScript and canvas, no build step. Maps are built by `tools/make_village.py`, `tools/make_forest.py`, `tools/make_hospoda.py` and `tools/make_dum.py` into `maps/*.json`. `tools/test_game.py`, `tools/test_battle.py`, `tools/test_shop.py`, `tools/test_restaurace.py` and `tools/test_stedry.py` play the game in Chrome at phone and unfolded sizes. Fonts: Atkinson Hyperlegible Next, Andika, Jersey 20 and VT323 (all SIL OFL, see `fonts/`). All art is drawn in code. The story lives in `story/*.dat`, sealed (`tools/story.py`) – please don't decode it, it spoils the game.

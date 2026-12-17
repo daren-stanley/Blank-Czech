@@ -3,17 +3,23 @@
 "use strict";
 const STORY_KEY = "vzpominky-klic-2026";
 const storyCache = {};
-async function loadChapter(n) {
-  if (storyCache[n]) return storyCache[n];
-  const txt = (await (await fetch(`story/ch${n}.dat`)).text()).replace(/\s+/g, "");
+/* one sealed file: base64, then XOR with the key */
+async function loadSealed(file) {
+  if (storyCache[file]) return storyCache[file];
+  const res = await fetch(`story/${file}.dat`);
+  if (!res.ok) throw new Error("story file " + file + " " + res.status);
+  const txt = (await res.text()).replace(/\s+/g, "");
   const bin = atob(txt), out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i) ^ STORY_KEY.charCodeAt(i % STORY_KEY.length);
-  const ch = JSON.parse(new TextDecoder().decode(out));
-  ch.fragments.forEach(f => f.lines.forEach(l => addDict(l, "Vzpomínky")));
-  return (storyCache[n] = ch);
+  return (storyCache[file] = JSON.parse(new TextDecoder().decode(out)));
+}
+async function loadChapter(n) {
+  const ch = await loadSealed(`ch${n}`);
+  if (!ch._dict) { ch._dict = true; ch.fragments.forEach(f => f.lines.forEach(l => addDict(l, "Vzpomínky"))); }
+  return ch;
 }
 /* keep the sealed files in the offline cache without decoding them */
-function warmStory() { fetch("story/ch1.dat").catch(() => {}); }
+function warmStory() { fetch("story/ch1.dat").catch(() => {}); fetch("story/scenes1.dat").catch(() => {}); }
 
 /* ---------- crystal sprite (map, icons) ---------- */
 function crystalSprite(f) {
@@ -150,6 +156,6 @@ function buildDict() {
   addDict(String(wakeAtInn), NPCS.hostinsky.name);
   addDict(String(shopSteps) + String(buyItem), NPCS.prodavacka.name);
   for (const m of Object.values(MAPS)) addDict(JSON.stringify([m.signs, m.items, m.buildings.map(b => b.door_say)]), m.name);
-  dishDict();
+  dishDict(); steDict();
   addDict(String(thingAt) + String(pickMushroom) + String(pickUp), "Kolem · around you");
 }
