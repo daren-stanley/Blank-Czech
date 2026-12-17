@@ -54,7 +54,7 @@ function loadMap(src) {
   });
   W.mons = (m.monsters || []).map((mo, i) => ({ ...mo, id: `${m.id}:${i}`, mon: true, def: MON[mo.kind],
     home: { x: mo.x, y: mo.y }, px: mo.x * T, py: mo.y * T, dir: "down", moving: false, mt: 0, step: false, timer: 1 + Math.random() * 2 }))
-    .filter(mo => !(S.defeated[mo.id] && Date.now() - S.defeated[mo.id] < RESPAWN_MS));
+    .filter(mo => !(mo.when && !S.flags[mo.when]) && !(mo.gone && S.flags[mo.gone]) && !(S.defeated[mo.id] && Date.now() - S.defeated[mo.id] < RESPAWN_MS));
   // a saved spot you can't walk out of (e.g. inside the trees) goes back to the map's start
   const lost = S.x != null && !reachable(m, solid, S.x, S.y);
   if (lost) { S.x = m.start.x; S.y = m.start.y; S.dir = m.start.dir; }
@@ -175,6 +175,7 @@ function talkTo(n) {
 /* ---------- monsters and mushrooms ---------- */
 function fight(mo) {
   if (W.paused || !W.mons.includes(mo)) return;
+  if (mo.boss) return bossFight(mo); // a boss has a scene first, and never respawns
   if (S.hp <= 0) S.hp = 1;
   mo.moving = false; mo.px = mo.x * T; mo.py = mo.y * T;
   startBattle(mo.kind, res => {
@@ -250,6 +251,7 @@ function update(dt) {
         S.x = p.x; S.y = p.y; S.dir = p.dir;
         const pu = pickupAt(p.x, p.y); if (pu) return pickUp(pu);
         const ex = (W.map.exits || []).find(e => e.x === p.x && e.y === p.y);
+        if (ex && ex.soon) return roadSoon(ex);
         if (ex) return goMap(ex.to, ex.tx, ex.ty, ex.dir);
         const d = heldDir(); if (d) tryMove(p, d, STEP_TIME);
       }
@@ -282,6 +284,7 @@ function update(dt) {
       }
     }
     for (const mo of W.mons) {
+      if (mo.boss) continue; // bosses wait where they are
       if (mo.moving) { advance(mo, dt); continue; }
       mo.timer -= dt;
       if (mo.timer > 0) continue;

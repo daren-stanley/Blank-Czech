@@ -54,7 +54,7 @@ for y in range(H):
             if not (14 <= x <= 15 and y <= 1) and not (14 <= x <= 15 and y >= H - 3):
                 deco[y][x] = 't' if (x * 3 + y) % 4 == 0 else 'T'
 for x in (14, 15):
-    deco[H - 2][x] = 'o'; deco[H - 1][x] = 'T'
+    deco[H - 2][x] = 'o'; deco[H - 1][x] = ' '; ground[H - 1][x] = '='   # the thorns (a gate: they wither after the first boss) and the road behind them
 
 # dense woods everywhere else, thinner near paths
 for y in range(1, H - 2):
@@ -100,6 +100,7 @@ monsters = [
     {"kind": "hejkal", "x": 21, "y": 32, "wander": 2},
     {"kind": "hejkal", "x": 25, "y": 29, "wander": 2},
     {"kind": "hejkal", "x": 7, "y": 31, "wander": 2},
+    {"kind": "kralovna", "x": 8, "y": 18, "wander": 0, "boss": True, "when": "bossOpen", "gone": "bossDone"},   # Queen of the Wisps, in the bog
 ]
 start = {"x": 14, "y": 1, "dir": "down"}
 for m in monsters + [start]:
@@ -128,7 +129,9 @@ out = {
     "deco": [''.join(r) for r in deco],
     "buildings": [], "signs": signs, "npcs": [], "monsters": monsters,
     "exits": [{"x": 14, "y": 0, "to": "village", "tx": 15, "ty": 26, "dir": "up"},
-              {"x": 15, "y": 0, "to": "village", "tx": 16, "ty": 26, "dir": "up"}],
+              {"x": 15, "y": 0, "to": "village", "tx": 16, "ty": 26, "dir": "up"},
+              {"x": 14, "y": H - 1, "soon": "mesto"}, {"x": 15, "y": H - 1, "soon": "mesto"}],   # the market town is not built yet: a 'coming soon' card
+    "gates": [{"flag": "bossDone", "clear": [[14, H - 2], [15, H - 2]]}],
     "items": {
         "o": "[Trní|Brambles|trní=thorns, brambles (neuter)]. [Tudy zatím ne|Not this way yet|tudy=this way · zatím=for now · ne=not]."
     },

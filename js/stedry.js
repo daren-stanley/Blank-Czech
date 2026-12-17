@@ -201,7 +201,7 @@ const SCENE_BASE = { name: "", role: "", sticky: true, narrator: true, portrait:
 function setWho(id) {
   const d = D; if (!d) return;
   if (id === "narrator") d.who = { ...SCENE_BASE };
-  else { const def = NPCS[id]; d.who = { name: def.name, role: def.role, sticky: true, portrait: x => x.drawImage(charSprite(id, def.look, "down", false), 0, 0) }; }
+  else { const def = NPCS[id] || SPK[id]; d.who = { name: def.name, role: def.role, sticky: true, portrait: x => x.drawImage(def.mon ? monsterSprite(def.mon, false, 0) : charSprite(id, def.look, "down", false), 0, 0) }; }
   $("talk").classList.toggle("narr", id === "narrator");
   $("tName").textContent = d.who.name; $("tRole").textContent = d.who.role;
   drawPortrait(d.who.portrait);
@@ -223,8 +223,8 @@ let sceneRunning = false;
 async function runScene(name, from = 0) {
   if (sceneRunning) return; sceneRunning = true; W.paused = true;
   try {
-    const sc = (await loadSealed("scenes1"))[name];
-    if (!sc._dict) { sc._dict = true; addDict(JSON.stringify(sc), "Štědrý den"); }
+    const sc = (await loadSealed("scenes1"))[name] || (await loadSealed("scenes2"))[name];
+    if (!sc._dict) { sc._dict = true; addDict(JSON.stringify(sc), SCENE_SRC[name] || "Štědrý den"); }
     for (let k = 0; k < from; k++) placeAct(sc[k]); // a resumed scene: put people back where earlier acts left them
     for (let i = from; i < sc.length; i++) { S.scene = { name, i }; save(); await runAct(sc[i]); }
     S.scene = null; save();
@@ -240,7 +240,7 @@ async function runScene(name, from = 0) {
 function questsHtml(back) {
   const row = t => `<div class="box bagRow"><span class="sIco">${t.ico}</span><span class="sTxt"><b>${t.cz}</b> <small>· ${t.en}</small><small class="sWhat">${t.what}</small></span><span class="bagN">${S.flags[t.flag] ? "✓" : "–"}</span></div>`;
   let body;
-  if (S.flags.ste_done) body = `<div class="stat"><span>🎄 Štědrý den</span><b>done ✓</b></div><div class="msg">Veselé Vánoce! More tasks will find you as you explore.</div>`;
+  if (S.flags.ste_done) body = afterXmasHtml(row);
   else if (S.flags.ste_start) body = `<div class="stat"><span>🎄 Štědrý den · Christmas Eve</span><b>${steDoneN()}/4</b></div>${STE_TASKS.map(row).join("")}<div class="msg">${steDoneN() >= 4 ? "All done. Go back to paní Horáková." : "Paní Horáková is waiting by the green. Talk to anyone for a hint."}</div>`;
   else body = `<div class="msg">${S.crystals >= 2 ? "Paní Horáková has something to ask you. Talk to her again." : "Find more memoria crystals and talk to people. Tasks will find you."}</div>`;
   return `<div class="mTitle">Úkoly · quests</div>${body}${back}`;

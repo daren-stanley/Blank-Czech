@@ -5,7 +5,9 @@
 const TOPICS = {
   byt: { cz: "být a mít", en: "to be & to have" },
   rod: { cz: "rod", en: "noun gender" },
-  sloveso: { cz: "slovesa", en: "present-tense verbs" }
+  sloveso: { cz: "slovesa", en: "present-tense verbs" },
+  akuz: { cz: "akuzativ", en: "the object case" },
+  vok: { cz: "vokativ", en: "calling someone" }
 };
 const PRON = [
   { cz: "Já", en: "I", p: 0 }, { cz: "Ty", en: "You (ty)", p: 1 }, { cz: "On", en: "He", p: 2 }, { cz: "Ona", en: "She", p: 2 },
@@ -111,11 +113,72 @@ function qSloveso() {
   return mc("sloveso", `${sub.cz} ___ ${v.obj}.`, en, a, withWrong(v.f, a, 3), rule);
 }
 
-const QGEN = { byt: qByt, rod: qRod, sloveso: qSloveso };
-/* a fresh question for a topic, avoiding the last few; "mix" draws from every topic (no build tiles) */
+/* ---------- accusative: what you order, have or want ---------- */
+/* feminine: nominative, accusative, instrumental (wrong here), vocative (wrong here), English */
+const ACC_F = [["polévka", "polévku", "polévkou", "polévko", "soup"], ["káva", "kávu", "kávou", "kávo", "coffee"], ["voda", "vodu", "vodou", "vodo", "water"],
+  ["limonáda", "limonádu", "limonádou", "limonádo", "lemonade"], ["klobása", "klobásu", "klobásou", "klobáso", "a sausage"], ["houba", "houbu", "houbou", "houbo", "a mushroom"]];
+/* masculine living things add -a: nominative, accusative, dative, vocative */
+const ACC_LIVE = [["pes", "psa", "psu", "pse", "a dog"], ["kapr", "kapra", "kaprovi", "kapře", "a carp"], ["bratr", "bratra", "bratrovi", "bratře", "a brother"], ["kocour", "kocoura", "kocourovi", "kocoure", "a tomcat"]];
+/* masculine things and neuter nouns do not change: the form you want, then two forms that are wrong here */
+const ACC_THING = [["čaj", "čajem", "čaju", "tea"], ["chléb", "chlebem", "chlebu", "bread"], ["guláš", "gulášem", "gulášu", "goulash"], ["pivo", "pivem", "pivu", "beer"], ["jablko", "jablkem", "jablku", "an apple"]];
+const ACC_ONE = [["polévka", "jednu", ["jedna", "jednu", "jedno"], "polévku", "soup", "f"], ["káva", "jednu", ["jedna", "jednu", "jedno"], "kávu", "coffee", "f"],
+  ["čaj", "jeden", ["jeden", "jednu", "jedno"], "čaj", "tea", "m"], ["guláš", "jeden", ["jeden", "jednu", "jedno"], "guláš", "goulash", "m"],
+  ["pivo", "jedno", ["jeden", "jednu", "jedno"], "pivo", "beer", "n"], ["jablko", "jedno", ["jeden", "jednu", "jedno"], "jablko", "an apple", "n"]];
+const ACC_FRAME = [["Dám si", "I'll have"], ["Chci", "I want"], ["Mám", "I have"]];
+
+function qAkuz() {
+  const t = pick(["fem", "fem", "fem", "live", "live", "thing", "thing", "one", "one", "build"]), [fr, fen] = pick(ACC_FRAME);
+  if (t === "fem" || t === "build") {
+    const [nom, acc, ins, voc, en] = pick(ACC_F);
+    if (t === "build") {
+      const full = `${fr} ${acc}.`, words = fr.split(" ").concat(acc);
+      return { topic: "akuz", kind: "build", tiles: shuffle([...words, nom]), ok: [full], full, en: `${fen} ${en}.`,
+        rule: `${nom} is feminine: -a → -u after the verb: ${cz(acc)}. (Wrong tile: ${cz(nom)} is the plain form.)` };
+    }
+    return mc("akuz", `${fr} ___.`, `${fen} ${en}.`, acc, shuffle([nom, acc, ins, voc]),
+      `${nom} is feminine: the thing you order, have or want takes the accusative, -a → -u: ${cz(acc)}.`);
+  }
+  if (t === "live") {
+    const [nom, acc, dat, voc, en] = pick(ACC_LIVE);
+    return mc("akuz", `Mám ___.`, `I have ${en}.`, acc, shuffle([nom, acc, dat, voc]),
+      `A masculine <i>living</i> thing adds -a in the accusative: ${cz(nom + " → " + acc)}. (Masculine <i>things</i> don't change.)`);
+  }
+  if (t === "thing") {
+    const [nom, ins, dat, en] = pick(ACC_THING);
+    return mc("akuz", `${fr} ___.`, `${fen} ${en}.`, nom, shuffle([nom, ins, dat]),
+      `${nom} is a masculine thing or a neuter noun, so the accusative looks the same as the plain form: ${cz(nom)}.`);
+  }
+  const [nom, one, opts, acc, en, g] = pick(ACC_ONE);
+  return mc("akuz", `Dám si ___ ${acc}.`, `I'll have one ${en}.`, one, shuffle(opts),
+    `${nom} is ${GEND[g]}: ${cz(one + " " + acc)}. jeden (m) · jedna → jednu (f, accusative) · jedno (n).`);
+}
+
+/* ---------- vocative: calling someone ---------- */
+/* name, calling them, three wrong forms, the rule in a few words */
+const VOC = [
+  ["Karel", "Karle", ["Karel", "Karele", "Karlo"], "Karel drops its loose -e- and adds -e: Karle"],
+  ["Petr", "Petře", ["Petr", "Petre", "Petru"], "Petr → Petře (-r becomes -ře)"],
+  ["Pepík", "Pepíku", ["Pepík", "Pepíke", "Pepíka"], "a final -k takes -u: Pepíku"],
+  ["Tomáš", "Tomáši", ["Tomáš", "Tomáše", "Tomášu"], "a soft ending (-š) takes -i: Tomáši"],
+  ["Daren", "Darene", ["Daren", "Darena", "Darenu"], "most men's names add -e: Darene"],
+  ["Jana", "Jano", ["Jana", "Janu", "Jane"], "-a → -o: Jano"],
+  ["babička", "babičko", ["babička", "babičku", "babičke"], "-a → -o: babičko"],
+  ["děda", "dědo", ["děda", "dědu", "děde"], "-a → -o: dědo"],
+  ["máma", "mámo", ["máma", "mámu", "máme"], "-a → -o: mámo"]
+];
+const VOC_FRAME = [["___, pojď sem!", "Come here!"], ["Ahoj, ___!", "Hi!"], ["___, počkej!", "Wait!"], ["Dobrou noc, ___!", "Good night!"]];
+function qVokativ() {
+  const [nom, voc, wrong, rule] = pick(VOC), [fr, fen] = pick(VOC_FRAME);
+  return mc("vok", fr, `Calling ${nom}: "${fen}"`, voc, shuffle([voc, ...wrong]), `Calling someone takes the vocative: ${rule}.`);
+}
+
+const QGEN = { byt: qByt, rod: qRod, sloveso: qSloveso, akuz: qAkuz, vok: qVokativ };
+/* a fresh question for a topic, avoiding the last few. "mix" (the training dummy) draws from the first three topics, no build tiles;
+   "bossmix" (the Queen of the Wisps) draws from every topic, build tiles included */
+const MIX = ["byt", "rod", "sloveso"];
 function makeQuestion(topic, recent) {
   for (let i = 0; i < 30; i++) {
-    const tp = topic === "mix" ? pick(Object.keys(QGEN)) : topic;
+    const tp = topic === "mix" ? pick(MIX) : topic === "bossmix" ? pick(Object.keys(QGEN)) : topic;
     const q = QGEN[tp]();
     if (topic === "mix" && q.kind === "build") continue;
     const key = q.full;

@@ -4,7 +4,16 @@ A Czech-learning RPG in the style of the 16-bit classics. Daren wakes in a Czech
 
 **Play:** https://daren-stanley.github.io/Blank-Czech/ (install it from the browser menu to use it like an app; it works offline once loaded).
 
-## What's new in v2.4 – Štědrý den (Christmas Eve)
+## What's new in v2.5 – village quests and the first boss
+
+- Two new family quests from babička once Christmas is over (Rodina, Tatínek), each with a small reward.
+- Two new lessons for the battles: the object case (akuzativ) and calling someone (vokativ).
+- The forester has a job for you once you have collected all six memory crystals.
+- A first boss in the bog, a mixed-topic battle that gets tougher at half health.
+- The south road now shows a "chapter 2 is coming" card.
+- New test: `tools/test_boss.py` (phone and wide viewports).
+
+## v2.4 – Štědrý den (Christmas Eve)
 - A new game now opens with a short scene under the linden.
 - Snow falls over the village once paní Horáková has asked for your help. She appears after you own two memoria crystals.
 - Four errands, all in Czech: a live carp from the man on the green (hear the price and pay), things for the potato salad at the shop (accusative, numbers), the Christmas biscuits, and carrying the tree with Pepík (ty, vocative).

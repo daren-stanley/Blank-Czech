@@ -7,6 +7,9 @@ const MON = {
     intro: ["Bludička tě láká do bažiny…", "A wisp lures you towards the bog…"], win: ["Bludička zhasla.", "The wisp went out."] },
   hejkal: { name: "Hejkal", en: "forest howler", topic: "sloveso", hp: 5, atk: 9, kc: [9, 14], xp: 18,
     intro: ["Hejkal hlasitě houká!", "The howler hoots loudly!"], win: ["Hejkal zmizel v lese.", "The howler vanished into the forest."] },
+  kralovna: { name: "Královna bludiček", en: "Queen of the Wisps", topic: "bossmix", hp: 12, atk: 8, rage: 3, kc: [60, 60], xp: 80, boss: true, where: "bog",
+    intro: ["Královna bludiček zvedá lucernu!", "The Queen of the Wisps raises her lantern!"], win: ["Světla zhasla. Cesta je volná.", "The lights went out. The road is clear."],
+    enrage: ["Královna zuří!", "The Queen is furious: she hits harder now!"] },
   panak: { name: "Slaměný panák", en: "straw dummy", topic: "mix", hp: 3, atk: 0, practice: true, where: "yard",
     intro: ["Bojuj s panákem!", "Fight the dummy! (practice – it can't hurt you)"], win: ["Panák spadl!", "The dummy fell over!"] }
 };
@@ -16,10 +19,10 @@ let B = null;
 
 function startBattle(kind, onEnd) {
   const def = MON[kind];
-  B = { kind, def, hp: def.hp, combo: 0, onEnd, q: null, recent: [], built: [], done: false, shake: 0, flash: 0, hurt: 0, missed: [] };
+  B = { kind, def, hp: def.hp, atk: def.atk, combo: 0, onEnd, q: null, recent: [], built: [], done: false, shake: 0, flash: 0, hurt: 0, missed: [] };
   W.paused = true; hideGloss();
   $("bName").textContent = def.name;
-  $("bTopic").textContent = def.topic === "mix" ? "practice · all topics" : `${TOPICS[def.topic].cz} · ${TOPICS[def.topic].en}`;
+  $("bTopic").textContent = def.topic === "mix" ? "practice · all topics" : def.topic === "bossmix" ? "všechna témata · everything so far" : `${TOPICS[def.topic].cz} · ${TOPICS[def.topic].en}`;
   $("bPotion").classList.toggle("hidden", !!def.practice);
   $("bHint").classList.toggle("hidden", !!def.practice);
   $("battle").classList.remove("hidden");
@@ -87,17 +90,19 @@ function answer(ok, btn) {
     const crit = B.combo >= 3; const dmg = crit ? 2 : 1;
     if (crit) B.combo = 0;
     B.hp -= dmg; B.shake = 0.35;
+    if (d.rage && !B.raged && B.hp > 0 && B.hp <= d.hp / 2) { B.raged = true; B.atk += d.rage; B.rageMsg = d.enrage; } // a boss hits harder at half health
     sfx(crit ? "crit" : "hit");
     $("bNote").className = "good";
     $("bNote").innerHTML = `${crit ? "<b>Kritický zásah! ×2</b> · " : "✓ "}${cz(esc(q.full))}`;
+    if (B.rageMsg) { $("bNote").innerHTML += `<br><b>${B.rageMsg[0]}</b> <span class="bEn">${B.rageMsg[1]}</span>`; B.rageMsg = null; sfx("bad"); }
     speak(q.full);
   } else {
     if (btn) btn.classList.add("wrong");
     B.combo = 0; B.missed.push(q.rule);
-    if (!d.practice) { S.hp -= d.atk; S.review[q.topic] = (S.review[q.topic] || 0) + 1; B.hurt = 0.4; }
+    if (!d.practice) { S.hp -= B.atk; S.review[q.topic] = (S.review[q.topic] || 0) + 1; B.hurt = 0.4; }
     sfx("bad");
     $("bNote").className = "";
-    $("bNote").innerHTML = `✗ ${d.practice ? "" : `<b>−${d.atk} ❤</b> · `}Správně: ${cz(esc(q.full))}<br>${q.rule}`;
+    $("bNote").innerHTML = `✗ ${d.practice ? "" : `<b>−${B.atk} ❤</b> · `}Správně: ${cz(esc(q.full))}<br>${q.rule}`;
     speak(q.full);
   }
   bBars(); save();

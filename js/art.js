@@ -517,6 +517,33 @@ function drawMonster(x, kind, big, f) {
       P(x, "#f2e04e", 6, 6, 1 + f, 1); P(x, "#f2e04e", 9, 6, 1 + f, 1);
       P(x, o, 5, 14, 2, 1); P(x, o, 9, 14, 2, 1);
     }
+  } else if (kind === "kralovna") { // Queen of the Wisps: a pale lady in a gown of cold flame, a crown of small flames and a green lantern
+    const b = f ? 1 : 0;
+    if (big) {
+      P(x, "rgba(120,255,220,.16)", 5, 28, 22, 3);
+      blob(x, 16, 15 - b, 14, 14, "rgba(120,240,210,.12)");
+      for (let i = 0; i < 15; i++) { // the gown: a tapering flame, tongues flicking
+        const w = 6 + i, y0 = 14 + i - b; if (y0 > 29) break;
+        P(x, i % 2 ? "#2fa89a" : "#4cc8b4", 16 - (w >> 1) + ((i + f) % 3 === 0 ? 1 : 0), y0, w, 1);
+        P(x, "#1d6a62", 16 - (w >> 1) - 1, y0, 1, 1); P(x, "#1d6a62", 16 + (w >> 1), y0, 1, 1);
+      }
+      for (let i = 0; i < 5; i++) P(x, "#9ff4dc", 13 + i * 2 - f, 17 + i * 2.2 | 0, 1, 2); // bright streaks in the skirt
+      for (let i = 0; i < 9; i++) { P(x, "#6fe0c4", 9 - (i >> 2) + f, 7 + i, 2, 1); P(x, "#6fe0c4", 21 + (i >> 2) - f, 7 + i, 2, 1); } // long flame hair
+      blob(x, 16, 16 - b, 4, 3, "#dffff6", "#1d6a62");
+      blob(x, 16, 9 - b, 4, 4, "#e8f4ee", "#1d4a5a");
+      P(x, "#1d4a5a", 14, 9 - b, 1, 2); P(x, "#1d4a5a", 18, 9 - b, 1, 2); P(x, "#6fe0c4", 14, 9 - b); P(x, "#6fe0c4", 18, 9 - b); P(x, "#1d4a5a", 16, 12 - b, 1, 1);
+      P(x, "#e8d84a", 12, 5 - b, 9, 1); // crown band, five little flames above it
+      for (let i = 0; i < 5; i++) { const fx = 12 + i * 2; P(x, "#fff6c0", fx, 3 - b - (i % 2 ? f : 1 - f), 1, 2); P(x, "#9ff4dc", fx, 2 - b - (i % 2 ? f : 1 - f)); }
+      P(x, "#dffff6", 22, 15 - b, 3, 2); P(x, o, 26, 13 - b, 1, 8); // arm and the lantern's pole
+      P(x, "#2a3a3a", 24, 20 - b, 6, 6); P(x, "#fff6c0", 25, 21 - b, 4, 4); P(x, "#9ff4dc", 26, 22 - b, 2, 2); P(x, o, 25, 19 - b, 4, 1);
+      for (const [px, py] of [[4, 8], [28, 11], [6, 24], [27, 3]]) P(x, "#bff8ea", px + f, py - b);
+    } else {
+      blob(x, 8, 8 - b, 7, 7, "rgba(120,240,210,.18)");
+      for (let i = 0; i < 8; i++) { const w = 3 + i; P(x, i % 2 ? "#2fa89a" : "#4cc8b4", 8 - (w >> 1), 7 + i - b, w, 1); }
+      blob(x, 8, 5 - b, 2, 2, "#e8f4ee", "#1d4a5a"); P(x, "#1d4a5a", 7, 5 - b); P(x, "#1d4a5a", 9, 5 - b);
+      P(x, "#e8d84a", 6, 3 - b, 5, 1); P(x, "#fff6c0", 6, 1 - b + f); P(x, "#fff6c0", 8, 0 - b + 1 - f); P(x, "#fff6c0", 10, 1 - b + f);
+      P(x, "#fff6c0", 13, 9 - b, 2, 3); P(x, "#2a3a3a", 13, 8 - b, 2, 1);
+    }
   } else if (kind === "panak") { // straw training dummy with a sack head
     if (big) {
       P(x, "rgba(0,0,0,.25)", 9, 29, 14, 2);
@@ -540,6 +567,16 @@ function monsterSprite(kind, big, f) {
 }
 /* battle backdrop, 80 x 48 */
 function drawBackdrop(x, where) {
+  if (where === "bog") { // night over the bog: dark water, reeds, drifting cold lights
+    ["#0f2230", "#14303a", "#1a3e44"].forEach((c, i) => P(x, c, 0, i * 9, 80, 9));
+    for (let i = 0; i < 9; i++) x.drawImage(SPR.t, i * 10 - 3 + (hash(i, 7) * 4 | 0), 2 + (hash(i, 8) * 5 | 0));
+    P(x, "#1c4a50", 0, 27, 80, 21);
+    for (let i = 0; i < 46; i++) P(x, hash(i, 9) < .5 ? "#2c6a68" : "#143a40", hash(i, 11) * 80 | 0, 28 + (hash(i, 10) * 19 | 0), 3, 1);
+    blob(x, 40, 40, 19, 4, "#123238");
+    for (const rx of [6, 14, 63, 72]) { P(x, "#2a5a3a", rx, 22, 1, 7); P(x, "#2a5a3a", rx + 2, 24, 1, 5); P(x, "#5a4a2a", rx, 20, 1, 3); }
+    for (const [px, py] of [[10, 14], [28, 20], [58, 12], [70, 20], [46, 8]]) { P(x, "rgba(120,240,210,.35)", px, py, 3, 3); P(x, "#dffff6", px + 1, py + 1); }
+    return;
+  }
   const forest = where !== "yard";
   const sky = forest ? ["#1d3a2e", "#244836", "#2c5640"] : ["#6aa6e6", "#8ac0f0", "#b8dcf8"];
   sky.forEach((c, i) => P(x, c, 0, i * 9, 80, 9));
