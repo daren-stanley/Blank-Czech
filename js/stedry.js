@@ -5,10 +5,10 @@
 
 /* ---------- progress ---------- */
 const STE_TASKS = [
-  { flag: "ste_kapr", ico: "🐟", cz: "kapr", en: "carp", what: "Buy a live carp from the man on the green" },
-  { flag: "ste_salat", ico: "🥔", cz: "bramborový salát", en: "potato salad", what: "Ask the shop for mayonnaise, carrots and eggs" },
-  { flag: "ste_cukr", ico: "🍪", cz: "cukroví", en: "Christmas biscuits", what: "Fetch three tins from paní Horáková" },
-  { flag: "ste_strom", ico: "🎄", cz: "stromek", en: "the tree", what: "Help Pepík carry it" }
+  { flag: "ste_kapr", ico: "🐟", cz: tl("kapr", "carp"), en: t("carp", "kapr"), what: t("Buy a live carp from the man on the green", "Kup živého kapra od pána na návsi") },
+  { flag: "ste_salat", ico: "🥔", cz: tl("bramborový salát", "potato salad"), en: t("potato salad", "bramborový salát"), what: t("Ask the shop for mayonnaise, carrots and eggs", "V obchodě si řekni o majonézu, mrkev a vejce") },
+  { flag: "ste_cukr", ico: "🍪", cz: tl("cukroví", "Christmas biscuits"), en: t("Christmas biscuits", "cukroví"), what: t("Fetch three tins from paní Horáková", "Vyzvedni tři plechovky u paní Horákové") },
+  { flag: "ste_strom", ico: "🎄", cz: tl("stromek", "the tree"), en: t("the tree", "stromek"), what: t("Help Pepík carry it", "Pomoz ho nést (chlapec na návsi)") }
 ];
 const steDoneN = () => STE_TASKS.filter(t => S.flags[t.flag]).length;
 function steTask(flag, label, ico) {
@@ -42,9 +42,9 @@ const payAsk = () => ({ ask: "[Dobře|Good]. [Zaplatíte|Will you pay|zaplatíte
   { t: "Tady mám.", react: "[Co máte|What have you got]?", rule: `Handing something over: ${C("Tady máte")} – literally 'here you have'. ${C("mám")} is 'I have'.` }] });
 const priceListen = n => {
   const line = priceLine(n), bad = [n + 10, n % 10 * 10 + (n / 10 | 0)].filter(x => x !== n && x < 100);
-  return { listen: line, o: [{ t: `${n} Kč`, ok: true }, ...bad.map(m => ({ t: `${m} Kč`, react: line, rule: `${C(numCz(n))} = ${n}. (${m} is ${C(numCz(m))}.)` }))] };
+  return { listen: line, o: [{ t: money(n), ok: true }, ...bad.map(m => ({ t: money(m), react: line, rule: `${C(numWord(n))} = ${n}. (${m} ${t("is", "je")} ${C(numWord(m))}.)` }))] };
 };
-const list = items => items.map((x, i) => (i ? (i === items.length - 1 ? " a " : ", ") : "") + x).join("");
+const list = items => items.map((x, i) => (i ? (i === items.length - 1 ? tl(" a ", " and ") : ", ") : "") + x).join("");
 
 /* Paní Horáková: the start, the reminder, the finish */
 function stepsCukr() {
@@ -165,25 +165,26 @@ NPCS.prodavacka.quest = () => (S.flags.ste_start && !S.flags.ste_salat && S.flag
 /* ---------- actions ---------- */
 ACT.steStart = () => {
   S.flags.ste_start = true; S.flags.houseOpen = true; S.kc += 50; S.flags.ste_cukr = true; S.xp += 15; save(); hud(); sfx("coin");
-  setTimeout(() => toast("💰 +50 Kč · 🔑 key · 🍪 1/4 · +15 ⭐", 3200), 250);
-  D.after = () => { loadMap(MAPS.village); hud(); sfx("open"); setTimeout(() => toast("Snow! The carp man is on the green", 3000), 400); };
+  setTimeout(() => toast(`💰 +${money(50)} · 🔑 ` + t("key", "klíč") + " · 🍪 1/4 · +15 ⭐", 3200), 250);
+  D.after = () => { loadMap(MAPS.village); hud(); sfx("open"); setTimeout(() => toast(t("Snow! The carp man is on the green", "Sníh! Prodavač kaprů je na návsi"), 3000), 400); };
 };
-ACT.steKapr = () => { pay(28); steTask("ste_kapr", "kapr", "🐟"); };
-ACT.steSalat = () => { pay(19); steTask("ste_salat", "salát", "🥔"); };
-ACT.steStrom = () => steTask("ste_strom", "stromek", "🎄");
+ACT.steKapr = () => { pay(28); steTask("ste_kapr", tl("kapr", "carp"), "🐟"); };
+ACT.steSalat = () => { pay(19); steTask("ste_salat", tl("salát", "salad"), "🥔"); };
+ACT.steStrom = () => steTask("ste_strom", tl("stromek", "tree"), "🎄");
 ACT.steEvening = () => { S.flags.ste_ready = true; save(); D.after = () => runScene("evening", 0); };
 ACT.steFinish = () => {
   S.flags.ste_done = true; S.xp += 60; S.kc += 40; S.items.lektvar = (S.items.lektvar || 0) + 2; bumpStreak(); save(); hud(); sfx("xp");
-  setTimeout(() => toast("🎄 Štědrý den ✓ · ⭐ +60 · 💰 +40 Kč · 🧪 +2", 4200), 300);
+  setTimeout(() => toast(`🎄 ${tl("Štědrý den", "Christmas Eve")} ✓ · ⭐ +60 · 💰 +${money(40)} · 🧪 +2`, 4200), 300);
 };
-ACT.openingDone = () => { S.flags.tip = true; save(); setTimeout(() => toast("Walk up to someone and press A", 3500), 600); };
+ACT.openingDone = () => { S.flags.tip = true; save(); setTimeout(() => toast(t("Walk up to someone and press A", "Přijdi k někomu a zmáčkni A"), 3500), 600); };
 const enterHome = () => goMap("dum", 4, 7, "up");
 
 /* ---------- title cards and the scene runner ---------- */
 function showCard(c) {
   return new Promise(res => {
     const el = $("card");
-    el.innerHTML = `<div class="cardT">${esc(c.t)}</div><div class="cardS">${esc(c.sub || "")}</div>`;
+    el.innerHTML = `<div class="cardBand"><div class="cardT">${esc(X(c.t))}</div><div class="cardS">${esc(X(c.sub || ""))}</div></div>`;
+    const vr = $("viewWrap").getBoundingClientRect(); el.firstChild.style.top = (vr.top + vr.height / 2) + "px"; // over the map, not instead of it
     el.classList.remove("hidden"); el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
     if (c.t) speak(c.t.replace(/[✓]/g, "").trim());
     let done = false;
@@ -200,11 +201,12 @@ async function hopTo(h) {
 const SCENE_BASE = { name: "", role: "", sticky: true, narrator: true, portrait: () => {} };
 function setWho(id) {
   const d = D; if (!d) return;
+  d.speaker = id;
   if (id === "narrator") d.who = { ...SCENE_BASE };
   else { const def = NPCS[id] || SPK[id]; d.who = { name: def.name, role: def.role, sticky: true, portrait: x => x.drawImage(def.mon ? monsterSprite(def.mon, false, 0) : charSprite(id, def.look, "down", false), 0, 0) }; }
   $("talk").classList.toggle("narr", id === "narrator");
   $("tName").textContent = d.who.name; $("tRole").textContent = d.who.role;
-  drawPortrait(d.who.portrait);
+  drawPortrait(d.who.portrait); faceSpeaker(id);
 }
 function placeAct(a) {
   for (const p of a.place || []) { const n = W.npcs.find(q => q.id === p.id); if (n) { n.x = p.x; n.y = p.y; n.px = p.x * T; n.py = p.y * T; n.dir = p.dir; n.home = { x: p.x, y: p.y }; n.moving = false; } }
@@ -221,30 +223,30 @@ async function runAct(a) {
 }
 let sceneRunning = false;
 async function runScene(name, from = 0) {
-  if (sceneRunning) return; sceneRunning = true; W.paused = true;
+  if (sceneRunning) return; sceneRunning = true; W.paused = true; layout();
   try {
-    const sc = (await loadSealed("scenes1"))[name] || (await loadSealed("scenes2"))[name];
-    if (!sc._dict) { sc._dict = true; addDict(JSON.stringify(sc), SCENE_SRC[name] || "Štědrý den"); }
+    const sc = (await loadSealed(sealedName("scenes1")))[name] || (await loadSealed(sealedName("scenes2")))[name];
+    if (!sc._dict) { sc._dict = true; addDict(JSON.stringify(sc), SCENE_SRC[name] || tl("Štědrý den", "Christmas Eve")); }
     for (let k = 0; k < from; k++) placeAct(sc[k]); // a resumed scene: put people back where earlier acts left them
     for (let i = from; i < sc.length; i++) { S.scene = { name, i }; save(); await runAct(sc[i]); }
     S.scene = null; save();
   } catch (e) {
     console.error(e); S.scene = null; save();
-    toast("The story needs a connection the first time. Reopen the game online.", 4000);
+    toast(t("The story needs a connection the first time. Reopen the game online.", "Příběh poprvé potřebuje internet. Otevři hru online."), 4000);
     if (name === "opening") S.flags.tip = true;
   }
-  sceneRunning = false; W.paused = false; hud();
+  sceneRunning = false; W.paused = false; layout(); hud();
 }
 
 /* ---------- menu page and dictionary ---------- */
 function questsHtml(back) {
-  const row = t => `<div class="box bagRow"><span class="sIco">${t.ico}</span><span class="sTxt"><b>${t.cz}</b> <small>· ${t.en}</small><small class="sWhat">${t.what}</small></span><span class="bagN">${S.flags[t.flag] ? "✓" : "–"}</span></div>`;
+  const row = q => `<div class="box bagRow"><span class="sIco">${q.ico}</span><span class="sTxt"><b>${X(q.cz)}</b> <small>· ${X(q.en)}</small><small class="sWhat">${X(q.what)}</small></span><span class="bagN">${S.flags[q.flag] ? "✓" : "–"}</span></div>`;
   let body;
-  if (S.flags.ste_done) body = afterXmasHtml(row);
-  else if (S.flags.ste_start) body = `<div class="stat"><span>🎄 Štědrý den · Christmas Eve</span><b>${steDoneN()}/4</b></div>${STE_TASKS.map(row).join("")}<div class="msg">${steDoneN() >= 4 ? "All done. Go back to paní Horáková." : "Paní Horáková is waiting by the green. Talk to anyone for a hint."}</div>`;
-  else body = `<div class="msg">${S.crystals >= 2 ? "Paní Horáková has something to ask you. Talk to her again." : "Find more memoria crystals and talk to people. Tasks will find you."}</div>`;
-  return `<div class="mTitle">Úkoly · quests</div>${body}${back}`;
+  if (S.flags.ste_done) body = X(afterXmasHtml(row));
+  else if (S.flags.ste_start) body = `<div class="stat"><span>🎄 ${t("Štědrý den · Christmas Eve", "Christmas Eve · Štědrý den")}</span><b>${steDoneN()}/4</b></div>${STE_TASKS.map(row).join("")}<div class="msg">${X(steDoneN() >= 4 ? t("All done. Go back to paní Horáková.", "Hotovo. Vrať se k paní Horákové.") : t("Paní Horáková is waiting by the green. Talk to anyone for a hint.", "Paní Horáková čeká u návsi."))}</div>`;
+  else body = `<div class="msg">${X(S.crystals >= 2 ? t("Paní Horáková has something to ask you. Talk to her again.", "Paní Horáková tě chce o něco poprosit. Promluv s ní znovu.") : t("Find more memoria crystals and talk to people. Tasks will find you.", "Hledej krystaly vzpomínek a mluv s lidmi. Úkoly si tě najdou."))}</div>`;
+  return `<div class="mTitle">${t("Úkoly · quests", "Quests · úkoly")}</div>${body}${back}`;
 }
 function steDict() {
-  addDict([stepsIntro, stepsCukr, stepsRemind, stepsFinal, stepsSalat, NPCS.pepik.quest, NPCS.kaprar.quest].map(String).join("\n"), "Štědrý den");
+  addDict([stepsIntro, stepsCukr, stepsRemind, stepsFinal, stepsSalat, NPCS.pepik.quest, NPCS.kaprar.quest].map(String).join("\n"), tl("Štědrý den", "Christmas Eve"));
 }

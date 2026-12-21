@@ -1,12 +1,12 @@
 /* Vzpomínky – core: save state, audio (TTS + sound effects), layout, input. */
 "use strict";
-const VERSION = "v2.5";
+const VERSION = "v2.6";
 
 /* ===================== SAVE ===================== */
-const KEY = "vzp_v2", OLD_KEY = "czc_v1";
+const KEY = EN ? "vzp_v2_en" : "vzp_v2", OLD_KEY = "czc_v1";
 const freshSave = () => ({
-  v: 2, map: "village", x: null, y: null, dir: "down",
-  flags: {}, mastery: {}, xp: 0,
+  v: 2, lang: LANG, names: Object.assign({}, DEFAULT_NAMES), map: "village", x: null, y: null, dir: "down",
+  flags: {}, mastery: {}, said: {}, xp: 0,
   hp: 30, maxHp: 30, lvl: 1, bxp: 0, kc: 0, items: { lektvar: 0, houby: 0, napoveda: 0, kouzlo: 0, krystal: 0 }, crystals: 0, bought: {}, skill: {}, review: {}, defeated: {}, picked: {}, streak: 0, lastDay: null, minutes: 0,
   settings: { sfx: true, speed: 0.85, fog: true, text: 1, font: null },
   created: Date.now()
@@ -19,7 +19,7 @@ function loadSave() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (s && s.v === 2) { S = Object.assign(freshSave(), s); fixSave(); return true; }
-  S = freshSave();
+  S = freshSave(); setNames(S.names);
   importLegacy();
   return false;
 }
@@ -27,11 +27,13 @@ function fixSave() {
   const f = freshSave();
   S.settings = Object.assign(f.settings, S.settings || {});
   S.items = Object.assign(f.items, S.items || {});
+  S.lang = LANG; setNames(S.names);
   S.bought = S.bought || {}; S.crystals = S.crystals || 0;
   if (!(S.hp > 0)) S.hp = S.maxHp;
 }
 /* Carry XP, streak, time and phrase mastery over from Czech Championship. */
 function importLegacy() {
+  if (EN) return; // the old course was Czech
   let o = null;
   try { o = JSON.parse(localStorage.getItem(OLD_KEY)); } catch (e) {}
   if (!o) return;
@@ -47,9 +49,12 @@ function save() {
 function saveCode() { return "VZP1:" + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
 function loadCode(code) {
   code = String(code).trim();
-  if (!code.startsWith("VZP1:")) throw new Error("Not a Vzpomínky save code");
+  if (!code.startsWith("VZP1:")) throw new Error(t("Not a Vzpomínky save code", "Tohle není kód uložení"));
   const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(5)))));
   if (o.v !== 2) throw new Error("Unknown save version");
+  if ((o.lang || "cs") !== LANG) { // a code from the other language: store it there and switch
+    localStorage.setItem(o.lang === "en" ? "vzp_v2_en" : "vzp_v2", JSON.stringify(o)); save(); setLang(o.lang || "cs"); return;
+  }
   const font = S && S.settings.font;
   S = Object.assign(freshSave(), o); fixSave();
   S.settings.font = S.settings.font || font;
@@ -84,13 +89,17 @@ function toast(msg, ms = 2200) {
 }
 
 /* ===================== AUDIO ===================== */
+/* csVoice: the voice for the language being learned */
 let csVoice = null;
-function pickVoice() { const v = speechSynthesis.getVoices(); csVoice = v.find(x => /^cs/i.test(x.lang)) || null; }
+function pickVoice() {
+  const v = speechSynthesis.getVoices();
+  csVoice = EN ? v.find(x => /^en[-_]GB/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null : v.find(x => /^cs/i.test(x.lang)) || null;
+}
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 function speak(t, opt = {}) {
   if (!("speechSynthesis" in window) || !t) return;
   if (!opt.queue) speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t); u.lang = "cs-CZ"; if (csVoice) u.voice = csVoice;
+  const u = new SpeechSynthesisUtterance(t); u.lang = EN ? "en-GB" : "cs-CZ"; if (csVoice) u.voice = csVoice;
   u.rate = opt.rate || S.settings.speed; speechSynthesis.speak(u);
 }
 let AC = null;
@@ -118,10 +127,10 @@ function sfx(kind) {
    --k scales the controls back to the phone's real size. Portrait (cover screen): view on top,
    controls below. Wide (unfolded / desktop): view in the middle, d-pad and buttons at the sides. */
 const FONTS = [
-  { id: "clear", fam: "VzClear", name: "Clear", what: "made to keep letters apart" },
-  { id: "school", fam: "VzSchool", name: "Schoolbook", what: "made for learning to read" },
-  { id: "pixel", fam: "VzPixel", name: "Chunky pixel", what: "16-bit look" },
-  { id: "retro", fam: "VzRetro", name: "Retro screen", what: "thin, old computer" }
+  { id: "clear", fam: "VzClear", name: t("Clear", "Čitelné"), what: t("made to keep letters apart", "písmena se nepletou") },
+  { id: "school", fam: "VzSchool", name: t("Schoolbook", "Školní"), what: t("made for learning to read", "na učení čtení") },
+  { id: "pixel", fam: "VzPixel", name: t("Chunky pixel", "Velké pixely"), what: t("16-bit look", "vzhled 16bitových her") },
+  { id: "retro", fam: "VzRetro", name: t("Retro screen", "Retro obrazovka"), what: t("thin, old computer", "tenké, starý počítač") }
 ];
 const fontNow = () => FONTS.find(f => f.id === (S && S.settings.font)) || FONTS[0];
 function layout() {
@@ -145,9 +154,14 @@ function layout() {
     const minPads = 250 * k;
     if (H - ch - 40 * k < minPads) { ch = Math.max(H * 0.45, H - minPads - 40 * k); cw = ch * 10 / 9; }
   }
+  // during a conversation on the phone the village fills the whole screen, behind the text and replies
+  const full = !wide && (typeof talkingNow === "function") && talkingNow();
+  game.classList.toggle("full", full);
+  if (full) { cw = W; ch = H; }
+  if (typeof setViewHeight === "function") setViewHeight(full ? Math.ceil(160 * H / W) : 144);
   wrap.style.width = Math.floor(cw) + "px"; wrap.style.height = Math.floor(ch) + "px";
 }
-addEventListener("resize", layout);
+addEventListener("resize", () => { layout(); if (typeof placeTalk === "function") placeTalk(); });
 
 /* ===================== INPUT ===================== */
 const input = { dir: null, keys: [], onA: null, onB: null };
@@ -178,7 +192,7 @@ const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   }
   const KM = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right" };
   addEventListener("keydown", e => {
-    if (e.target.tagName === "TEXTAREA") return;
+    if (["TEXTAREA", "INPUT"].includes(e.target.tagName)) return;
     const d = KM[e.key];
     if (d) { e.preventDefault(); if (!input.keys.includes(d)) input.keys.push(d); return; }
     if (e.repeat) return;

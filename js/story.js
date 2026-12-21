@@ -14,12 +14,13 @@ async function loadSealed(file) {
   return (storyCache[file] = JSON.parse(new TextDecoder().decode(out)));
 }
 async function loadChapter(n) {
-  const ch = await loadSealed(`ch${n}`);
-  if (!ch._dict) { ch._dict = true; ch.fragments.forEach(f => f.lines.forEach(l => addDict(l, "Vzpomínky"))); }
+  const ch = await loadSealed(sealedName(`ch${n}`));
+  if (!ch._dict) { ch._dict = true; ch.fragments.forEach(f => f.lines.forEach(l => addDict(l, tl("Vzpomínky", "Memories")))); }
   return ch;
 }
 /* keep the sealed files in the offline cache without decoding them */
-function warmStory() { for (const f of ["ch1", "scenes1", "scenes2"]) fetch(`story/${f}.dat`).catch(() => {}); }
+const sealedName = f => f + (EN ? "en" : "");
+function warmStory() { for (const f of ["diary", ...["ch1", "scenes1", "scenes2"].map(sealedName)]) fetch(`story/${f}.dat`).catch(() => {}); }
 
 /* ---------- crystal sprite (map, icons) ---------- */
 function crystalSprite(f) {
@@ -39,8 +40,8 @@ function crystalIcon(canvas) {
 /* ---------- using a crystal ---------- */
 let L = null;
 function useCrystal(after) {
-  if (S.crystals >= LESSONS.length) { toast("No more memories in this chapter yet"); return; }
-  if (!S.items.krystal) { toast("You need a memoria crystal 💎"); return; }
+  if (S.crystals >= LESSONS.length) { toast(t("No more memories in this chapter yet", "V téhle kapitole už další vzpomínky nejsou")); return; }
+  if (!S.items.krystal) { toast(t("You need a memoria crystal 💎", "Potřebuješ krystal vzpomínek 💎")); return; }
   openLesson(S.crystals, false, after);
 }
 /* idx: lesson number; replay: from the Vzpomínky page, nothing is used up */
@@ -67,19 +68,19 @@ function tableHtml(t) {
 }
 function drawLesson() {
   const d = L.def, n = d.cards.length, el = $("lesson");
-  const head = `<div class="lHead"><canvas id="lIcon" width="16" height="16"></canvas><div><div class="lNum">Krystal ${L.idx + 1} · lekce</div><div class="lTitle">${esc(d.cz)}</div><div class="lEn">${esc(d.en)}</div></div></div>
+  const head = `<div class="lHead"><canvas id="lIcon" width="16" height="16"></canvas><div><div class="lNum">${tl("Krystal", "Crystal")} ${L.idx + 1} · ${tl("lekce", "lesson")}</div><div class="lTitle">${esc(X(d.cz))}</div><div class="lEn">${esc(d.en)}</div></div></div>
     <div class="dots">${Array.from({ length: n + 1 }, (_, i) => `<i class="${i === L.card ? "on" : i < L.card ? "done" : ""}"></i>`).join("")}</div>`;
   if (L.card < n) {
     const c = d.cards[L.card];
-    el.innerHTML = head + `<div class="box lCard"><h3>${c.h}</h3><p>${c.p}</p>${c.t ? tableHtml(c.t) : ""}${c.ex ? exHtml(c.ex) : ""}</div>
-      <div class="lNav"><button class="opt" id="lBack">${L.card ? "‹ Zpět" : "✕ Later"}</button><button class="opt go" id="lNext">Dál ▶</button></div>`;
+    el.innerHTML = head + `<div class="box lCard"><h3>${c.h}</h3><p>${X(c.p)}</p>${c.t ? tableHtml(c.t) : ""}${c.ex ? exHtml(c.ex) : ""}</div>
+      <div class="lNav"><button class="opt" id="lBack">${L.card ? BACK : t("✕ Later", "✕ Později")}</button><button class="opt go" id="lNext">${NEXT}</button></div>`;
     $("lBack").onclick = () => { sfx("blip"); if (L.card) { L.card--; drawLesson(); } else closeLesson(); };
     $("lNext").onclick = () => { sfx("blip"); L.card++; drawLesson(); };
   } else {
     const q = d.check;
-    el.innerHTML = head + `<div class="box lCard"><h3>Zkouška · quick check</h3><p class="lQ">${esc(q.q)}</p><div id="lNote"></div></div>
+    el.innerHTML = head + `<div class="box lCard"><h3>${t("Zkouška · quick check", "Quick check · zkouška")}</h3><p class="lQ">${esc(q.q)}</p><div id="lNote"></div></div>
       <div class="lOpts">${shuffle(q.o).map(o => `<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
-      <div class="lNav"><button class="opt" id="lBack">‹ Zpět</button></div>`;
+      <div class="lNav"><button class="opt" id="lBack">${BACK}</button></div>`;
     $("lBack").onclick = () => { sfx("blip"); L.card--; drawLesson(); };
     el.querySelectorAll(".lOpts .opt").forEach(b => b.onclick = () => {
       const o = b.dataset.o; speak(o);
@@ -87,7 +88,7 @@ function drawLesson() {
         sfx("ok"); b.classList.add("right");
         el.querySelectorAll(".lOpts .opt").forEach(x => x.disabled = true);
         $("lNote").className = "good"; $("lNote").innerHTML = `✓ ${q.rule}`;
-        el.querySelector(".lNav").innerHTML = `<button class="opt go" id="lMem">💎 ${L.replay ? "Hotovo ✓" : "Vzpomínka ▶"}</button>`;
+        el.querySelector(".lNav").innerHTML = `<button class="opt go" id="lMem">💎 ${L.replay ? tl("Hotovo ✓", "Done ✓") : tl("Vzpomínka ▶", "Memory ▶")}</button>`;
         $("lMem").onclick = () => { sfx("blip"); L.replay ? closeLesson() : finishLesson(); };
       } else {
         sfx("bad"); b.classList.add("wrong"); b.disabled = true;
@@ -110,12 +111,12 @@ async function showMemory(idx, fresh) {
   el.className = "screen mem";
   el.innerHTML = `<div class="memWait">…</div>`;
   let ch;
-  try { ch = await loadChapter(1); } catch (e) { el.innerHTML = `<div class="warn">The memory is cloudy – it needs a connection the first time. Try again from Menu → Vzpomínky.</div><button class="opt go" id="mEnd">OK</button>`; $("mEnd").onclick = closeLesson; return; }
+  try { ch = await loadChapter(1); } catch (e) { el.innerHTML = `<div class="warn">${t("The memory is cloudy – it needs a connection the first time. Try again from Menu → Vzpomínky.", "Vzpomínka je v mlze – poprvé potřebuje internet. Zkus to znovu: Menu → Memories.")}</div><button class="opt go" id="mEnd">OK</button>`; $("mEnd").onclick = closeLesson; return; }
   const f = ch.fragments[idx]; let shown = 1;
   function draw() {
-    el.innerHTML = `<div class="memHead"><div class="lNum">Vzpomínka ${idx + 1}</div><div class="lTitle">${esc(f.title)}</div><div class="lEn">${esc(f.en)}</div></div>
+    el.innerHTML = `<div class="memHead"><div class="lNum">${tl("Vzpomínka", "Memory")} ${idx + 1}</div><div class="lTitle">${esc(X(EN ? f.en : f.title))}</div><div class="lEn">${esc(X(EN ? f.title : f.en))}</div></div>
       <div class="memLines">${f.lines.slice(0, shown).map((l, i) => `<p class="${i === shown - 1 ? "new" : ""}">${lineHtml(l)}</p>`).join("")}</div>
-      <div class="lNav"><button class="opt go" id="mNext">${shown < f.lines.length ? "▼" : (fresh ? "Konec ✓  ⭐ +15" : "Konec ✓")}</button></div>`;
+      <div class="lNav"><button class="opt go" id="mNext">${shown < f.lines.length ? "▼" : (fresh ? DONE + "  ⭐ +15" : DONE)}</button></div>`;
     $("mNext").onclick = () => {
       sfx("blip");
       if (shown < f.lines.length) { shown++; draw(); const s = parseLine(f.lines[shown - 1]).filter(p => p.cz).map(p => p.cz).join(". "); if (s) speak(s); }
@@ -145,17 +146,19 @@ function addDict(text, src) {
   CHUNK.lastIndex = 0; let m;
   while ((m = CHUNK.exec(text))) {
     if (m[0].includes("${")) continue;
-    const k = normKey(m[1]);
-    if (!DICT[k]) DICT[k] = { cz: m[1], en: m[2], gl: m[3] || "", src };
+    if (m[1].includes("? ") && m[1].includes("=>")) continue;
+    const c = chunk(m[1], m[2], m[3]), k = normKey(c.cz);
+    if (!DICT[k]) DICT[k] = Object.assign(c, { src: X(src) });
   }
 }
 function buildDict() {
+  for (const k in DICT) delete DICT[k];
   const fn = (k, v) => typeof v === "function" ? String(v) : v;
   for (const def of Object.values(NPCS)) addDict(JSON.stringify(def, fn), def.name);
   addDict(String(giveSword), NPCS.karel.name);
   addDict(String(wakeAtInn), NPCS.hostinsky.name);
   addDict(String(shopSteps) + String(buyItem), NPCS.prodavacka.name);
-  for (const m of Object.values(MAPS)) addDict(JSON.stringify([m.signs, m.items, m.buildings.map(b => b.door_say)]), m.name);
+  for (const m of Object.values(MAPS)) addDict(JSON.stringify([m.signs, m.items, m.buildings.map(b => b.door_say)]), placeName(m));
   dishDict(); steDict(); kapDict();
-  addDict(String(thingAt) + String(pickMushroom) + String(pickUp), "Kolem · around you");
+  addDict(String(thingAt) + String(pickMushroom) + String(pickUp), tl("Kolem · around you", "Around you · kolem"));
 }

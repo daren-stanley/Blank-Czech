@@ -10,8 +10,14 @@ function korun(n) {
   if (last >= 2 && last <= 4 && !teen && (n < 10 || n > 20)) return ["koruny", "crowns (after 2, 3, 4: plural)"];
   return ["korun", "crowns (after 5 and up: genitive plural)"];
 }
+/* English number words, for the English version */
+const E1 = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const E10 = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+const numEn = n => n < 20 ? E1[n] : E10[n / 10 | 0] + (n % 10 ? "-" + E1[n % 10] : "");
+const numWord = n => EN ? numEn(n) : numCz(n);
 function priceLine(n) {
   const w = numCz(n), [k, kg] = korun(n);
+  if (EN) return `[To bude ${w} ${k}|That'll be ${numEn(n)} ${n === 1 ? "pound" : "pounds"}|to bude=that'll be · ${w}=${numEn(n)}].`;
   return `[To bude ${w} ${k}|That'll be ${n} crowns|to bude=that will be · ${w}=${n} · ${k}=${kg}].`;
 }
 
@@ -26,6 +32,7 @@ const ONE = { m: "jeden", f: "jednu", n: "jedno" };
 
 /* the three replies for asking for one of an item: right, and two plausible mistakes with their rules */
 function askOptions(it) {
+  if (EN) return askOptionsEn(it);
   const right = { t: `${cap(ONE[it.g])} ${it.acc}, prosím.`, ok: true };
   const R = {
     m: [{ t: `Jednu ${it.cz}, prosím.`, react: "[Jednu|One (feminine)]? [Hm|Hm]…",
@@ -71,20 +78,20 @@ function openShop() {
 }
 function closeShop() {
   $("shop").classList.add("hidden"); W.paused = false; save(); hud();
-  setTimeout(() => speak("Na shledanou!"), 50);
+  setTimeout(() => speak(tl("Na shledanou!", "Goodbye!")), 50);
 }
 function shopPortrait(x) { x.drawImage(charSprite("prodavacka", NPCS.prodavacka.look, "down", false), 0, 0); }
 function drawShop() {
   const el = $("shop");
-  el.innerHTML = `<div class="tHead"><canvas id="shopFace" width="16" height="16"></canvas><div><div id="sName">Obchod</div><div class="lEn">the village shop · tap something to ask for it</div></div></div>
-    <div class="sPurse">💰 <b>${S.kc} Kč</b></div>
+  el.innerHTML = `<div class="tHead"><canvas id="shopFace" width="16" height="16"></canvas><div><div id="sName">${tl("Obchod", "The shop")}</div><div class="lEn">${t("the village shop · tap something to ask for it", "obchod · klepni na věc a řekni si o ni")}</div></div></div>
+    <div class="sPurse">💰 <b>${money(S.kc)}</b></div>
     ${GOODS.map(it => { const p = it.price(), left = it.left ? it.left() : 9; return `
       <button class="box sItem" data-id="${it.id}" ${left ? "" : "disabled"}>
         <span class="sIco">${it.ico}</span>
-        <span class="sTxt"><b>${esc(it.cz)}</b> <small>· ${esc(it.en)}</small><small class="sWhat">${esc(it.what)}${it.left ? ` · ${left} left` : ""}</small></span>
-        <span class="sPrice ${S.kc < p ? "dear" : ""}">${left ? p + " Kč" : "–"}<small>máš ${S.items[it.id] || 0}</small></span>
+        <span class="sTxt"><b>${esc(it.cz)}</b> <small>· ${esc(it.en)}</small><small class="sWhat">${esc(it.what)}${it.left ? ` · ${t(left + " left", "zbývá " + left)}` : ""}</small></span>
+        <span class="sPrice ${S.kc < p ? "dear" : ""}">${left ? money(p) : "–"}<small>máš ${S.items[it.id] || 0}</small></span>
       </button>`; }).join("")}
-    <button class="box mBtn primary" id="sBye">Na shledanou!<small>Leave the shop</small></button>`;
+    <button class="box mBtn primary" id="sBye">${tl("Na shledanou!", "Goodbye!")}<small>${t("Leave the shop", "Odejít z obchodu")}</small></button>`;
   const fc = $("shopFace").getContext("2d"); fc.imageSmoothingEnabled = false; shopPortrait(fc);
   el.querySelectorAll(".sItem").forEach(b => b.onclick = () => askFor(GOODS.find(g => g.id === b.dataset.id)));
   $("sBye").onclick = () => { sfx("blip"); closeShop(); };
@@ -105,16 +112,17 @@ function askFor(it) {
     then.push({ do: "buy" }, { s: "[Děkuju|Thank you]! [Ještě něco|Anything else|ještě=still, more · něco=something]?" });
   }
   W.paused = true;
-  startTalk({ name: pv.name, role: pv.role, portrait: shopPortrait }, [
-    { ask: "[Co si přejete|What would you like|co=what · si přejete=you wish (přát si · vy)]?", o: askOptions(it).map(o => o.ok ? { ...o, then } : o) }
-  ], () => { W.paused = true; drawShop(); });
+  $("shop").classList.add("hidden"); // the conversation happens in the village, not over the list
+  startTalk({ name: pv.name, role: pv.role, portrait: shopPortrait, id: "prodavacka" }, [
+    { ask: "[Co si přejete|What would you like|co=what · si přejete=you wish (přát si · vy)]?", x: EN, o: askOptions(it).map(o => o.ok ? { ...o, then } : o) }
+  ], () => { W.paused = true; drawShop(); $("shop").classList.remove("hidden"); });
 }
 function buyItem() {
   const it = shopItem, p = it.price();
   if (!it || S.kc < p) return;
   S.kc -= p; S.items[it.id] = (S.items[it.id] || 0) + 1; S.bought[it.id] = (S.bought[it.id] || 0) + 1;
   save(); hud(); sfx("coin");
-  setTimeout(() => toast(`${it.ico} +1 ${it.cz} · −${p} Kč`), 100);
+  setTimeout(() => toast(`${it.ico} +1 ${it.cz} · −${money(p)}`), 100);
 }
 function shopKey(k) {
   if ($("shop").classList.contains("hidden")) return false;

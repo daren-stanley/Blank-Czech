@@ -17,15 +17,15 @@ const NPCS = {
         { t: "Mám se dobře, děkuju. A vy?", ok: true },
         { t: "Mám se dobře. A ty?", react: "[A ty|And you (informal)]? [Hm|Hm]…", rule: `${C("ty")} is too familiar for an older stranger. Ask back with ${C("A vy?")}` },
         { t: "Jak se máš?", react: "[Ptám se vás|I'm asking you|ptám se=I ask · vás=you (vy, as the object)]!", rule: `She asked about <i>you</i>. Answer first: ${C("Mám se dobře")} – literally "I have myself well".` }] },
-      { ask: "[Taky dobře|Also well|taky=also · dobře=well]. [Vy jste tady nový|Are you new here|vy=you (formal) · jste=are (být · vy) · tady=here · nový=new (masculine)]?", o: [
-        { t: "Ano, jsem nový.", ok: true },
-        { t: "Ano, jste nový.", react: "[Já|Me]? [Ne, ne|No, no]. [Vy|You]!", rule: `${C("jsem")} = I am, ${C("jste")} = you are (vy). About yourself → ${C("jsem")}.` },
-        { t: "Ano, je nový.", react: "[Kdo|Who]?", rule: `${C("je")} = he / she is. About yourself → ${C("jsem")}.` }] },
+      { ask: "[Taky dobře|Also well|taky=also · dobře=well]. [Vy jste tady {nový~nová}|Are you new here|vy=you (formal) · jste=are (být · vy) · tady=here · {nový~nová}=new ({masculine~feminine})]?", o: [
+        { t: "Ano, jsem {nový~nová}.", ok: true },
+        { t: "Ano, jste {nový~nová}.", react: "[Já|Me]? [Ne, ne|No, no]. [Vy|You]!", rule: `${C("jsem")} = I am, ${C("jste")} = you are (vy). About yourself → ${C("jsem")}.` },
+        { t: "Ano, je {nový~nová}.", react: "[Kdo|Who]?", rule: `${C("je")} = he / she is. About yourself → ${C("jsem")}.` }] },
       { ask: "[Jak se jmenujete|What's your name|jak=how · se=yourself · jmenujete=you are called (jmenovat se · vy)]?", o: [
         { t: "Jmenuju se Daren.", ok: true },
         { t: "Jmenujete se Daren.", react: "[Já|Me]? [Já jsem Horáková|I'm Mrs Horáková]!", rule: `${C("jmenuju")} = I'm called (-u = I). ${C("jmenujete")} = you're called (-te = vy).` },
         { t: "Jmenuješ se Daren.", react: "[Já|Me]? [Ne|No]…", rule: `${C("jmenuješ")} = you're called (-š = ty). About yourself: ${C("Jmenuju se…")}` }] },
-      { s: "[Těší mě|Nice to meet you|těší=it pleases · mě=me], [Darene|Daren|Darene=Daren when you speak to him: hard consonant + e (the vocative)]. [Já jsem paní Horáková|I'm Mrs Horáková|já=I · jsem=am (být · já) · paní=Mrs]." },
+      { s: "[Těší mě|Nice to meet you|těší=it pleases · mě=me], [Darene|Daren|Darene=Daren, when you speak to {him~her} (the vocative)]. [Já jsem paní Horáková|I'm Mrs Horáková|já=I · jsem=am (být · já) · paní=Mrs]." },
       { s: "[Vítejte|Welcome|vítejte=welcome (said to vy)]! [Na shledanou|Goodbye|na=until · shledanou=we see each other again]." }
     ],
     again: [["[Dobrý den|Hello], [Darene|Daren|Darene=Daren in the vocative]!"], ["[Hezký den|Have a nice day|hezký=nice (masculine) · den=day]!"]]
@@ -80,13 +80,13 @@ const NPCS = {
         { t: "Ty jsi Daren.", react: "[Já|Me]? [Já jsem Karel|I'm Karel]!", rule: `${C("jsem")} = I am, ${C("jsi")} = you are (ty).` },
         { t: "Já je Daren.", react: "[Já je|I is]? [Ha|Ha]!", rule: `${C("je")} = he / she / it is. With já: ${C("jsem")}.` }] },
       { s: "[Tady je cvičiště|This is the training yard|tady=here · je=is · cvičiště=training yard]. [Tady trénujeme|We train here|trénujeme=we train (trénovat · my)]." },
-      { ask: "[Jsi silný|Are you strong|jsi=you are (být · ty) · silný=strong (masculine)]?", o: [
-        { t: "Ano, jsem silný!", ok: true },
-        { t: "Ano, jsi silný!", react: "[Já vím|I know|vím=I know (vědět · já)]. [A ty|And you]?", rule: `About yourself: ${C("jsem")}. ${C("jsi")} is 'you are'.` },
-        { t: "Ano, jsem silná!", react: "[Silná|Strong (feminine)]? [Ty jsi muž|You're a man|muž=man]!", rule: `Adjectives follow gender: a man is ${C("silný")} (-ý), a woman ${C("silná")} (-á).` }] },
+      { ask: "[Jsi {silný~silná}|Are you strong|jsi=you are (být · ty) · {silný~silná}=strong ({masculine~feminine})]?", o: [
+        { t: "Ano, jsem {silný~silná}!", ok: true },
+        { t: "Ano, jsi {silný~silná}!", react: "[Já vím|I know|vím=I know (vědět · já)]. [A ty|And you]?", rule: `About yourself: ${C("jsem")}. ${C("jsi")} is 'you are'.` },
+        { t: "Ano, jsem {silná~silný}!", react: "[{Silná~Silný}|Strong ({feminine~masculine})]? [Ty jsi {muž~žena}|You're a {man~woman}|{muž~žena}={man~woman}]!", rule: `Adjectives follow gender: a man is ${C("silný")} (-ý), a woman ${C("silná")} (-á).` }] },
       { s: "[Dobře|Good]! [Brzy budeme bojovat|Soon we'll fight|brzy=soon · budeme=we will (být · my, future) · bojovat=to fight]. [Ahoj|Bye]!" }
     ],
-    again: [["[Ahoj|Hi], [Darene|Daren|Darene=Daren in the vocative]! [Brzy budeme trénovat|Soon we'll train]."], ["[Jsi silný|Are you strong]? [Uvidíme|We'll see|uvidíme=we'll see (uvidět · my)]!"]]
+    again: [["[Ahoj|Hi], [Darene|Daren|Darene=Daren in the vocative]! [Brzy budeme trénovat|Soon we'll train]."], ["[Jsi {silný~silná}|Are you strong]? [Uvidíme|We'll see|uvidíme=we'll see (uvidět · my)]!"]]
   },
   rybar: {
     name: "rybář", role: "fisherman · say vy",
@@ -119,6 +119,9 @@ const NPCS = {
   pes: { name: "pes", role: "the inn's dog", animal: "pes", first: [{ s: "[Haf haf|Woof woof|haf=woof – Czech dogs say haf]!" }], again: [["[Haf|Woof]!"]] }
 };
 const HERO = { hair: "#6a4228", skin: "#f0c8a0", shirt: "#3a6ab8", pants: "#33384a", boots: "#4a3020" };
+const heroLook = () => S.names && S.names.hg === "f" ? Object.assign({}, HERO, { long: true }) : HERO;
+/* English version: place names on the map */
+const placeName = m => EN ? ({ village: "Lindley", forest: "The forest", hospoda: "The Linden Tree", dum: "Grandma's house" })[m.id] || m.name : m.name;
 
 /* ---------- quests: dialogue that depends on progress ---------- */
 const NO_THANKS = { t: "Ne, děkuju.", ok: true, then: [{ s: "[Dobře|OK]. [Na shledanou|Goodbye]!" }] };
@@ -144,7 +147,7 @@ NPCS.myslivec.quest = () => {
       { t: "Ano, jsem meč.", react: "[Vy jste meč|You are a sword]? [Ha ha|Ha ha]!", rule: `'Have' is mít, not být: ${C("Mám meč")}.` }] },
     { s: "[Dřevěný meč|A wooden sword|dřevěný=wooden (masculine)]? [No dobře|Well, all right]. [Odklidím ten kmen|I'll move that log|odklidím=I'll clear away (odklidit · já) · ten=that (masculine) · kmen=log, trunk]." },
     { do: "openForest" },
-    { s: "[Buďte opatrný|Be careful|buďte=be! (said to vy) · opatrný=careful (masculine)]! [Příšery v lese mluví česky|The monsters in the forest speak Czech|příšery=monsters · v lese=in the forest · mluví=they speak (mluvit · oni) · česky=in Czech]." }
+    { s: "[Buďte {opatrný~opatrná}|Be careful|buďte=be! (said to vy) · {opatrný~opatrná}=careful ({masculine~feminine})]! [Příšery v lese mluví česky|The monsters in the forest speak Czech|příšery=monsters · v lese=in the forest · mluví=they speak (mluvit · oni) · česky=in Czech]." }
   ];
 };
 NPCS.myslivec.againFn = () => S.flags.forestOpen ? [
@@ -170,10 +173,10 @@ NPCS.hostinsky.quest = () => {
     { s: "[Děkuju|Thank you]! [Houby rostou v lese|Mushrooms grow in the forest|houby=mushrooms · rostou=grow (růst · ony) · v lese=in the forest]." },
     { do: "houbyQuest" }];
   if (S.hp < S.maxHp) return [
-    { ask: "[Jste unavený|Are you tired|jste=you are (být · vy) · unavený=tired (masculine)]? [Pokoj stojí deset korun|A room costs ten crowns|pokoj=room (masculine) · stojí=costs (stát · on) · deset korun=ten crowns]." , o: [
+    { ask: "[Jste {unavený~unavená}|Are you tired|jste=you are (být · vy) · {unavený~unavená}=tired ({masculine~feminine})]? [Pokoj stojí deset korun|A room costs ten crowns|pokoj=room (masculine) · stojí=costs (stát · on) · deset korun=ten crowns]." , o: [
       { t: "Ano, prosím.", ok: true, then: [{ do: "rest" }, { s: "[Dobrou noc|Good night|dobrou noc=good night (accusative: dobrá noc → dobrou noc)]!" }] },
       NO_THANKS,
-      { t: "Ano, jsem unavená.", react: "[Unavená|Tired (feminine)]? [Hm|Hm]…", rule: `You're a man: ${C("unavený")} (-ý). ${C("unavená")} (-á) is for a woman.` }] }];
+      { t: "Ano, jsem {unavená~unavený}.", react: "[{Unavená~Unavený}|Tired ({feminine~masculine})]? [Hm|Hm]…", rule: `You're a {man~woman}: ${C("{unavený~unavená}")} ({-ý~-á}). ${C("{unavená~unavený}")} ({-á~-ý}) is for a {woman~man}.` }] }];
   if (S.flags.houbyQuest && !S.flags.houbyDone) return [
     { s: "[Máte už houby|Have you got the mushrooms yet|máte=you have (mít · vy) · už=already, yet · houby=mushrooms]? [Potřebuju tři|I need three]." }];
   return null;
@@ -184,22 +187,22 @@ function giveSword() {
   const k = NPCS.karel;
   S.flags.sword = true; S.items.lektvar += 1; save(); hud();
   W.paused = true;
-  startTalk({ name: k.name, role: k.role, portrait: x => x.drawImage(charSprite("karel", k.look, "down", false), 0, 0) }, [
+  startTalk({ name: k.name, role: k.role, id: "karel", portrait: x => x.drawImage(charSprite("karel", k.look, "down", false), 0, 0) }, [
     { s: "[Výborně|Excellent|výborně=excellent]! [Tady máš dřevěný meč|Here's a wooden sword|tady máš=here you go (to ty) · dřevěný=wooden (masculine, matches meč) · meč=sword]." },
     { s: "[A jeden lektvar|And one potion|jeden=one (masculine) · lektvar=potion (masculine)]. [Ukaž ten meč myslivci|Show the sword to the forester|ukaž=show! (to ty) · ten meč=the sword · myslivci=to the forester (dative)]." }
-  ], () => { W.paused = false; setTimeout(() => { sfx("xp"); toast("🗡 Dřevěný meč · 🧪 +1 lektvar"); }, 200); });
+  ], () => { W.paused = false; setTimeout(() => { sfx("xp"); toast(tl("🗡 Dřevěný meč · 🧪 +1 lektvar", "🗡 Wooden sword · 🧪 +1 potion")); }, 200); });
 }
 const ACT = {
   train: () => { D.after = () => startBattle("panak", res => { W.paused = false; if (res === "win" && !S.flags.sword) giveSword(); }); },
   openForest: () => {
     S.flags.forestOpen = true; save();
-    D.after = () => { loadMap(MAPS.village); hud(); sfx("open"); toast("The road to the forest is open ↓"); };
+    D.after = () => { loadMap(MAPS.village); hud(); sfx("open"); toast(t("The road to the forest is open ↓", "Cesta do lesa je volná ↓")); };
   },
   houbyQuest: () => { S.flags.houbyQuest = true; save(); },
-  houbyReward: () => { S.flags.houbyDone = true; S.items.houby -= 3; S.kc += 30; S.xp += 20; save(); hud(); sfx("coin"); toast("💰 +30 Kč · ⭐ +20"); },
+  houbyReward: () => { S.flags.houbyDone = true; S.items.houby -= 3; S.kc += 30; S.xp += 20; save(); hud(); sfx("coin"); toast(`💰 +${money(30)} · ⭐ +20`); },
   rest: () => {
     const free = S.kc < 10; if (!free) S.kc -= 10;
     S.hp = S.maxHp; save(); hud(); sfx("heal");
-    toast(free ? "❤ Full · free tonight" : "❤ Full · −10 Kč");
+    toast(free ? t("❤ Full · free tonight", "❤ Plno · dnes zdarma") : t("❤ Full · −10 Kč", "❤ Plno · −£10"));
   }
 };

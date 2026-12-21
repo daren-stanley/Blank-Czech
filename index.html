@@ -29,23 +29,24 @@
 
 <div id="listek" class="screen hidden"></div>
 
-<div id="talk" class="screen hidden">
-  <div class="tHead"><canvas id="portrait" width="16" height="16"></canvas><div><div id="tName"></div><div id="tRole"></div></div></div>
-  <div id="tLine" class="tLine"></div>
-  <div class="tTools"><button id="tSay" class="tool">🔊</button><button id="tSlow" class="tool">🐢</button><button id="tCharm" class="tool hidden">🔮 <span>0</span></button><span class="tHint">Tap a word to hear it</span></div>
-  <div id="tNote"></div>
-  <div id="tOpts"></div>
+<div id="talk" class="hidden">
+  <div id="tBox">
+    <div class="tHead"><canvas id="portrait" width="16" height="16"></canvas><div class="tWho"><div id="tName"></div><div id="tRole"></div></div>
+      <button id="tSay" class="tool">🔊</button><button id="tSlow" class="tool">🐢</button><button id="tCharm" class="tool hidden">🔮 <span>0</span></button></div>
+    <div id="tLine" class="tLine"></div>
+  </div>
+  <div id="tUnder"><div id="tNote"></div><div id="tOpts"></div></div>
 </div>
 
 <div id="battle" class="screen hidden">
   <div class="bTop"><canvas id="bArt" width="80" height="48"></canvas></div>
   <div class="bRow"><b id="bName"></b><span id="bTopic"></span></div>
   <div class="bar mon"><i id="bMonHp"></i></div>
-  <div class="bRow hero"><span>Daren</span><div class="bar"><i id="bHeroHp"></i></div><span id="bHpTxt"></span><span id="bCombo"></span></div>
+  <div class="bRow hero"><span id="bHero">Daren</span><div class="bar"><i id="bHeroHp"></i></div><span id="bHpTxt"></span><span id="bCombo"></span></div>
   <div id="bQ" class="box"></div>
   <div id="bNote"></div>
   <div id="bOpts"></div>
-  <div class="bActs"><button id="bPotion" class="tool">🧪 <span>0</span></button><button id="bHint" class="tool">💡 <span>0</span></button><button id="bSay" class="tool">🔊</button><button id="bFlee" class="tool">🏃 Utéct<small>flee</small></button></div>
+  <div class="bActs"><button id="bPotion" class="tool">🧪 <span>0</span></button><button id="bHint" class="tool">💡 <span>0</span></button><button id="bSay" class="tool">🔊</button><button id="bFlee" class="tool">🏃 <span id="bFleeT">Utéct</span></button></div>
 </div>
 
 <div id="gloss" class="hidden"></div>
@@ -55,6 +56,7 @@
 
 <div id="title" class="screen"></div>
 
+<script src="js/lang.js"></script>
 <script src="js/core.js"></script>
 <script src="js/art.js"></script>
 <script src="js/questions.js"></script>
@@ -68,6 +70,9 @@
 <script src="js/restaurace.js"></script>
 <script src="js/stedry.js"></script>
 <script src="js/kapitola.js"></script>
+<script src="js/en.js"></script>
+<script src="js/en_learn.js"></script>
+<script src="js/journal.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

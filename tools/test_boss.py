@@ -127,8 +127,8 @@ def run(p, name, w, h):
     page.on('console', lambda m: m.type == 'error' and errors.append(f'{name}: {m.text}'))
     page.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
     page.goto(URL); page.wait_for_timeout(1200)
-    page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click()
-    page.click('#tPlay'); page.wait_for_timeout(900)
+    page.locator('[data-lang=cs]').count() and page.locator('[data-lang=cs]').click(); page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click()
+    page.click('#tPlay'); page.locator('#nGo').count() and page.locator('#nGo').click(); page.wait_for_timeout(900)
     # play through the opening, then jump to the day after Christmas Eve, in babička's house
     wait_for(page, '!document.getElementById("talk").classList.contains("hidden")', 8)
     talk(page); wait_for(page, 'S.flags.tip && !S.scene && !W.paused', 8)
@@ -236,13 +236,13 @@ def run(p, name, w, h):
     page.click('[data-go=quests]'); page.wait_for_timeout(150)
     page.screenshot(path=f'{OUT}/{name}_b14_quests_done.png')
     check('Chapter 1 is done' in page.inner_text('#menu'), f'{name}: Úkoly says chapter 1 is done')
-    page.click('[data-go=main]'); page.click('[data-go=journal]'); page.wait_for_timeout(200)
+    page.click('[data-go=main]'); page.click('[data-go=journal]'); page.wait_for_timeout(400); page.locator('[data-jp="1"]').first.click(); page.wait_for_timeout(200)
     check('Královna bludiček' in page.inner_text('#menu') or 'babička' in page.inner_text('#menu'), f'{name}: the journal has the new phrases')
     page.click('[data-go=main]'); page.click('[data-go=close]'); page.wait_for_timeout(150)
 
     # saves persist
     page.evaluate('save()'); page.reload(); page.wait_for_timeout(1200)
-    page.click('#tPlay'); page.wait_for_timeout(500)
+    page.click('#tPlay'); page.locator('#nGo').count() and page.locator('#nGo').click(); page.wait_for_timeout(500)
     check(page.evaluate('S.flags.bossDone && S.flags.rod_done && S.flags.tat_done && !W.mons.some(m => m.boss)'), f'{name}: it all persists across a reload')
     br.close()
 

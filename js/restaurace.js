@@ -52,9 +52,9 @@ const SEAT_Q = [
     { t: "Ne, nemám. Máš volný stůl?", react: "[Vy mi tykáte|You're saying ty to me|tykat=to say ty to someone]?", rule: `A waiter gets <b>vy</b>: ${C("Máte volný stůl?")}` },
     { t: "Ne, nejsem. Máte volný stůl?", react: "[Cože|What]?", rule: `He asked if you <i>have</i> one → mít: ${C("nemám")}. ${C("nejsem")} = I'm not.` }] },
   { ask: "[Dobrý den|Hello]! [Kolik vás bude|How many of you will there be|kolik=how many · vás=of you (genitive) · bude=will be]?", o: [
-    { t: "Jsem tady sám.", ok: true },
-    { t: "Jsem tady sama.", react: "[Sama|Alone (a woman)]? [Hm|Hm]…", rule: `'Alone' follows gender: a man is ${C("sám")}, a woman ${C("sama")}.` },
-    { t: "Jsi tady sám.", react: "[Já|Me]? [Já tady pracuju|I work here|pracuju=I work (pracovat · já)]!", rule: `${C("jsem")} = I am. ${C("jsi")} = you are (ty).` }] },
+    { t: "Jsem tady {sám~sama}.", ok: true },
+    { t: "Jsem tady {sama~sám}.", react: "[{Sama~Sám}|Alone (a {woman~man})]? [Hm|Hm]…", rule: `'Alone' follows gender: a man is ${C("sám")}, a woman ${C("sama")}.` },
+    { t: "Jsi tady {sám~sama}.", react: "[Já|Me]? [Já tady pracuju|I work here|pracuju=I work (pracovat · já)]!", rule: `${C("jsem")} = I am. ${C("jsi")} = you are (ty).` }] },
   { ask: "[Dobrý den|Hello]! [Chcete sedět u okna, nebo u krbu|Do you want to sit by the window or by the fire|chcete=you want (chtít · vy) · sedět=to sit · u okna=by the window (u + genitive) · nebo=or · u krbu=by the fireplace]?", o: [
     { t: "U okna, prosím.", ok: true },
     { t: "U krbu, prosím.", ok: true },
@@ -107,7 +107,7 @@ function newVisit() {
   const sweet = Math.random() < 0.5;
   return { menu, sweet, want: [want(["piti"]), want(Math.random() < 0.3 ? ["polevky"] : ["hlavni"]), ...(sweet ? [want(["dezerty"])] : [])], got: [], miss: 0, wrongDish: 0 };
 }
-const WAITER = () => ({ name: NPCS.cisnik.name, role: NPCS.cisnik.role, onWrong: () => { if (V) V.miss++; }, portrait: x => x.drawImage(charSprite("cisnik", NPCS.cisnik.look, "down", false), 0, 0) });
+const WAITER = () => ({ name: NPCS.cisnik.name, role: NPCS.cisnik.role, id: "cisnik", onWrong: () => { if (V) V.miss++; }, portrait: x => x.drawImage(charSprite("cisnik", NPCS.cisnik.look, "down", false), 0, 0) });
 const sayW = steps => new Promise(r => startTalk(WAITER(), steps, r));
 const plain = q => ({ ask: q.ask, o: q.o });
 
@@ -116,7 +116,7 @@ async function dine() {
   V = newVisit(); W.paused = true;
   const ok = await visit().catch(e => { console.error(e); return false; });
   V = null; W.paused = false; save(); hud();
-  if (!ok) toast("You got up from the table");
+  if (!ok) toast(t("You got up from the table", "Vstáváš od stolu"));
 }
 async function visit() {
   if (!await sayW([plain(pick(SEAT_Q)), { s: "[Prosím, tady je jídelní lístek|Here's the menu|prosím=here you are · tady=here · je=is · jídelní lístek=menu (masculine)]. [Co si dáte k pití|What will you have to drink|co=what · si dáte=you'll have (dát si · vy) · k pití=to drink]?" }])) return false;
@@ -138,7 +138,7 @@ async function order(secs, i) {
   const d = m.d, wrongVerb = pick([
     { t: `Dáte si ${d.acc}, prosím.`, react: "[Já|Me]? [Já pracuju|I'm working|pracuju=I work (pracovat · já)]!", rule: `${C("dám si")} = I'll have. ${C("dáte si")} = you'll have (vy).` },
     { t: `Jsem ${d.acc}, prosím.`, react: "[Těší mě|Pleased to meet you]! [Ha ha|Ha ha]!", rule: `${C("jsem")} = I am. To order: ${C("Dám si…")} – literally "I'll give myself".` }]);
-  if (!await sayW([{ ask: "[Máte vybráno|Have you chosen|máte=you have (mít · vy) · vybráno=chosen]?", o: [
+  if (!await sayW([{ x: EN, ask: "[Máte vybráno|Have you chosen|máte=you have (mít · vy) · vybráno=chosen]?", o: EN ? orderOptionsEn(d) : [
     { t: `Dám si ${d.acc}, prosím.`, ok: true },
     { t: `Dám si ${d.bad}, prosím.`, react: "[Prosím|Pardon]?", rule: d.why }, wrongVerb] },
     { s: pick(["[Výborně|Excellent]. [Hned to bude|It'll be right with you|hned=right away · to bude=it will be].", "[Dobrá volba|Good choice|dobrá=good (feminine) · volba=choice (feminine)]!", "[Jistě|Certainly]. [Moment, prosím|One moment, please]."]) }])) return null;
@@ -149,13 +149,13 @@ async function order(secs, i) {
 /* gain outside a conversation */
 function gain2(cz, n) { gainQuiet(cz, n); }
 async function serve(list) {
-  const steps = list.map(m => ({ s: `[${m.d.pl ? "Tady jsou" : "Tady je"} ${m.d.nom}|Here ${m.d.pl ? "are the" : "is the"} ${m.d.en.replace(/^an? /, "")}|tady=here · ${m.d.pl ? "jsou=are" : "je=is"} · ${m.d.gl}]. ${m.d.ico}` }));
+  const steps = list.map(m => EN ? { s: `[Tady je ${m.d.en}|Here's your ${m.d.nom}|]. ${m.d.ico}` } : ({ s: `[${m.d.pl ? "Tady jsou" : "Tady je"} ${m.d.nom}|Here ${m.d.pl ? "are the" : "is the"} ${m.d.en.replace(/^an? /, "")}|tady=here · ${m.d.pl ? "jsou=are" : "je=is"} · ${m.d.gl}]. ${m.d.ico}` }));
   steps.push({ s: list[0].d.sec === "piti" ? "[Dobrou chuť|Enjoy your meal|dobrou chuť=good appetite (accusative: dobrá chuť → dobrou chuť)]!" : "[Prosím|Here you are]!" });
   if (!await sayW(steps)) return false;
   const wrong = list.filter(m => !V.want.includes(m.d));
   if (wrong.length) {
-    const lines = wrong.map(m => { const w = V.want[V.got.indexOf(m)]; return { s: `Hm. This is ${m.d.en}. You fancied ${w.en}: [${w.nom}|${w.en}|${w.gl}]. Still, it's hot.` }; });
-    await new Promise(r => startTalk({ name: "Daren", role: "the wrong dish", portrait: x => x.drawImage(charSprite("hero", HERO, "down", false), 0, 0) }, lines, r));
+    const lines = wrong.map(m => { const w = V.want[V.got.indexOf(m)]; return EN ? { s: `Hm. Tohle je ${m.d.en}. ${X("{Měl~Měla}")} jsi chuť na něco jiného: [${w.en}|${w.nom}|]. Nevadí.` } : { s: `Hm. This is ${m.d.en}. You fancied ${w.en}: [${w.nom}|${w.en}|${w.gl}]. Still, it's hot.` }; });
+    await new Promise(r => startTalk({ name: heroName(), role: t("the wrong dish", "špatné jídlo"), portrait: x => x.drawImage(charSprite("hero", heroLook(), "down", false), 0, 0) }, lines, r));
   }
   return true;
 }
@@ -164,7 +164,7 @@ async function payUp() {
   // a number that sounds close: swapped digits, one ten or one unit away
   const near = [...new Set([total + 10, total - 10, (total % 10) * 10 + (total / 10 | 0), total + 1, total - 1])].filter(n => n > 10 && n < 100 && n !== total);
   const line = priceLine(total), wrong = shuffle(near).slice(0, 2);
-  if (!await sayW([plain(BILL_Q), { listen: line, o: [{ t: `${total} Kč`, ok: true }, ...wrong.map(n => ({ t: `${n} Kč`, react: line, rule: `${C(numCz(total))} = ${total}. (${n} is ${C(numCz(n))}.)` }))] }])) return false;
+  if (!await sayW([plain(BILL_Q), { listen: line, o: [{ t: money(total), ok: true }, ...wrong.map(n => ({ t: money(n), react: line, rule: `${C(numWord(total))} = ${total}. (${n} ${t("is", "je")} ${C(numWord(n))}.)` }))] }])) return false;
   const perfect = !V.miss && !V.wrongDish, before = S.hp;
   S.hp = Math.min(S.maxHp, S.hp + heal); S.visits = (S.visits || 0) + 1; S.xp += perfect ? 20 : 10; bumpStreak();
   let end, loot;
@@ -172,20 +172,20 @@ async function payUp() {
     S.kc += 10; S.perfect = (S.perfect || 0) + 1;
     end = [{ s: "[Mluvíte krásně česky|You speak beautiful Czech|mluvíte=you speak (mluvit · vy) · krásně=beautifully · česky=(in) Czech]! [Dnes je to na účet podniku|Today it's on the house|dnes=today · je to=it is · na účet podniku=on the house]." },
       { s: "[A tady je deset korun|And here are ten crowns|a=and · tady je=here is · deset korun=ten crowns (after 5 and up: genitive plural)] [za krásnou češtinu|for beautiful Czech|za=for (+ accusative) · krásnou=beautiful · češtinu=Czech (čeština → češtinu)]!" }];
-    loot = "💰 free meal, +10 Kč";
+    loot = t("💰 free meal, +10 Kč", "💰 jídlo zdarma, +£10");
   } else if (S.kc >= total) {
     S.kc -= total;
     end = [{ ask: "[Děkuju|Thank you]. [Máte to přesně|Have you got it exactly|máte=you have (vy) · to=it · přesně=exactly]?", o: [
       { t: "Ano, tady máte.", ok: true },
       { t: "Ano, tady máš.", react: "[Vy mi tykáte|You're saying ty to me]?", rule: `Handing something to a waiter: ${C("Tady máte")} (vy).` }] }];
-    loot = `💰 −${total} Kč`;
+    loot = `💰 −${money(total)}`;
   } else {
     end = [{ s: "[Nemáte dost peněz|You haven't got enough money|nemáte=you don't have (vy) · dost=enough · peněz=money (genitive after dost)]? [Nevadí|Never mind|nevadí=it doesn't matter]. [Umyjete nádobí|You can wash the dishes|umyjete=you'll wash (umýt · vy) · nádobí=dishes (neuter)]!" }];
-    loot = "🧽 You washed the dishes";
+    loot = t("🧽 You washed the dishes", "🧽 Umyl{~a} jsi nádobí");
   }
   save(); hud();
   await sayW([...end, { s: "[Na shledanou|Goodbye]! [Přijďte zase|Come back again|přijďte=come! (to vy) · zase=again]!" }]);
-  setTimeout(() => { sfx(perfect ? "xp" : "coin"); toast(`${loot} · ❤ +${S.hp - before} · ⭐ +${perfect ? 20 : 10}`, 3500); }, 200);
+  setTimeout(() => { sfx(perfect ? "xp" : "coin"); toast(`${X(loot)} · ❤ +${S.hp - before} · ⭐ +${perfect ? 20 : 10}`, 3500); }, 200);
   return true;
 }
 
@@ -200,12 +200,12 @@ function readMenu(secs, i) {
 }
 function drawListek(secs, i) {
   const el = $("listek");
-  el.innerHTML = `<div class="box lsWant">You fancy: ${V.want.map((w, j) => `<span class="${j < i ? "got" : ""}">${j < i ? "✓ " : ""}${j === i ? `<b>${esc(w.en)}</b>` : esc(w.en)}</span>`).join(" · ")}</div>
-    <div class="lsCard"><h2>Jídelní lístek</h2>${secs.map(s => `<h3>${SECTIONS[s][0]}</h3>` + V.menu.map((m, k) => m.d.sec !== s ? "" : `
-      <div class="lsRow"><button class="lsDish" data-k="${k}"><span><b>${esc(m.d.nom)}</b>${!m.known || m.peek ? `<small>${esc(m.d.en)}</small>` : ""}</span><em>${m.p} Kč</em></button>
+  el.innerHTML = `<div class="box lsWant">${t("You fancy", "Máš chuť na")}: ${V.want.map((w, j) => `<span class="${j < i ? "got" : ""}">${j < i ? "✓ " : ""}${j === i ? `<b>${esc(w.en)}</b>` : esc(w.en)}</span>`).join(" · ")}</div>
+    <div class="lsCard"><h2>${tl("Jídelní lístek", "Menu")}</h2>${secs.map(s => `<h3>${SECTIONS[s][EN ? 1 : 0]}</h3>` + V.menu.map((m, k) => m.d.sec !== s ? "" : `
+      <div class="lsRow"><button class="lsDish" data-k="${k}"><span><b>${esc(m.d.nom)}</b>${!m.known || m.peek ? `<small>${esc(m.d.en)}</small>` : ""}</span><em>${money(m.p)}</em></button>
       ${m.known && !m.peek ? `<button class="lsPeek" data-k="${k}" aria-label="Show the English">?</button>` : ""}</div>`).join("")).join("")}</div>
-    <div class="msg">${V.menu.some(m => secs.includes(m.d.sec) && m.known && !m.peek) ? "Tap a dish to order it. <b>?</b> shows the English, but costs you the free meal." : "Tap a dish to order it. Once you know a dish, its English disappears."}</div>
-    <button class="opt" id="lsLeave">✕ Leave the table</button>`;
+    <div class="msg">${V.menu.some(m => secs.includes(m.d.sec) && m.known && !m.peek) ? t("Tap a dish to order it. <b>?</b> shows the English, but costs you the free meal.", "Klepni na jídlo a objednej si ho. <b>?</b> ukáže češtinu, ale přijdeš o jídlo zdarma.") : t("Tap a dish to order it. Once you know a dish, its English disappears.", "Klepni na jídlo a objednej si ho. Až ho budeš znát, čeština zmizí.")}</div>
+    <button class="opt" id="lsLeave">✕ ${t("Leave the table", "Odejít od stolu")}</button>`;
   el.querySelectorAll(".lsDish").forEach(b => b.onclick = () => { const m = V.menu[+b.dataset.k]; sfx("blip"); menuDone(m); });
   el.querySelectorAll(".lsPeek").forEach(b => b.onclick = () => { const m = V.menu[+b.dataset.k]; m.peek = true; V.miss++; sfx("blip"); speak(m.d.nom); drawListek(secs, i); });
   $("lsLeave").onclick = () => menuDone(null);
@@ -256,8 +256,8 @@ NPCS.hostinsky.quest = () => {
   return hostBefore();
 };
 const enterInn = () => goMap("hospoda", 4, 6, "up");
-ACT.openRest = () => { S.flags.restOpen = true; save(); D.after = () => { sfx("open"); enterInn(); setTimeout(() => toast("Walk up to a free table and press A", 3500), 700); }; };
+ACT.openRest = () => { S.flags.restOpen = true; save(); D.after = () => { sfx("open"); enterInn(); setTimeout(() => toast(t("Walk up to a free table and press A", "Přijdi k volnému stolu a zmáčkni A"), 3500), 700); }; };
 function dishDict() {
-  for (const d of DISHES) addDict(`[${d.nom}|${d.en}|${d.gl}]`, "Jídelní lístek");
+  for (const d of DISHES) addDict(EN ? `[${d.en}|${d.nom}|]` : `[${d.nom}|${d.en}|${d.gl}]`, tl("Jídelní lístek", "The menu"));
   addDict(JSON.stringify([SEAT_Q, DRINK_Q, MID_Q, BILL_Q]) + String(visit) + String(order) + String(payUp), NPCS.cisnik.name);
 }

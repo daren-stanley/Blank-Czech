@@ -4,11 +4,11 @@ const CHUNK = /\[([^\][|]+)\|([^\]|]*)(?:\|([^\]]*))?\]/g;
 function parseLine(line) {
   const out = []; let last = 0, m; CHUNK.lastIndex = 0;
   while ((m = CHUNK.exec(line))) {
-    if (m.index > last) out.push({ t: line.slice(last, m.index) });
-    out.push({ cz: m[1], en: m[2], gl: m[3] || "" });
+    if (m.index > last) out.push({ t: plainText(line.slice(last, m.index)) });
+    out.push(chunk(m[1], m[2], m[3]));
     last = m.index + m[0].length;
   }
-  if (last < line.length) out.push({ t: line.slice(last) });
+  if (last < line.length) out.push({ t: plainText(line.slice(last)) });
   return out;
 }
 const czOf = line => parseLine(line).map(s => s.t != null ? s.t : s.cz).join("");
@@ -49,26 +49,30 @@ function drawPortrait(fn) {
 }
 /* who: {name, role, portrait(ctx)}; steps: list; onEnd(completed) */
 function startTalk(who, steps, onEnd) {
-  D = { who, steps, i: 0, onEnd, newWords: [], heard: new Set(), charm: false };
+  D = { who, speaker: who.id || null, steps: steps.slice(), i: 0, onEnd, newWords: [], heard: new Set(), charm: false };
   charmBtn();
   $("tName").textContent = who.name || "";
   $("tRole").textContent = who.role || "";
   drawPortrait(who.portrait || (() => {}));
   $("talk").classList.remove("hidden", "narr");
+  $("game").classList.add("talking"); layout();
   sfx("open");
   showStep();
 }
 function hear(line) {
   if (D.heard.has(line)) return; D.heard.add(line);
-  parseLine(line).forEach(s => s.cz && gain(s.cz, 0.34));
+  parseLine(line).forEach(s => {
+    if (!s.cz) return; gain(s.cz, 0.34);
+    if (D.speaker && NPCS[D.speaker]) { const k = normKey(s.cz); if (!S.said[k]) S.said[k] = D.speaker; } // for the journal: who taught you this
+  });
 }
 function setLine(line, you) {
-  $("tLine").innerHTML = (you ? `<div class="you">Ty: ${esc(you)}</div>` : "") + lineHtml(line) + (D.charm ? transHtml(line) : "");
+  $("tLine").innerHTML = (you ? `<div class="you">${tl("Ty", "You")}: ${esc(you)}</div>` : "") + lineHtml(line) + (D.charm ? transHtml(line) : "");
   D.line = line;
 }
 function opts(list) {
   $("tOpts").innerHTML = list.map((o, i) => `<button class="opt ${o.go ? "go" : ""}" data-i="${i}">${esc(o.label)}</button>`).join("");
-  D.opts = list;
+  D.opts = list; placeTalk();
 }
 $("tOpts").addEventListener("click", e => {
   const b = e.target.closest(".opt"); if (!b || !D) return;
@@ -87,6 +91,7 @@ $("tCharm").addEventListener("click", () => {
   if (!D || D.charm || !S.items.kouzlo) return;
   S.items.kouzlo--; D.charm = true; save(); sfx("crystal"); charmBtn();
   if (D.line && !$("tLine").querySelector(".trans")) $("tLine").insertAdjacentHTML("beforeend", transHtml(D.line));
+  placeTalk();
 });
 /* what to read aloud: a narrator's English is never spoken, only the Czech chunks in it */
 const talkSay = line => D && D.who && D.who.narrator ? parseLine(line).filter(p => p.cz).map(p => p.cz).join(". ") : czOf(line);
@@ -94,7 +99,7 @@ $("tSay").addEventListener("click", () => D && speak(talkSay(D.line)));
 $("tSlow").addEventListener("click", () => D && speak(talkSay(D.line), { rate: 0.6 }));
 
 function showStep(you) {
-  const st = D.steps[D.i];
+  const st = adaptStep(D.steps[D.i]); if (st) D.steps[D.i] = st;
   $("tNote").textContent = ""; $("tNote").className = "";
   if (!st) return endTalk(true);
   if (st.do) { ACT[st.do](); D.i++; return showStep(you); }
@@ -103,9 +108,9 @@ function showStep(you) {
     setLine(st.s, you); hear(st.s);
     speak(talkSay(st.s), { queue: !!you });
     const last = D.i === D.steps.length - 1;
-    opts([{ label: last ? "Konec ✓" : "Dál ▶", go: true, fn: () => { sfx("blip"); D.i++; showStep(); } }]);
+    opts([{ label: last ? DONE : NEXT, go: true, fn: () => { sfx("blip"); D.i++; showStep(); } }]);
   } else if (st.listen) { // hear it, then pick what you heard; shown as text if the phone has no Czech voice
-    $("tLine").innerHTML = `<div class="you">${csVoice ? "🔊 Poslouchej…" : esc(czOf(st.listen))}</div>How much is it? ${csVoice ? "Listen, then pick." : ""}`;
+    $("tLine").innerHTML = `<div class="you">${csVoice ? tl("🔊 Poslouchej…", "🔊 Listen…") : esc(czOf(st.listen))}</div>${t("How much is it?", "Kolik to stojí?")} ${csVoice ? t("Listen, then pick.", "Poslechni si to a vyber.") : ""}`;
     D.line = st.listen;
     speak(czOf(st.listen), { queue: !!you });
     opts(shuffle(st.o).map(o => ({ label: o.t, fn: () => choose(st, o) })));
@@ -127,14 +132,14 @@ function choose(st, o) {
     if (D.who.onWrong) D.who.onWrong();
     setLine(o.react, o.t); hear(o.react); speak(talkSay(o.react), { queue: true });
     $("tNote").innerHTML = o.rule;
-    opts([{ label: "Zkusit znovu ↺", go: true, fn: () => { sfx("blip"); showStep(); } }]);
+    opts([{ label: tl("Zkusit znovu ↺", "Try again ↺"), go: true, fn: () => { sfx("blip"); showStep(); } }]);
   }
 }
 function endTalk(done) {
-  $("talk").classList.add("hidden"); hideGloss();
+  $("talk").classList.add("hidden"); $("game").classList.remove("talking"); W.cover = 0; hideGloss();
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  const d = D; D = null; save();
-  if (d.newWords.length) setTimeout(() => toast("✨ Now in Czech: " + d.newWords.slice(0, 3).join(", ") + (d.newWords.length > 3 ? "…" : ""), 3200), 300);
+  const d = D; D = null; layout(); save();
+  if (d.newWords.length) setTimeout(() => toast(t("✨ Now in Czech: ", "✨ Už umíš anglicky: ") + d.newWords.slice(0, 3).join(", ") + (d.newWords.length > 3 ? "…" : ""), 3200), 300);
   d.onEnd && d.onEnd(done);
   if (d.after && done) d.after();
 }
@@ -144,3 +149,31 @@ function talkKey(k) {
   if (k === "B") { if (!D.who.sticky) endTalk(false); return true; }
   return false;
 }
+
+/* ---------- the text box sits over the lower part of the picture ----------
+   Phone: the village fills the screen and the replies lie over it (core.js, layout).
+   Wide: it lies along the bottom of the picture. W.cover tells the camera how much is hidden. */
+const talkingNow = () => !!D || (typeof sceneRunning !== "undefined" && sceneRunning);
+function placeTalk() {
+  const el = $("talk"); if (!D || el.classList.contains("hidden")) return;
+  const v = $("viewWrap").getBoundingClientRect(), H = innerHeight, wide = $("game").classList.contains("wide");
+  el.style.top = "auto";
+  const need = el.scrollHeight;
+  const top = wide ? Math.max(H - need, H * 0.28) : Math.max(Math.min(H * 0.5, H - need), H * 0.22);
+  el.style.top = Math.round(top) + "px";
+  W.cover = Math.max(0, Math.min(view.height - 40, (v.bottom - top) / v.height * view.height));
+}
+/* the speaker turns to you; you turn to the speaker */
+function faceSpeaker(id) {
+  const n = W.npcs.find(q => q.id === id), p = W.player; if (!n || !p) return;
+  const dx = p.x - n.x, dy = p.y - n.y; if (!dx && !dy) return;
+  const side = Math.abs(dx) > Math.abs(dy);
+  n.dir = side ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+  p.dir = side ? (dx > 0 ? "left" : "right") : (dy > 0 ? "up" : "down");
+}
+/* tapping the picture or the box itself also moves on, when there is nothing to choose */
+document.addEventListener("click", e => {
+  if (!D || !D.opts || D.opts.length !== 1 || !D.opts[0].go) return;
+  if (e.target.closest(".ck, button, #gloss")) return;
+  if (e.target.closest("#tBox, #viewWrap") && $("card").classList.contains("hidden")) D.opts[0].fn();
+});

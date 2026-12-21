@@ -69,8 +69,8 @@ def run(p, name, w, h):
     page.on('console', lambda m: m.type == 'error' and errors.append(f'{name}: {m.text}'))
     page.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
     page.goto(URL); page.wait_for_timeout(1000)
-    page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click()
-    page.evaluate('S.flags.tip = true; save()'); page.click('#tPlay'); page.wait_for_timeout(500)
+    page.locator('[data-lang=cs]').count() and page.locator('[data-lang=cs]').click(); page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click()
+    page.evaluate('S.flags.tip = true; save()'); page.click('#tPlay'); page.locator('#nGo').count() and page.locator('#nGo').click(); page.wait_for_timeout(500)
     page.evaluate('S.flags.forestOpen = true; S.flags.sword = true; S.kc = 100; loadMap(MAPS.village)')
 
     # the crystal under the linden: walk onto it with the d-pad
@@ -170,11 +170,18 @@ def run(p, name, w, h):
     for _ in range(5):
         page.click('#mNext'); page.wait_for_timeout(100)
     page.click('[data-go=main]'); page.click('[data-go=journal]'); page.wait_for_timeout(200)
-    check(page.locator('.jw').count() > 5, f'{name}: the journal lists the phrases met')
+    check(page.locator('.jBook').count() == 1, f'{name}: the journal is a notebook')
+    n = 0
+    for _ in range(40):
+        n += page.locator('.jw').count()
+        if page.locator('[data-jn="1"]').is_disabled(): break
+        page.locator('[data-jn="1"]').click(); page.wait_for_timeout(60)
+    check(n > 5, f'{name}: the journal pages hold the phrases met ({n})')
+    page.locator('[data-jp="1"]').first.click(); page.wait_for_timeout(100); page.locator('.jToc').last.click(); page.wait_for_timeout(500)
     page.screenshot(path=f'{OUT}/{name}_s16_journal.png')
 
     # persistence
-    page.evaluate('save()'); page.reload(); page.wait_for_timeout(1000); page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click(); page.evaluate('S.flags.tip = true; save()'); page.click('#tPlay'); page.wait_for_timeout(300)
+    page.evaluate('save()'); page.reload(); page.wait_for_timeout(1000); page.locator('[data-lang=cs]').count() and page.locator('[data-lang=cs]').click(); page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click(); page.evaluate('S.flags.tip = true; save()'); page.click('#tPlay'); page.locator('#nGo').count() and page.locator('#nGo').click(); page.wait_for_timeout(300)
     check(page.evaluate('S.crystals === 2 && S.flags.shopOpen && S.flags.krystal1 && S.bought.krystal === 1'), f'{name}: crystals and the shop persist after reload')
     check(page.evaluate('!pickupAt(12, 12)'), f'{name}: the linden crystal stays picked up')
     br.close()

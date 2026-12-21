@@ -79,10 +79,10 @@ def run(p, name, w, h):
     page.on('console', lambda m: m.type == 'error' and errors.append(f'{name}: {m.text}'))
     page.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
     page.goto(URL); page.wait_for_timeout(1200)
-    page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click()
+    page.locator('[data-lang=cs]').count() and page.locator('[data-lang=cs]').click(); page.locator('.fontBtn').count() and page.locator('.fontBtn').first.click()
 
     # --- the opening (a brand new game)
-    page.click('#tPlay'); page.wait_for_timeout(900)
+    page.click('#tPlay'); page.locator('#nGo').count() and page.locator('#nGo').click(); page.wait_for_timeout(900)
     check(page.is_visible('#card'), f'{name}: a title card opens the story')
     page.screenshot(path=f'{OUT}/{name}_s1_card.png')
     page.wait_for_timeout(2400)
@@ -156,11 +156,11 @@ def run(p, name, w, h):
 
     # --- saves persist, and a scene resumes after a reload
     page.evaluate('save()'); page.reload(); page.wait_for_timeout(1200)
-    page.click('#tPlay'); page.wait_for_timeout(500)
+    page.click('#tPlay'); page.locator('#nGo').count() and page.locator('#nGo').click(); page.wait_for_timeout(500)
     check(page.evaluate('S.flags.ste_done && S.flags.houseOpen && !S.scene'), f'{name}: Christmas Eve progress persists across reload')
     page.evaluate('S.flags.ste_done = false; S.flags.ste_ready = true; S.scene = {name: "evening", i: 3}; S.x = 4; S.y = 6; S.dir = "up"; loadMap(MAPS.dum); save()')
     page.reload(); page.wait_for_timeout(1200)
-    page.click('#tPlay'); page.wait_for_timeout(2200)
+    page.click('#tPlay'); page.locator('#nGo').count() and page.locator('#nGo').click(); page.wait_for_timeout(2200)
     check(page.is_visible('#talk') and page.evaluate('W.map.id') == 'dum', f'{name}: a half-seen scene resumes after a reload')
     page.screenshot(path=f'{OUT}/{name}_s14_resume.png')
     br.close()

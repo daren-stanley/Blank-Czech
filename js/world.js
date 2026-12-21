@@ -7,6 +7,7 @@ const RESPAWN_MS = 120000;
 const W = { map: null, solid: null, ground: [], gctx: [], statics: [], npcs: [], mons: [], player: null, cam: { x: 0, y: 0 }, t: 0, paused: true, grace: 0, fade: 0 };
 const view = $("view"), vctx = view.getContext("2d");
 vctx.imageSmoothingEnabled = false;
+function setViewHeight(h) { if (view.height !== h) { view.height = h; vctx.imageSmoothingEnabled = false; } }
 
 function loadMap(src) {
   // a working copy: deco as editable rows, gates opened by story flags, picked mushrooms removed
@@ -61,7 +62,7 @@ function loadMap(src) {
   const sx = S.x != null ? S.x : m.start.x, sy = S.y != null ? S.y : m.start.y;
   W.player = { x: sx, y: sy, px: sx * T, py: sy * T, dir: S.dir || m.start.dir, moving: false, mt: 0, step: false, hold: 0, lastDir: null, bumpT: 0 };
   S.map = m.id;
-  $("hudPlace").textContent = m.name;
+  $("hudPlace").textContent = placeName(m);
 }
 /* can you walk between the map's start and this tile? */
 function reachable(m, solid, x, y) {
@@ -90,7 +91,7 @@ function goMap(id, x, y, dir) {
     S.x = x; S.y = y; S.dir = dir;
     loadMap(MAPS[id]); hud(); save();
     W.paused = false; W.grace = 1.2;
-    if (id === "forest" && !S.flags.forestTip) { S.flags.forestTip = true; setTimeout(() => toast("Walk into a monster to fight it"), 500); }
+    if (id === "forest" && !S.flags.forestTip) { S.flags.forestTip = true; setTimeout(() => toast(t("Walk into a monster to fight it", "Bojuj s příšerou: vejdi do ní")), 500); }
   }, 220);
 }
 
@@ -142,12 +143,12 @@ function interact() {
   if (th.kind === "inn") { sfx("open"); return enterInn(); }
   if (th.kind === "home") { sfx("open"); return enterHome(); }
   if (th.kind === "table") return sitDown(th.x, th.y);
-  if (th.kind === "door") { const b = th.b; return sayNarration(b.door_say, x => x.drawImage(b._img, (b.door[0] - b.x) * T, b._img.height - T, T, T, 0, 0, 16, 16), "dveře · door"); }
-  if (th.kind === "sign") return sayNarration(th.s.say, x => drawDeco(x, { deco: ["s"], ground: ["."], w: 1, h: 1 }, 0, 0), "cedule · sign");
+  if (th.kind === "door") { const b = th.b; return sayNarration(b.door_say, x => x.drawImage(b._img, (b.door[0] - b.x) * T, b._img.height - T, T, T, 0, 0, 16, 16), t("dveře · door", "door · dveře")); }
+  if (th.kind === "sign") return sayNarration(th.s.say, x => drawDeco(x, { deco: ["s"], ground: ["."], w: 1, h: 1 }, 0, 0), t("cedule · sign", "sign · cedule"));
   if (th.kind === "item") return sayNarration(th.say, x => x.drawImage(W.ground[0], fx * T, fy * T, T, T, 0, 0, 16, 16));
 }
 function sitDown(x, y) {
-  if (W.npcs.some(n => n.id !== "cisnik" && n.y === y && Math.abs(n.x - x) === 1)) return sayNarration("[Obsazeno|Taken|obsazeno=occupied]. [Ostatní stoly jsou volné|The other tables are free|ostatní=the other, remaining · stoly=tables (plural) · jsou=are · volné=free (plural)].", c => c.drawImage(W.ground[0], x * T, y * T, T, T, 0, 0, 16, 16), "stůl · table");
+  if (W.npcs.some(n => n.id !== "cisnik" && n.y === y && Math.abs(n.x - x) === 1)) return sayNarration("[Obsazeno|Taken|obsazeno=occupied]. [Ostatní stoly jsou volné|The other tables are free|ostatní=the other, remaining · stoly=tables (plural) · jsou=are · volné=free (plural)].", c => c.drawImage(W.ground[0], x * T, y * T, T, T, 0, 0, 16, 16), t("stůl · table", "table · stůl"));
   // take the nearer chair and face the table
   const p = W.player, near = p.x > x ? 1 : -1;
   const side = [near, -near].find(s => !blocked(x + s, y) || (p.x === x + s && p.y === y));
@@ -163,7 +164,7 @@ function talkTo(n) {
   const steps = q || (first ? def.first : pick(def.againFn ? def.againFn() : def.again).map(s => ({ s })));
   const portrait = x => def.animal ? x.drawImage(animalSprite(def.animal, 0), 0, 0) : x.drawImage(charSprite(n.id, def.look, "down", false), 0, 0);
   W.paused = true;
-  startTalk({ name: def.name, role: def.role, portrait }, steps, done => {
+  startTalk({ name: def.name, role: def.role, portrait, id: n.id }, steps, done => {
     W.paused = false;
     if (first && done) {
       S.flags["talked_" + n.id] = true; S.xp += def.animal ? 2 : 10; bumpStreak(); save(); hud();
@@ -202,7 +203,7 @@ function pickMushroom(x, y) {
   const n = S.items.houby, form = HOUBY[Math.min(n, 9) - 1];
   const why = n === 1 ? "jednu houbu=one mushroom (accusative: houba → houbu)" : n <= 4 ? `${form}=${n} mushrooms (after 2, 3, 4: plural houby)` : `${form}=${n} mushrooms (after 5 and up: genitive plural hub)`;
   sayNarration(`[Houba|A mushroom|houba=mushroom (feminine)]! [Mám ${form}|I've got ${n} mushroom${n > 1 ? "s" : ""}|mám=I have · ${why}].`,
-    c => withTheme(W.map, () => { const mini = { theme: W.map.theme, deco: ["m"], ground: ["."], w: 1, h: 1 }; drawGround(c, mini, 0, 0, 0); drawDeco(c, mini, 0, 0); }), "houba · mushroom");
+    c => withTheme(W.map, () => { const mini = { theme: W.map.theme, deco: ["m"], ground: ["."], w: 1, h: 1 }; drawGround(c, mini, 0, 0, 0); drawDeco(c, mini, 0, 0); }), t("houba · mushroom", "mushroom · houba"));
 }
 
 /* things lying on the ground that you walk over or pick up with A (e.g. the crystal under the linden) */
@@ -210,10 +211,10 @@ const pickupAt = (x, y) => (W.map.pickups || []).find(p => p.x === x && p.y === 
 function pickUp(pu) {
   S.flags[pu.flag] = true; S.items[pu.item] = (S.items[pu.item] || 0) + 1; save(); sfx("crystal");
   W.paused = true;
-  startTalk({ name: "krystal · crystal", role: "", portrait: x => x.drawImage(crystalSprite(1), 0, 0) }, [
+  startTalk({ name: t("krystal · crystal", "crystal · krystal"), role: "", portrait: x => x.drawImage(crystalSprite(1), 0, 0) }, [
     { s: "[Krystal|A crystal|krystal=crystal (masculine)]! [Svítí|It's glowing|svítí=it shines (svítit · on)]." },
     { s: "[Je studený|It's cold|je=it is · studený=cold (masculine, matches krystal)]. Something stirs, just out of reach…" }
-  ], () => { W.paused = false; if (S.crystals === 0 && S.items.krystal) setTimeout(() => useCrystal(() => toast("💎 More crystals: the shop · Menu → Vzpomínky", 3500)), 200); });
+  ], () => { W.paused = false; if (S.crystals === 0 && S.items.krystal) setTimeout(() => useCrystal(() => toast(t("💎 More crystals: the shop · Menu → Vzpomínky", "💎 Další krystaly: obchod · Menu → Memories"), 3500)), 200); });
 }
 
 /* ---------- update ---------- */
@@ -300,18 +301,42 @@ function update(dt) {
     saveT += dt;
     if (saveT > 3) { saveT = 0; save(); }
   }
-  const m = W.map, vw = VIEW_W * T, vh = VIEW_H * T;
+  const m = W.map, vw = VIEW_W * T, vh = view.height;
+  // while a text box covers the bottom of the picture, the camera keeps the speakers in the part you can still see
+  W.cover = W.cover || 0; W.coverNow = (W.coverNow || 0) + (W.cover - (W.coverNow || 0)) * Math.min(1, dt * 9);
+  if (Math.abs(W.cover - W.coverNow) < 0.4) W.coverNow = W.cover;
+  const seen = vh - W.coverNow, sp = W.cover ? speakerNpc() : null, fy = sp ? (p.py + sp.py) / 2 : p.py;
   W.cam.x = Math.max(0, Math.min(m.w * T - vw, p.px + 8 - vw / 2));
-  W.cam.y = Math.max(0, Math.min(m.h * T - vh, p.py + 8 - vh / 2));
+  const ty = m.h * T <= seen ? (m.h * T - seen) / 2 : Math.max(0, Math.min(m.h * T - seen, fy + 8 - seen / 2));
+  if (W.ease > 0 && W.easeMap === m) { W.ease -= dt; W.cam.y += (ty - W.cam.y) * Math.min(1, dt * 10); } else W.cam.y = ty;
+  W.easeMap = m; if (W.cover) W.ease = 0.5;
 }
 
 /* ---------- render ---------- */
+/* the villager who is talking right now, if they are on this map */
+const speakerNpc = () => typeof D !== "undefined" && D && D.speaker ? W.npcs.find(n => n.id === D.speaker) || W.mons.find(m => m.kind === D.speaker) || null : null;
+/* candlelight in the house on Christmas Eve */
+const candleOn = () => !!(W.map && W.map.id === "dum" && S.flags.ste_ready && !S.flags.ste_done);
+function drawCandlelight(cx, cy) {
+  const f = 1 + Math.sin(W.t * 7) * 0.02 + Math.sin(W.t * 11.3) * 0.015;
+  const g = vctx.createRadialGradient(80 - cx, 74 - cy, 8, 80 - cx, 74 - cy, 92 * f);
+  g.addColorStop(0, "rgba(255,190,90,.20)"); g.addColorStop(.45, "rgba(120,60,30,.12)"); g.addColorStop(1, "rgba(14,8,40,.62)");
+  vctx.fillStyle = g; vctx.fillRect(0, 0, 160, view.height);
+}
+function drawSpeaker(n, cx, cy) { // a small speech bubble with three dots
+  const p = W.player, above = p.x === n.x && p.y === n.y - 1; // do not cover the hero
+  const x = Math.round(n.px - cx + (above ? 16 : 3)), y = above ? Math.round(n.py - cy - 4) : Math.round(n.py - cy - 12), k = (W.t * 4 | 0) % 4;
+  vctx.fillStyle = COL.ol; vctx.fillRect(x - 1, y, 12, 7); vctx.fillRect(x, y - 1, 10, 9); vctx.fillRect(x + 4, y + 8, 3, 1);
+  vctx.fillStyle = "#fff"; vctx.fillRect(x, y, 10, 7); vctx.fillRect(x + 4, y + 7, 2, 1);
+  vctx.fillStyle = "#3a6ab8"; for (let i = 0; i < 3; i++) if (i < k || k === 0) vctx.fillRect(x + 1 + i * 3, y + 3, 2, 2);
+}
 function shadow(x, y) { vctx.fillStyle = "rgba(0,0,0,.22)"; vctx.fillRect(x + 3, y + 14, 10, 2); vctx.fillRect(x + 4, y + 13, 8, 1); }
 function render() {
   const cx = Math.round(W.cam.x), cy = Math.round(W.cam.y);
+  if (W.coverNow || view.height > 144) { vctx.fillStyle = "#10131c"; vctx.fillRect(0, 0, 160, view.height); }
   vctx.drawImage(W.ground[(W.t / 0.7 | 0) % 2], -cx, -cy);
   const list = [];
-  for (const s of W.statics) if (s.x - cx < 170 && s.x + s.img.width - cx > -10 && s.y - cy < 160 && s.base - cy > -10) list.push(s);
+  for (const s of W.statics) if (s.x - cx < 170 && s.x + s.img.width - cx > -10 && s.y - cy < view.height + 16 && s.base - cy > -10) list.push(s);
   for (const pu of W.map.pickups || []) if (!S.flags[pu.flag]) list.push({ img: crystalSprite((W.t * 2 | 0) % 2), x: pu.x * T, y: pu.y * T - 2 - (Math.sin(W.t * 3) > 0 ? 1 : 0), base: pu.y * T + 1 });
   const chars = [...W.npcs, ...W.mons, W.player];
   for (const e of chars) list.push({ e, base: e.py + T + (e === W.player ? 0.5 : 0) });
@@ -319,19 +344,21 @@ function render() {
   for (const it of list) {
     if (it.img) { vctx.drawImage(it.img, it.x - cx, it.y - cy); continue; }
     const e = it.e, x = e.px - cx, y = e.py - cy - 2;
-    if (x < -16 || x > 176 || y < -20 || y > 160) continue;
+    if (x < -16 || x > 176 || y < -20 || y > view.height + 16) continue;
     if (!e.mon) shadow(x, y + 2);
     let img;
     if (e.mon) { vctx.drawImage(monsterSprite(e.kind, false, (W.t * 2 + e.home.x) % 2 < 1 ? 0 : 1), x, y - (e.kind === "bludicka" ? 3 : 0)); continue; }
-    if (e === W.player) img = charSprite("hero", HERO, e.dir, e.moving && e.mt > 0.2 && e.mt < 0.8);
+    if (e === W.player) img = charSprite("hero", heroLook(), e.dir, e.moving && e.mt > 0.2 && e.mt < 0.8);
     else if (e.def.animal) img = animalSprite(e.def.animal, (W.t * 1.2 + e.x) % 3 < 0.4 ? 1 : 0);
     else img = charSprite(e.id, e.def.look, e.dir, e.moving && e.mt > 0.2 && e.mt < 0.8);
     const flip = e.moving && e.step && (e.dir === "up" || e.dir === "down");
     if (flip) { vctx.save(); vctx.translate(x + 16, y); vctx.scale(-1, 1); vctx.drawImage(img, 0, 0); vctx.restore(); }
     else vctx.drawImage(img, x, y);
   }
-  if (duskOn()) { vctx.fillStyle = "rgba(28,22,78,.34)"; vctx.fillRect(0, 0, 160, 144); }
-  if (snowOn() && W.flakes) { vctx.fillStyle = "rgba(255,255,255,.92)"; for (const f of W.flakes) vctx.fillRect(Math.round(f.x), Math.round(f.y), f.v > 15 ? 2 : 1, f.v > 15 ? 2 : 1); }
+  if (duskOn()) { vctx.fillStyle = "rgba(28,22,78,.34)"; vctx.fillRect(0, 0, 160, view.height); }
+  if (snowOn() && W.flakes) { vctx.fillStyle = "rgba(255,255,255,.92)"; for (let oy = 0; oy < view.height; oy += 146) for (const f of W.flakes) vctx.fillRect(Math.round(f.x), Math.round(f.y) + oy, f.v > 15 ? 2 : 1, f.v > 15 ? 2 : 1); }
+  if (candleOn()) drawCandlelight(cx, cy);
+  const spk = speakerNpc(); if (spk) drawSpeaker(spk, cx, cy);
   // "!" over whatever you can talk to
   if (!W.paused && !W.player.moving) {
     const [fx, fy] = facing(), th = thingAt(fx, fy);
@@ -344,14 +371,14 @@ function render() {
     }
   }
 }
-function hud() { $("hudStats").textContent = `❤ ${Math.max(0, S.hp)}/${S.maxHp}  💰 ${S.kc}  ⭐ ${S.xp}`; }
+function hud() { $("hudStats").textContent = `❤ ${Math.max(0, S.hp)}/${S.maxHp}  💰 ${EN ? "£" : ""}${S.kc}  ⭐ ${S.xp}`; }
 
 let lastT = 0;
 function loop(t) {
   const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
   if (W.map) {
     update(dt); render();
-    if (W.fade > 0) { vctx.fillStyle = `rgba(0,0,0,${Math.min(1, W.fade)})`; vctx.fillRect(0, 0, 160, 144); }
+    if (W.fade > 0) { vctx.fillStyle = `rgba(0,0,0,${Math.min(1, W.fade)})`; vctx.fillRect(0, 0, 160, view.height); }
   }
   requestAnimationFrame(loop);
 }
