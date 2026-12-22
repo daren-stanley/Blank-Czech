@@ -308,8 +308,19 @@ function update(dt) {
   const seen = vh - W.coverNow, sp = W.cover ? speakerNpc() : null, fy = sp ? (p.py + sp.py) / 2 : p.py;
   W.cam.x = Math.max(0, Math.min(m.w * T - vw, p.px + 8 - vw / 2));
   const ty = m.h * T <= seen ? (m.h * T - seen) / 2 : Math.max(0, Math.min(m.h * T - seen, fy + 8 - seen / 2));
-  if (W.ease > 0 && W.easeMap === m) { W.ease -= dt; W.cam.y += (ty - W.cam.y) * Math.min(1, dt * 10); } else W.cam.y = ty;
+  let cy = ty;
+  if (!W.cover) { // full screen: never let the see-through controls hide the hero, even at the bottom of a map
+    const pad = padCover(); if (pad) cy = Math.max(cy, p.py + 18 - (vh - pad));
+  }
+  if (W.ease > 0 && W.easeMap === m) { W.ease -= dt; W.cam.y += (cy - W.cam.y) * Math.min(1, dt * 10); } else W.cam.y = cy;
   W.easeMap = m; if (W.cover) W.ease = 0.5;
+}
+
+/* how much of the picture (in game pixels) the d-pad and buttons lie over */
+function padCover() {
+  const g = $("game"); if (!g.classList.contains("full")) return 0;
+  const d = $("dpad").getBoundingClientRect(), v = view.getBoundingClientRect();
+  return v.height ? Math.max(0, (v.bottom - d.top) / v.height * view.height) : 0;
 }
 
 /* ---------- render ---------- */

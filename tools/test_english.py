@@ -100,7 +100,7 @@ with sync_playwright() as p:
         v, b = page.locator('#view').bounding_box(), page.locator('#tBox').bounding_box()
         check(b['y'] > v['y'] + 150 and v['y'] + v['height'] >= b['y'] + b['height'], f'{tag}: the text box is over the picture')
         talk(page); page.wait_for_timeout(300)
-        check(page.evaluate('view.height') == 144 and page.is_visible('#btnA'), f'{tag}: the controls come back')
+        check(page.is_visible('#btnA') and page.is_visible('#dpad'), f'{tag}: the controls come back')
         page.evaluate('W.paused = false; openMenu()'); page.click('[data-go=journal]'); page.wait_for_timeout(500)
         check((names or {}).get('h', 'Adam' if lang == 'en' else 'Daren') in page.inner_text('.jCover'), f'{tag}: the journal belongs to the hero')
         page.locator('[data-jn="1"]').click(); page.locator('[data-jn="1"]').click(); page.wait_for_timeout(100)

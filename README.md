@@ -4,6 +4,11 @@ A Czech-learning RPG in the style of the 16-bit classics. Daren wakes in a Czech
 
 **Play:** https://daren-stanley.github.io/Blank-Czech/ (install it from the browser menu to use it like an app; it works offline once loaded).
 
+## What's new in v2.7 – full screen on a phone
+
+- The village fills the whole screen, with see-through d-pad and A/B buttons on top. Nothing changes size when someone talks.
+- Fixed: pressing A could flash a text box that closed again straight away.
+
 ## What's new in v2.6 – learn Czech or English, your own names, a real journal
 
 - **Text over the picture.** Conversations and story scenes now happen in the village: the picture fills the screen, the text box and replies lie over it, a speech bubble shows who is talking, and title cards are a banner across the map. Tap the picture or the box to go on.

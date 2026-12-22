@@ -91,8 +91,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #tRole{font-size:calc(var(--fs)*14);color:#b9c2e4}
 #shop .tHead{margin-bottom:calc(var(--k)*12px)}
 .tLine{font-size:calc(var(--fs)*23);line-height:1.42;min-height:calc(var(--k)*66px)}
-#game.talking #btns,#game.talking #dpad,#game.full #pads,#game.full #hud{visibility:hidden}
-#game.full #viewWrap{border:0}
+#game.talking #btns,#game.talking #dpad,#game.full.busy #pads,#game.full.busy #hud{visibility:hidden}
+
+/* phone: full-screen village, see-through controls */
+#game.full{padding:0;display:block}
+#game.full #viewWrap{position:absolute;left:0;top:0;border:0}
+#game.full #hud{position:absolute;left:0;right:0;top:0;z-index:3;width:auto;border:0;background:rgba(10,12,20,.55);
+  padding-top:calc(env(safe-area-inset-top) + var(--k)*6px)}
+#game.full #hudStats{color:var(--text)}
+#game.full #toast{top:calc(env(safe-area-inset-top) + var(--k)*48px)}
+#game.full #pads{position:absolute;left:0;right:0;bottom:0;z-index:3;background:none;pointer-events:none;align-items:flex-end;
+  padding-bottom:calc(env(safe-area-inset-bottom) + var(--k)*24px)}
+#game.full #dpad,#game.full #btns{pointer-events:auto}
+#game.full #dpad{opacity:.55}
+#game.full #dpad:has(.on){opacity:.85}
+#game.full .pbtn{opacity:.62}
+#game.full .pbtn.on{opacity:.9}
 #tUnder .opt{background:rgba(22,28,48,.94);border-color:#8d97bd}
 #tUnder .opt.go{background:#7d1f26;border-color:#d8545c}
 #game.wide~#talk #tBox,#game.wide~#talk #tUnder{width:min(860px,100%);margin-left:auto;margin-right:auto}

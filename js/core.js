@@ -1,6 +1,6 @@
 /* Vzpomínky – core: save state, audio (TTS + sound effects), layout, input. */
 "use strict";
-const VERSION = "v2.6";
+const VERSION = "v2.7";
 
 /* ===================== SAVE ===================== */
 const KEY = EN ? "vzp_v2_en" : "vzp_v2", OLD_KEY = "czc_v1";
@@ -124,8 +124,8 @@ function sfx(kind) {
 
 /* ===================== LAYOUT =====================
    Chrome on the Fold can switch to "desktop site" (≈980 px wide), which would shrink every control.
-   --k scales the controls back to the phone's real size. Portrait (cover screen): view on top,
-   controls below. Wide (unfolded / desktop): view in the middle, d-pad and buttons at the sides. */
+   --k scales the controls back to the phone's real size. Portrait (cover screen): the view fills
+   the screen, controls on top of it. Wide (unfolded / desktop): view in the middle, d-pad and buttons at the sides. */
 const FONTS = [
   { id: "clear", fam: "VzClear", name: t("Clear", "Čitelné"), what: t("made to keep letters apart", "písmena se nepletou") },
   { id: "school", fam: "VzSchool", name: t("Schoolbook", "Školní"), what: t("made for learning to read", "na učení čtení") },
@@ -149,14 +149,11 @@ function layout() {
     ch = H - 30 * k; cw = ch * 10 / 9;
     const maxW = W - 2 * side;
     if (cw > maxW) { cw = Math.max(maxW, W * 0.5); ch = cw * 9 / 10; }
-  } else {
-    cw = W; ch = W * 0.9;
-    const minPads = 250 * k;
-    if (H - ch - 40 * k < minPads) { ch = Math.max(H * 0.45, H - minPads - 40 * k); cw = ch * 10 / 9; }
   }
-  // during a conversation on the phone the village fills the whole screen, behind the text and replies
-  const full = !wide && (typeof talkingNow === "function") && talkingNow();
+  // phone: the village always fills the screen, with see-through controls on top, so nothing resizes when someone talks
+  const full = !wide;
   game.classList.toggle("full", full);
+  game.classList.toggle("busy", typeof talkingNow === "function" && talkingNow());
   if (full) { cw = W; ch = H; }
   if (typeof setViewHeight === "function") setViewHeight(full ? Math.ceil(160 * H / W) : 144);
   wrap.style.width = Math.floor(cw) + "px"; wrap.style.height = Math.floor(ch) + "px";
@@ -187,6 +184,8 @@ const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   for (const [id, key] of [["btnA", "onA"], ["btnB", "onB"]]) {
     const b = $(id);
     b.addEventListener("pointerdown", e => { e.preventDefault(); b.classList.add("on"); input[key] && input[key](); });
+    // without this the same tap also "clicks" whatever has just opened under the finger (and closes it again)
+    b.addEventListener("touchend", e => e.preventDefault(), { passive: false });
     const up = () => b.classList.remove("on");
     b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("pointerleave", up);
   }
