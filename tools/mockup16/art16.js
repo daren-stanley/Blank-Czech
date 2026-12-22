@@ -375,12 +375,12 @@ function battle(hero, w = 240, h = 184) {
   const fern = (X, Y, sc) => { for (const a of [-7, 7, -4.4, 4.4, -2, 2, 0]) for (let i = 0; i < 22 * sc; i++) { const px = X + a * i * .15, py = Y - i * (1.25 - Math.abs(a) * .1) + i * i * .028 / sc; const c = Math.min(5, 1 + (i / 5 | 0) + (a < 0 ? 1 : 0)); b.set(px, py, RAMP.leaf[c]); if (i % 2) { b.set(px - 1, py + 1, RAMP.leaf[Math.max(0, c - 1)]); b.set(px + 1, py + 1, RAMP.leaf[Math.max(0, c - 1)]); b.set(px + 1, py - 1, RAMP.leaf[c]); } } };
   fern(20, 150, 1.2); fern(214, 152, 1.3); fern(38, 116, .7); fern(190, 118, .7);
   b.shadow(144, 157, 46, 9, .42); const hk = hejkal(); b.draw(hk, 88, 44);
-  b.shadow(55, 166, 12, 4, .4); b.draw(hero, 44, 137);
+  b.shadow(55, 166, 12, 4, .4); b.draw(hero, hero.h > 31 ? 45 : 44, hero.h > 31 ? 131 : 137);
   for (let i = 0; i < 4; i++) { const X = 76 + i, Y = 0; } // wooden sword
   for (let i = 0; i < 15; i++) { b.set(63 + i * .62, 158 - i, RAMP.wood[5]); b.set(64 + i * .62, 158 - i, RAMP.wood[3]); b.set(65 + i * .62, 158 - i, INK); b.set(62 + i * .62, 158 - i, INK); } b.rect(61, 156, 7, 2, (i, j) => RAMP.wood[j ? 1 : 4]);
   fern(14, 186, 1.5); fern(96, 192, 1); fern(226, 188, 1.6);
   for (let i = 0; i < 26; i++) { const x = 20 + hash(i, 71) * 200, y = 14 + hash(i, 72) * 130; b.set(x, y, [255, 252, 200], .85); if (i % 4 === 0) { b.set(x + 1, y, [255, 240, 150], .5); b.set(x, y + 1, [255, 240, 150], .5); } }
   return b;
 }
-return { S, Buf, RAMP, renderMap, person, dog, cat, crystal, battle, snowfall, hejkal };
+return { S, Buf, RAMP, rampOf, mix, hx, renderMap, person, dog, cat, crystal, battle, snowfall, hejkal };
 })();

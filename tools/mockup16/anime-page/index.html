@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Vzpomínky anime characters</title>
+<meta name="claude:search" content="A mock-up of anime-style pixel-art characters for Vzpomínky, a Czech-learning RPG. Pick a villager, answer their question in Czech and watch both portraits react, then drag to compare the village and battle screens with the earlier 16-bit characters. Bright, cel-shaded, SNES-style.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+20&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#a8322f;--deep:#5e1424;--ink:#fff6e4;--soft:#ffd9c4;--gold:#ffc94a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Jersey 20",sans-serif;font-weight:400;line-height:1.05;margin:0;text-align:center}h1{font-size:38px}h2{font-size:34px}p{margin:0}
+canvas,.px{image-rendering:pixelated}button{font:700 16px/1.25 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:inherit;cursor:pointer}
+button:focus-visible,[role=slider]:focus-visible{outline:3px solid #fff;outline-offset:2px}
+section{padding:28px 14px 36px}section>div{max-width:960px;margin:auto;display:grid;gap:14px;justify-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{padding-top:14px}#top>div{gap:10px}#top p{color:var(--soft);text-align:center}
+#who{display:flex;gap:6px;width:min(100%,440px);overflow-x:auto;padding:3px}
+#who button{flex:1 0 52px;height:56px;padding:0;border:2px solid #d86a58;border-radius:8px;background:#7a1d2a;overflow:hidden}
+#who button[aria-pressed=true]{background:var(--gold);border-color:#fff}
+#who canvas{display:block;width:80px;margin:-6px auto 0;position:relative;left:50%;translate:-50% 0}
+#ph{position:relative;width:min(100%,440px);aspect-ratio:360/700;border-radius:18px;overflow:hidden;border:4px solid var(--deep);background:#1d2540;display:flex;flex-direction:column;justify-content:flex-end}
+#bg{position:absolute;inset:0;width:100%;height:auto;top:-11.7%}
+#duo{position:relative;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:-4px}
+#duo canvas{width:46%;display:block;transition:translate .15s}#duo canvas.off{filter:brightness(.62) saturate(.8)}
+#duo canvas.hop{animation:hop .32s}@keyframes hop{40%{translate:0 -10px}}
+#box{position:relative;background:#1a2140f2;border:3px solid #8d97bd;border-radius:10px;margin:0 8px 8px;padding:9px 13px;min-height:112px}
+#box b.n{color:var(--gold);font-size:19px}#box .c{font-size:21px;line-height:1.3;font-weight:700}#box .e{color:#b9c2e4;font-size:15px;line-height:1.35}
+#op{position:relative;display:grid;align-content:start;min-height:156px;gap:6px;margin:0 8px 10px}#op button{min-height:48px;text-align:left;padding:8px 14px;border:2px solid #8d97bd;border-radius:9px;background:#161c30f0;font-size:18px}
+#op .go{text-align:center;background:#7d1f26;border-color:#ff9a86}
+</style>
+<section id="top"><div>
+<h1>Vzpomínky, anime style</h1>
+<p>Pick someone and answer them. Try a wrong answer too.</p>
+<div id="who" role="group" aria-label="Who to talk to"></div>
+<div id="ph"><img id="bg" class="px" src="bg.png" alt=""><div id="duo"><canvas id="L" width="96" height="104"></canvas><canvas id="R" width="96" height="104"></canvas></div><div id="box" aria-live="polite"></div><div id="op"></div></div>
+</div></section>
+<style>
+#cmp{background:#1f5d4a}#cmp p{color:#cfe8d2}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,440px)}.nav button{min-height:48px;border:2px solid #5aa583;border-radius:8px;background:#123a30}.nav button[aria-pressed=true]{background:var(--gold);color:#2a1420;border-color:#fff}
+#f{position:relative;width:min(100%,440px);aspect-ratio:360/780;border-radius:18px;overflow:hidden;border:4px solid #0d2c25;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize;--p:50%}
+#f img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#a{clip-path:inset(0 0 0 var(--p))}
+#l{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;pointer-events:none}
+#l::after{content:"◂ ▸";position:absolute;top:36%;left:50%;translate:-50% -50%;background:#fff;color:#123a30;font-weight:700;border-radius:24px;padding:10px 8px;white-space:nowrap;line-height:1}
+.t{position:absolute;top:8%;padding:3px 9px;border-radius:5px;background:#0d2c25e8;font-weight:700;font-size:15px;pointer-events:none}
+</style>
+<section id="cmp"><div>
+<h2>On the map and in battle</h2><p>Drag across the screen to compare.</p>
+<div class="nav" id="n"><button data-s="day" aria-pressed="true">Village</button><button data-s="battle" aria-pressed="false">Battle</button></div>
+<div id="f" role="slider" tabindex="0" aria-label="Compare the first 16-bit characters with the anime ones" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><img id="b" src="day_16.png" alt="Village with the first 16-bit characters"><img id="a" src="day_ani.png" alt="Village with the anime characters"><span class="t" style="left:8px">First 16-bit</span><span class="t" style="right:8px">Anime</span><div id="l"></div></div>
+</div></section>
+<style>
+#all{background:#24356e}#all p{color:#cdd8fa;text-align:center;max-width:60ch}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 10px;width:100%}
+#g div{text-align:center;line-height:1.3}#g .p{display:flex;align-items:flex-end;justify-content:center;border-bottom:4px solid var(--gold);margin-bottom:6px}#g .p canvas:first-child{width:72%}#g .p canvas+canvas{width:24%;margin-left:-4%}#g small{color:#cdd8fa;font-size:14px;display:block}
+</style>
+<section id="all"><div>
+<h2>The cast</h2><p>If you approve these, the remaining villagers get the same treatment in the build: the waiter, pan Vávra, the carp seller and paní Nováková.</p>
+<div id="g"></div>
+</div></section>
+<script src="art16.js"></script><script src="anime.js"></script>
+<script>{
+const T={"karel": {"q": "Ahoj! Já jsem Karel. Kdo jsi ty?", "e": "Hi! I'm Karel. Who are you?", "o": [{"t": "Já jsem Daren.", "ok": 1}, {"t": "Ty jsi Daren.", "r": "Já? Já jsem Karel!", "x": "Me? I'm Karel!", "u": "jsem = I am, jsi = you are (ty)."}, {"t": "Já je Daren.", "r": "Já je? Ha!", "x": "I is? Ha!", "u": "je = he / she / it is. With já: jsem."}]}, "prodavacka": {"q": "Dobrý den! Co si přejete?", "e": "Hello! What would you like?", "o": [{"t": "Chléb, prosím.", "ok": 1}, {"t": "Chléb, děkuju.", "r": "Děkuju? Ještě nic nemáte!", "x": "Thank you? You haven't got anything yet!", "u": "Asking for something → prosím (please). Děkuju comes once you have it."}, {"t": "Ahoj, chléb!", "r": "Ahoj?!", "x": "Hi?!", "u": "A shopkeeper gets <b>vy</b>: Dobrý den, and ask with prosím."}]}, "pepik": {"q": "Ahoj! Jak se jmenuješ?", "e": "Hi! What's your name?", "o": [{"t": "Ahoj! Jmenuju se Daren.", "ok": 1}, {"t": "Dobrý den! Jmenuju se Daren.", "r": "Dobrý den? Já jsem jen Pepík!", "x": "Hello (formal)? I'm just Pepík!", "u": "Children always get <b>ty</b>: Ahoj. Dobrý den to a child sounds stiff."}, {"t": "Ahoj! Jmenuješ se Daren.", "r": "Ne! Já jsem Pepík!", "x": "No! I'm Pepík!", "u": "jmenuju = I'm called. jmenuješ = you're called (-š = ty)."}]}, "horakova": {"q": "Dobrý den!", "e": "Hello!", "o": [{"t": "Dobrý den!", "ok": 1}, {"t": "Ahoj!", "r": "Ahoj? My se známe?", "x": "Hi? Do we know each other?", "u": "She's older and a stranger → <b>vy</b>: Dobrý den. Ahoj is for friends and children."}, {"t": "Na shledanou!", "r": "Už jdete?", "x": "Leaving already?", "u": "Na shledanou is goodbye. Hello to a stranger: Dobrý den."}]}, "hostinsky": {"q": "Dobrý den! Máte hlad?", "e": "Hello! Are you hungry?", "o": [{"t": "Ano, mám hlad.", "ok": 1}, {"t": "Ano, máte hlad.", "r": "Já? Ne, vy!", "x": "Me? No, you!", "u": "mám = I have. Czech <i>has</i> hunger: Mám hlad = I'm hungry."}, {"t": "Ano, jsem hlad.", "r": "Jste hlad? Ha ha!", "x": "You are hunger? Ha ha!", "u": "Hunger goes with mít, not být: Mám hlad – literally \"I have hunger\"."}]}, "rybar": {"q": "Rozumíte?", "e": "Do you understand?", "o": [{"t": "Ano, rozumím.", "ok": 1}, {"t": "Ne, nerozumím.", "ok": 1}, {"t": "Ano, rozumíte.", "r": "Já rozumím. A vy?", "x": "I understand. And you?", "u": "-ím = I (rozumím), -íte = you (vy). The same -m / -te pattern as mít."}]}, "myslivec": {"q": "Máte meč?", "e": "Have you got a sword?", "o": [{"t": "Ne, nemám.", "ok": 1}, {"t": "Ne, nemáte.", "r": "Já mám nůž. A vy?", "x": "I've got a knife. And you?", "u": "nemám = I don't have. nemáte = you don't have (vy)."}, {"t": "Ne, nejsem.", "r": "Cože?", "x": "What?", "u": "nejsem = I'm not (být). 'Have' is mít: nemám."}]}};
+const $=i=>document.getElementById(i),C=ANI.CAST;let who='karel';
+const paint=(c,id,m)=>{const b=ANI.bust(id,m).canvas(),x=c.getContext('2d');x.clearRect(0,0,96,104);x.drawImage(b,0,0)};
+const face=(l,r,on)=>{paint($('L'),who,l);paint($('R'),'hero',r);$('L').className=on==='R'?'off':'hop';$('R').className=on==='L'?'off':on==='R'?'hop':''};
+const say=(n,c,e)=>$('box').innerHTML=`<b class="n">${n}</b><div class="c">${c}</div><div class="e">${e}</div>`;
+const ask=()=>{const t=T[who];face('ok','ok','L');say(C[who].name,t.q,t.e);
+ $('op').innerHTML=t.o.map((o,i)=>[(i*2+who.length)%3,`<button data-i="${i}">${o.t}</button>`]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('')};
+$('op').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!b.dataset.i)return b.dataset.n?pick(b.dataset.n):ask();
+ const o=T[who].o[b.dataset.i],k=Object.keys(T);
+ if(o.ok){face('happy','happy','LR');say('Daren',o.t,'Right!');$('op').innerHTML=`<button class="go" data-n="${k[(k.indexOf(who)+1)%k.length]}">Next person</button>`}
+ else{face('hm','hm','L');say(C[who].name,o.r,o.x+'<br>'+o.u);$('op').innerHTML='<button class="go">Try again</button>'}};
+const pick=w=>{who=w;document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));ask()};
+for(const w in T){const b=document.createElement('button');b.dataset.w=w;b.setAttribute('aria-label',C[w].name);const c=document.createElement('canvas');c.width=96;c.height=104;paint(c,w,'ok');b.append(c);b.onclick=()=>pick(w);$('who').append(b)}
+pick('karel');
+for(const id in C){const d=document.createElement('div'),p=document.createElement('div'),c=document.createElement('canvas');p.className='p';c.width=96;c.height=104;paint(c,id,'ok');p.append(c,ANI.sprite(id).canvas());d.append(p);d.insertAdjacentHTML('beforeend',`<b>${C[id].name}</b><small>${C[id].role}</small>`);$('g').append(d)}
+const f=$('f');let p=50;const set=v=>{p=Math.max(0,Math.min(100,v));f.style.setProperty('--p',p+'%');f.setAttribute('aria-valuenow',Math.round(p))},at=e=>{const r=f.getBoundingClientRect();set((e.clientX-r.left)/r.width*100)};
+f.addEventListener('pointerdown',e=>{f.setPointerCapture(e.pointerId);at(e)});f.addEventListener('pointermove',e=>{if(f.hasPointerCapture(e.pointerId))at(e)});
+f.addEventListener('keydown',e=>{const d={ArrowLeft:-5,ArrowRight:5}[e.key];if(d){e.preventDefault();set(p+d)}});
+$('n').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.s;$('b').src=s+'_16.png';$('a').src=s+'_ani.png';document.querySelectorAll('#n button').forEach(x=>x.setAttribute('aria-pressed',x===b));set(s==='battle'?0:50)};
+}</script></body></html>
