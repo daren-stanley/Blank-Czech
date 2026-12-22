@@ -44,6 +44,26 @@ def press(page, sel):
     page.mouse.move(x, y); page.mouse.down(); page.wait_for_timeout(60); page.mouse.up(); page.wait_for_timeout(250)
 
 
+def fold_closed(p):
+    """Daren's cover screen: a 325 px phone that reports a much wider page."""
+    br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    ctx = br.new_context(viewport={'width': 1240, 'height': 2735}, screen={'width': 325, 'height': 717}, device_scale_factor=.8, has_touch=True)
+    page = ctx.new_page()
+    page.on('pageerror', lambda e: errors.append(f'fold: {e}'))
+    page.goto(URL); page.wait_for_timeout(1200)
+    page.locator('[data-lang=cs]').click(); page.locator('.fontBtn').nth(2).click()
+    page.evaluate('S.flags.tip = true; save()'); page.click('#tPlay'); page.wait_for_timeout(600)
+    for sel in ['#dpad', '#btnA', '#btnB']:
+        b = page.locator(sel).bounding_box()
+        check(b['x'] >= 0 and b['x'] + b['width'] <= 1240, f'fold closed: {sel} is fully on screen')
+    press(page, '#btnB')
+    over = lambda: page.evaluate('$("menu").scrollHeight - $("menu").clientHeight')
+    check(over() <= 0, 'fold closed: the menu fits without scrolling')
+    page.click('[data-go=journal]'); page.wait_for_timeout(500)
+    check(over() <= 0, 'fold closed: the journal buttons stay on screen')
+    br.close()
+
+
 def run(p, name, w, h):
     br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2.6 if w < 500 else 1.5, has_touch=True)
@@ -146,6 +166,7 @@ def run(p, name, w, h):
 
 
 with sync_playwright() as p:
+    fold_closed(p)
     run(p, 'cover', 390, 860)
     run(p, 'unfolded', 900, 1000)
     run(p, 'desktop', 1280, 800)

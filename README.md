@@ -7,6 +7,7 @@ A Czech-learning RPG in the style of the 16-bit classics. Daren wakes in a Czech
 ## What's new in v2.7 – full screen on a phone
 
 - The village fills the whole screen, with see-through d-pad and A/B buttons on top. Nothing changes size when someone talks.
+- v2.71: everything now fits a narrow cover screen (A was half off it); menus and the journal use the full width, with less scrolling.
 - Fixed: pressing A could flash a text box that closed again straight away.
 
 ## What's new in v2.6 – learn Czech or English, your own names, a real journal

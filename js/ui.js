@@ -89,9 +89,9 @@ function showNames(done) {
   wireNames(el, done);
 }
 /* pick a font: shown once on the title screen, then in Nastavení */
-const fontCards = () => FONTS.map(f => `<button class="box fontBtn ${S.settings.font === f.id ? "sel" : ""}" data-font="${f.id}" style="font-family:${f.fam}">
+const fontCards = () => `<div class="fonts">` + FONTS.map(f => `<button class="box fontBtn ${S.settings.font === f.id ? "sel" : ""}" data-font="${f.id}" style="font-family:${f.fam}">
   <small><span style="all:unset">${f.name}</span><span style="all:unset">${S.settings.font === f.id ? "✓ " : ""}${f.what}</span></small>
-  <b>s z 5 2 8 · S Z B 3 6</b><span>Příště zase růže za 258 Kč</span></button>`).join("");
+  <b>s z 5 2 8 S Z B</b><span>Příště zase růže za 258 Kč</span></button>`).join("") + "</div>";
 function setFont(id) { S.settings.font = id; save(); sfx("ok"); layout(); }
 function showFontPicker() {
   const el = $("title");

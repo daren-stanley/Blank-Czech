@@ -1,6 +1,6 @@
 /* Vzpomínky – core: save state, audio (TTS + sound effects), layout, input. */
 "use strict";
-const VERSION = "v2.7";
+const VERSION = "v2.71";
 
 /* ===================== SAVE ===================== */
 const KEY = EN ? "vzp_v2_en" : "vzp_v2", OLD_KEY = "czc_v1";
@@ -135,10 +135,14 @@ const FONTS = [
 const fontNow = () => FONTS.find(f => f.id === (S && S.settings.font)) || FONTS[0];
 function layout() {
   const W = innerWidth, H = innerHeight, sw = screen.width || W, r = W / sw;
-  const k = (r > 1.25 && r < 4) ? r : 1;
+  const zoom = (r > 1.25 && r < 4.5) ? r : 1;
+  // Upright: the d-pad and buttons need 370 units side by side, so a narrower screen (the Fold closed) scales
+  // everything down until they fit. Text shrinks less than the controls.
+  const narrow = W / H > 1.15 ? Infinity : W / zoom;
+  const k = zoom * Math.min(1, narrow / 375), textK = zoom * Math.min(1, narrow / 355);
   const root = document.documentElement.style;
   root.setProperty("--k", k.toFixed(3));
-  root.setProperty("--t", (S ? S.settings.text : 1) || 1);
+  root.setProperty("--t", (((S && S.settings.text) || 1) * textK / k).toFixed(3));
   root.setProperty("--font", `"${fontNow().fam}"`);
   const game = $("game"), wrap = $("viewWrap");
   const wide = W / H > 1.15;
