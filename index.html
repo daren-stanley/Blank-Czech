@@ -12,7 +12,7 @@
 </head>
 <body>
 <div id="game">
-  <div id="viewWrap"><canvas id="view" width="160" height="144"></canvas><div id="toast"></div></div>
+  <div id="viewWrap"><canvas id="view" width="240" height="216"></canvas><div id="toast"></div></div>
   <div id="hud"><span id="hudPlace">Lhota</span><span id="hudStats"></span></div>
   <div id="pads">
     <div id="dpad" aria-label="D-pad">
@@ -29,9 +29,10 @@
 
 <div id="listek" class="screen hidden"></div>
 
+<div id="duo" class="hidden" aria-hidden="true"><canvas id="duoL" width="96" height="104"></canvas><canvas id="duoR" width="96" height="104"></canvas></div>
 <div id="talk" class="hidden">
   <div id="tBox">
-    <div class="tHead"><canvas id="portrait" width="16" height="16"></canvas><div class="tWho"><div id="tName"></div><div id="tRole"></div></div>
+    <div class="tHead"><canvas id="portrait" width="32" height="32"></canvas><div class="tWho"><div id="tName"></div><div id="tRole"></div></div>
       <button id="tSay" class="tool">🔊</button><button id="tSlow" class="tool">🐢</button><button id="tCharm" class="tool hidden">🔮 <span>0</span></button></div>
     <div id="tLine" class="tLine"></div>
   </div>
@@ -39,7 +40,7 @@
 </div>
 
 <div id="battle" class="screen hidden">
-  <div class="bTop"><canvas id="bArt" width="80" height="48"></canvas></div>
+  <div class="bTop"><canvas id="bArt" width="240" height="184"></canvas></div>
   <div class="bRow"><b id="bName"></b><span id="bTopic"></span></div>
   <div class="bar mon"><i id="bMonHp"></i></div>
   <div class="bRow hero"><span id="bHero">Daren</span><div class="bar"><i id="bHeroHp"></i></div><span id="bHpTxt"></span><span id="bCombo"></span></div>
@@ -59,6 +60,8 @@
 <script src="js/lang.js"></script>
 <script src="js/core.js"></script>
 <script src="js/art.js"></script>
+<script src="js/anime.js"></script>
+<script src="js/monsters.js"></script>
 <script src="js/questions.js"></script>
 <script src="js/npcs.js"></script>
 <script src="js/talk.js"></script>

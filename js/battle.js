@@ -188,19 +188,14 @@ $("bPotion").onclick = drinkPotion;
 $("bFlee").onclick = flee;
 $("bSay").onclick = () => { if (!B || !B.q) return; if (B.answered) speak(B.q.full); else if (B.q.kind === "mc") speak(B.q.cz.replace("___", "…")); };
 
-/* the monster on its backdrop, with idle bob, hit shake and hurt flash */
+/* the scene: you, the monster, the place. A hit makes you lunge and the monster shake; a wrong answer pushes you back */
 function bDraw(t) {
   if (!B) return;
-  const c = $("bArt"), x = c.getContext("2d"); x.imageSmoothingEnabled = false;
-  drawBackdrop(x, B.def.where);
-  const f = (t / 450 | 0) % 2, dt = 1 / 60;
-  let ox = 24, oy = 12 + (f ? 1 : 0);
-  if (B.shake > 0) { B.shake -= dt; ox += Math.sin(B.shake * 60) * 2; }
-  if (B.hp > 0 || !B.done) {
-    x.globalAlpha = B.shake > 0 && (t / 60 | 0) % 2 ? 0.4 : 1;
-    x.drawImage(monsterSprite(B.kind, true, f), Math.round(ox), oy);
-    x.globalAlpha = 1;
-  }
-  if (B.hurt > 0) { B.hurt -= dt; x.fillStyle = `rgba(215,20,26,${B.hurt})`; x.fillRect(0, 0, 80, 48); }
+  const x = $("bArt").getContext("2d"), dt = Math.min(.05, (t - (B.last || t)) / 1000); B.last = t;
+  let mx = 0, hx = 0;
+  if (B.shake > 0) { B.shake -= dt; mx = Math.sin(B.shake * 60) * 3; hx = Math.sin(Math.max(0, B.shake) / .35 * Math.PI) * 26; }
+  if (B.hurt > 0) { mx = -Math.sin(Math.max(0, B.hurt) / .4 * Math.PI) * 14; hx = Math.sin(B.hurt * 50) * 3 - 4; }
+  MONART.scene(x, { where: B.def.where || "forest", kind: B.kind, f: (t / 450 | 0) % 2, t: t / 1000, mx, hx, step: B.shake > 0 ? 1 : 0, blink: B.shake > 0 && (t / 60 | 0) % 2, hide: B.done && B.hp <= 0 });
+  if (B.hurt > 0) { B.hurt -= dt; x.fillStyle = `rgba(215,20,26,${Math.max(0, B.hurt)})`; x.fillRect(0, 0, 240, 184); }
   requestAnimationFrame(bDraw);
 }

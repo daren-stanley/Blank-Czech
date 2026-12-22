@@ -18,19 +18,29 @@ const voiceWarn = () => ("speechSynthesis" in window) && !csVoice
 /* ---------- title ---------- */
 function drawTitleArt() {
   const c = $("titleArt"); if (!c) return;
-  const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
-  x.fillStyle = COL.grass; x.fillRect(0, 12, 48, 12);
-  x.fillStyle = "#24304e"; x.fillRect(0, 0, 48, 12);
-  for (let i = 0; i < 48; i += 2) { x.fillStyle = hash(i, 1) < .5 ? COL.grassD : COL.grassL; x.fillRect(i, 13 + (hash(i, 2) * 10 | 0), 1, 1); }
-  x.drawImage(SPR.t, 0, 0, 16, 24, 0, -2, 16, 24); x.drawImage(SPR.T, 0, 0, 16, 24, 32, -2, 16, 24);
-  x.drawImage(charSprite("hero", heroLook(), "down", false), 16, 6);
+  const x = c.getContext("2d"), hero = ANI.body("hero", "down", 0).cv; x.imageSmoothingEnabled = false;
+  x.drawImage(titleScene(), 0, 0); x.drawImage(A16.blobShadow(9, 3), 104, 103); x.drawImage(hero, 101, 69);
+}
+/* the village at sunset */
+let titlePic = null;
+function titleScene() {
+  if (titlePic) return titlePic;
+  const { Buf, R, RAMP, tone, vn, linden, pine, building, bush, sign } = A16, w = 224, h = 120, b = new Buf(w, h), sky = R("#2a2a6a #4a3a86 #844a94 #c4607e #f08a62 #ffbe6a #ffe6a0");
+  b.rect(0, 0, w, 84, (i, y) => tone(sky, y / 72, i, y, .7)); for (let i = 0; i < 26; i++) b.set(hash(i, 1) * w, hash(i, 2) * 26, [255, 246, 220]);
+  b.ball(66, 66, 13, 13, R("#ffd870 #ffe9a0 #fff8d0"));
+  for (let i = 0; i < w; i++) { const a = 62 + vn(i, 0, 50, 2) * 18 | 0, e = 72 + vn(i, 5, 34, 7) * 10 | 0; for (let y = a; y < 90; y++) b.set(i, y, tone(R("#5a3a7a #7a4a86 #a8608a"), .7 - (y - a) / 30, i, y, .5)); for (let y = e; y < 90; y++) b.set(i, y, tone(R("#1f4a4a #2c6450 #478454"), .8 - (y - e) / 26, i, y, .5)); }
+  b.rect(0, 84, w, 36, (i, y) => tone(RAMP.grass, .5 + (vn(i, y, 22, 1) - .5) * .5 + (y ? 0 : .3), i, y, .5));
+  for (let i = 0; i < w; i++) for (let y = 85; y < h; y++) { const k = (y - 85) / 35, m = 112 + Math.sin(k * 3) * 8, d = Math.abs(i - m) - 7 - k * 16 + (vn(i, y, 5, 4) - .5) * 5; if (d < 0) b.set(i, y, tone(RAMP.dirt, .62 + (vn(i, y, 12, 4) - .5) * .4 - (d > -2 ? .3 : 0), i, y, .5)); }
+  const hs = building({ kind: "house", roof: "red", wall: "white", x: 0, y: 0, w: 4, h: 4, door: [2, 3] }, { lit: true });
+  b.draw(pine(0, false), 2, 40); b.draw(pine(1, false), 24, 46); b.draw(hs.b, 118, 98 - hs.b.h); b.draw(linden(false), -14, 24); b.draw(bush(false, 1), 60, 84); b.draw(bush(false, 2), 206, 88); b.draw(pine(1, false), 200, 42); b.draw(sign(false), 142, 88);
+  return (titlePic = b.cv);
 }
 /* a button with the learned language first and the player's own underneath */
 const bi = (cs, en) => EN ? `${en}<small>${cs}</small>` : `${cs}<small>${en}</small>`;
 function showTitle() {
   const el = $("title"), has = hasSave() && S.x != null;
   el.className = "screen";
-  el.innerHTML = `<canvas id="titleArt" width="48" height="24"></canvas><h1>${tl("Vzpomínky", "Memories")}</h1><div class="sub">${t("Memories · a Czech adventure", "Vzpomínky · dobrodružství v angličtině")}</div>
+  el.innerHTML = `<canvas id="titleArt" width="224" height="120"></canvas><h1>${tl("Vzpomínky", "Memories")}</h1><div class="sub">${t("Memories · a Czech adventure", "Vzpomínky · dobrodružství v angličtině")}</div>
     ${voiceWarn()}
     <button class="box mBtn primary" id="tPlay">${has ? bi("Pokračovat", "Continue") : bi("Nová hra", "New game")}</button>
     ${has ? `<button class="box mBtn" id="tNew">${bi("Nová hra", "New game")}</button>` : ""}
@@ -78,7 +88,6 @@ function wireNames(root, done) {
   });
   $("nGo").onclick = () => {
     setNames({ h: $("n_h").value, hg: N.hg, hv: own ? $("n_hv").value : "", p: $("n_p").value, pg: N.pg, c: $("n_c").value });
-    for (const k in charCache) if (k.startsWith("hero")) delete charCache[k];
     for (const k in storyCache) { delete storyCache[k]; }
     buildDict(); sfx("ok"); done();
   };
@@ -231,7 +240,7 @@ $("menu").addEventListener("click", e => {
 input.onA = () => interact();
 input.onB = () => openMenu();
 (async function boot() {
-  loadSave(); layout(); makeSprites();
+  loadSave(); layout();
   document.documentElement.lang = LANG; document.title = tl("Vzpomínky", "Memories");
   $("btnA").querySelector("small").textContent = tl("mluvit", "talk"); $("bFleeT").textContent = tl("Utéct", "Run");
   try { for (const id of ["village", "forest", "hospoda", "dum"]) MAPS[id] = await (await fetch(`maps/${id}.json`)).json(); }

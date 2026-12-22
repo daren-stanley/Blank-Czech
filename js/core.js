@@ -1,6 +1,6 @@
 /* Vzpomínky – core: save state, audio (TTS + sound effects), layout, input. */
 "use strict";
-const VERSION = "v2.71";
+const VERSION = "v2.8";
 
 /* ===================== SAVE ===================== */
 const KEY = EN ? "vzp_v2_en" : "vzp_v2", OLD_KEY = "czc_v1";
@@ -159,7 +159,7 @@ function layout() {
   game.classList.toggle("full", full);
   game.classList.toggle("busy", typeof talkingNow === "function" && talkingNow());
   if (full) { cw = W; ch = H; }
-  if (typeof setViewHeight === "function") setViewHeight(full ? Math.ceil(160 * H / W) : 144);
+  if (typeof setViewHeight === "function") setViewHeight(full ? Math.ceil(240 * H / W) : 216);
   wrap.style.width = Math.floor(cw) + "px"; wrap.style.height = Math.floor(ch) + "px";
 }
 addEventListener("resize", () => { layout(); if (typeof placeTalk === "function") placeTalk(); });

@@ -96,7 +96,7 @@ with sync_playwright() as p:
                 check('Markova manželka' in shown and 'jsem nová' in shown and 'Hano' in shown and 'můj manžel' in shown, f'{tag}: Czech forms follow the names')
         dump += [f'##### {tag}'] + [f"{r['src']}: {r['a']}\n      {r['b']}   «{r['gl']}»" if 'a' in r else '   ' + ' / '.join(r['opts']) + '\n      ' + ' · '.join(r['rules']) for r in rows]
         # the text box lies over the map; the village stays in sight
-        page.evaluate('W.paused = false; const n = W.npcs.find(n => n.id === "horakova"); Object.assign(W.player, {x: n.x - 1, y: n.y, px: (n.x - 1) * 16, py: n.y * 16, dir: "right", moving: false}); interact()'); page.wait_for_timeout(500)
+        page.evaluate('W.paused = false; const n = W.npcs.find(n => n.id === "horakova"); Object.assign(W.player, {x: n.x - 1, y: n.y, px: (n.x - 1) * 24, py: n.y * 24, dir: "right", moving: false}); interact()'); page.wait_for_timeout(500)
         v, b = page.locator('#view').bounding_box(), page.locator('#tBox').bounding_box()
         check(b['y'] > v['y'] + 150 and v['y'] + v['height'] >= b['y'] + b['height'], f'{tag}: the text box is over the picture')
         talk(page); page.wait_for_timeout(300)

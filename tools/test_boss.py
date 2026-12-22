@@ -28,7 +28,7 @@ def check(cond, msg):
 
 
 def put(page, x, y, d):
-    page.evaluate(f'Object.assign(W.player, {{x: {x}, y: {y}, px: {x * 16}, py: {y * 16}, dir: "{d}", moving: false}}); S.x = {x}; S.y = {y}; W.grace = 0')
+    page.evaluate(f'Object.assign(W.player, {{x: {x}, y: {y}, px: {x * 24}, py: {y * 24}, dir: "{d}", moving: false}}); S.x = {x}; S.y = {y}; W.grace = 0')
     page.wait_for_timeout(150)
 
 

@@ -21,13 +21,11 @@ function pay(n) { const p = Math.min(n, S.kc); S.kc -= p; save(); hud(); sfx("co
 /* ---------- people ---------- */
 NPCS.kaprar = {
   name: "prodavač kaprů", role: "carp seller · say vy",
-  look: { hair: "#6a4a2a", skin: "#ecbf98", shirt: "#4a6a4a", pants: "#3a3a4a", apron: true, hat: true, hatCol: "#b8403a", beard: true, beardCol: "#8a8a8a", boots: "#3a2a20" },
   first: [{ s: "[Veselé Vánoce|Merry Christmas|veselé=merry · Vánoce=Christmas (plural)]!" }],
   again: [["[Veselé Vánoce|Merry Christmas]!"], ["[Kapr je dobrý|The carp is good|kapr=carp · je=is · dobrý=good (masculine)]!"]]
 };
 NPCS.babicka = {
   name: "paní Nováková", role: "say vy until she says ty",
-  look: { hair: "#e4e4e4", skin: "#eec4a0", shirt: "#8a4a6a", pants: "#4a3a4a", dress: "#8a4a6a", apron: true, scarf: true, boots: "#3a2a20" },
   first: [{ s: "[Dobrý večer, Darene|Good evening, Daren|Darene=Daren (vocative)]!" }, { s: "[Dej si cukroví|Have some biscuits|dej si=have! (dát si · ty) · cukroví=biscuits]!" }],
   again: [["[Dej si cukroví|Have some biscuits|dej si=have! (ty) · cukroví=biscuits]!"], ["[Veselé Vánoce, Darene|Merry Christmas, Daren]!"], ["[Sedni si, Darene|Sit down, Daren|sedni si=sit down! (ty)]."]]
 };
@@ -198,15 +196,15 @@ async function hopTo(h) {
   W.fade = 1.6; await wait(300);
   S.x = h.x; S.y = h.y; S.dir = h.dir; loadMap(MAPS[h.map]); hud(); save(); W.paused = true; W.fade = 1.6; await wait(250);
 }
-const SCENE_BASE = { name: "", role: "", sticky: true, narrator: true, portrait: () => {} };
+const SCENE_BASE = { name: "", role: "", sticky: true, narrator: true };
 function setWho(id) {
   const d = D; if (!d) return;
   d.speaker = id;
   if (id === "narrator") d.who = { ...SCENE_BASE };
-  else { const def = NPCS[id] || SPK[id]; d.who = { name: def.name, role: def.role, sticky: true, portrait: x => x.drawImage(def.mon ? monsterSprite(def.mon, false, 0) : charSprite(id, def.look, "down", false), 0, 0) }; }
+  else { const def = NPCS[id] || SPK[id]; d.who = { name: def.name, role: def.role, sticky: true }; }
   $("talk").classList.toggle("narr", id === "narrator");
   $("tName").textContent = d.who.name; $("tRole").textContent = d.who.role;
-  drawPortrait(d.who.portrait); faceSpeaker(id);
+  drawPortrait(); faceSpeaker(id);
 }
 function placeAct(a) {
   for (const p of a.place || []) { const n = W.npcs.find(q => q.id === p.id); if (n) { n.x = p.x; n.y = p.y; n.px = p.x * T; n.py = p.y * T; n.dir = p.dir; n.home = { x: p.x, y: p.y }; n.moving = false; } }

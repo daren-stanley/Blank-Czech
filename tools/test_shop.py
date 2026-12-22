@@ -31,7 +31,7 @@ def check(cond, msg):
 
 def stand_by_npc(page, nid):
     page.evaluate(f'''() => {{ const n = W.npcs.find(n => n.id === "{nid}"); n.wander = 0; n.moving = false;
-        Object.assign(W.player, {{x: n.x - 1, y: n.y, px: (n.x - 1) * 16, py: n.y * 16, dir: "right", moving: false}}); }}''')
+        Object.assign(W.player, {{x: n.x - 1, y: n.y, px: (n.x - 1) * 24, py: n.y * 24, dir: "right", moving: false}}); }}''')
     page.wait_for_timeout(150)
 
 

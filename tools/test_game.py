@@ -93,20 +93,21 @@ def run(p, name, w, h):
     page.screenshot(path=f'{OUT}/{name}_3_moved.png')
     # talk to paní Horáková: stand left of her, face right
     page.evaluate('''() => { const n = W.npcs.find(n => n.id === "horakova");
-        Object.assign(W.player, {x: n.x - 1, y: n.y, px: (n.x - 1) * 16, py: n.y * 16, dir: "right", moving: false}); }''')
+        Object.assign(W.player, {x: n.x - 1, y: n.y, px: (n.x - 1) * 24, py: n.y * 24, dir: "right", moving: false}); }''')
     page.wait_for_timeout(300)
     page.screenshot(path=f'{OUT}/{name}_4_facing.png')
     press(page, '#btnA')
     check(page.is_visible('#talk'), f'{name}: A opens dialogue')
     # a finger tap on A must not also tap the box that opens under it (it used to flash and close)
     page.evaluate('''() => { endTalk(false); const s = W.map.signs[0];
-        Object.assign(W.player, {x: s.x, y: s.y + 1, px: s.x * 16, py: (s.y + 1) * 16, dir: "up", moving: false}); }''')
+        Object.assign(W.player, {x: s.x, y: s.y + 1, px: s.x * 24, py: (s.y + 1) * 24, dir: "up", moving: false}); }''')
     page.wait_for_timeout(300)
     x, y, _ = center(page, '#btnA'); page.touchscreen.tap(x, y); page.wait_for_timeout(600)
     check(page.is_visible('#talk'), f'{name}: a sign stays open after a finger tap on A')
     page.evaluate('''() => { endTalk(false); const n = W.npcs.find(n => n.id === "horakova");
-        Object.assign(W.player, {x: n.x - 1, y: n.y, px: (n.x - 1) * 16, py: n.y * 16, dir: "right", moving: false}); }''')
+        Object.assign(W.player, {x: n.x - 1, y: n.y, px: (n.x - 1) * 24, py: n.y * 24, dir: "right", moving: false}); }''')
     page.wait_for_timeout(300); press(page, '#btnA')
+    check(page.is_visible('#duoL') and page.is_visible('#duoR'), f'{name}: both faces show in a conversation')
     page.screenshot(path=f'{OUT}/{name}_5_talk.png')
     # pick a wrong answer first (Ahoj!), then retry and answer correctly
     page.locator('#tOpts .opt', has_text='Ahoj!').click(); page.wait_for_timeout(300)
@@ -125,7 +126,7 @@ def run(p, name, w, h):
     for _ in range(4):
         if page.is_visible('#talk'):
             page.click('#tOpts .opt.go'); page.wait_for_timeout(200)
-    check(not page.is_visible('#talk'), f'{name}: dialogue closes at the end')
+    check(not page.is_visible('#talk') and not page.is_visible('#duo'), f'{name}: dialogue closes at the end')
     xp = page.evaluate('S.xp')
     check(page.evaluate('!!S.flags.talked_horakova') and xp >= 10, f'{name}: finishing a conversation saves the flag and XP ({xp})')
     page.wait_for_timeout(2600)
@@ -149,7 +150,7 @@ def run(p, name, w, h):
     check(pos == pos2 and page.evaluate('!!S.flags.talked_horakova'), f'{name}: save persists across reload {pos} == {pos2}')
     # second talk uses the short lines
     page.evaluate('''() => { const n = W.npcs.find(n => n.id === "horakova");
-        Object.assign(W.player, {x: n.x - 1, y: n.y, px: (n.x - 1) * 16, py: n.y * 16, dir: "right", moving: false}); }''')
+        Object.assign(W.player, {x: n.x - 1, y: n.y, px: (n.x - 1) * 24, py: n.y * 24, dir: "right", moving: false}); }''')
     press(page, '#btnA')
     check(page.locator('#tOpts .opt.go').count() == 1, f'{name}: second talk is a short greeting')
     page.click('#tOpts .opt.go'); page.wait_for_timeout(200)

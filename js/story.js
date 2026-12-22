@@ -22,19 +22,9 @@ async function loadChapter(n) {
 const sealedName = f => f + (EN ? "en" : "");
 function warmStory() { for (const f of ["diary", ...["ch1", "scenes1", "scenes2"].map(sealedName)]) fetch(`story/${f}.dat`).catch(() => {}); }
 
-/* ---------- crystal sprite (map, icons) ---------- */
-function crystalSprite(f) {
-  const key = "crys" + f; if (charCache[key]) return charCache[key];
-  const [c, x] = mk(16, 16), o = COL.ol;
-  P(x, "rgba(0,0,0,.22)", 4, 14, 8, 2);
-  P(x, o, 7, 1, 2, 1); P(x, o, 5, 2, 6, 1); P(x, o, 4, 3, 1, 8); P(x, o, 11, 3, 1, 8); P(x, o, 5, 11, 1, 2); P(x, o, 10, 11, 1, 2); P(x, o, 6, 13, 4, 1);
-  P(x, "#7fd8ff", 5, 3, 6, 8); P(x, "#7fd8ff", 6, 11, 4, 2); P(x, "#b8ecff", 5, 3, 2, 7); P(x, "#4aa0e0", 9, 4, 2, 8); P(x, "#e8fbff", 7, 2, 2, 1);
-  P(x, "#ffffff", 6, 4 + f, 1, 2);
-  if (f) { P(x, "#fff6c0", 2, 2); P(x, "#fff6c0", 13, 6); P(x, "#fff6c0", 12, 12); } else { P(x, "#fff6c0", 13, 1); P(x, "#fff6c0", 2, 9); }
-  return (charCache[key] = c);
-}
+/* ---------- crystal picture ---------- */
 function crystalIcon(canvas) {
-  const x = canvas.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 16, 16); x.drawImage(crystalSprite(1), 0, 0);
+  const x = canvas.getContext("2d"); x.clearRect(0, 0, 28, 28); x.drawImage(MONART.crystal(1).cv, 2, 0);
 }
 
 /* ---------- using a crystal ---------- */
@@ -68,7 +58,7 @@ function tableHtml(t) {
 }
 function drawLesson() {
   const d = L.def, n = d.cards.length, el = $("lesson");
-  const head = `<div class="lHead"><canvas id="lIcon" width="16" height="16"></canvas><div><div class="lNum">${tl("Krystal", "Crystal")} ${L.idx + 1} · ${tl("lekce", "lesson")}</div><div class="lTitle">${esc(X(d.cz))}</div><div class="lEn">${esc(d.en)}</div></div></div>
+  const head = `<div class="lHead"><canvas id="lIcon" width="28" height="28"></canvas><div><div class="lNum">${tl("Krystal", "Crystal")} ${L.idx + 1} · ${tl("lekce", "lesson")}</div><div class="lTitle">${esc(X(d.cz))}</div><div class="lEn">${esc(d.en)}</div></div></div>
     <div class="dots">${Array.from({ length: n + 1 }, (_, i) => `<i class="${i === L.card ? "on" : i < L.card ? "done" : ""}"></i>`).join("")}</div>`;
   if (L.card < n) {
     const c = d.cards[L.card];

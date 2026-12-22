@@ -43,9 +43,17 @@ document.addEventListener("pointerdown", e => {
 
 /* ---------- conversation engine ---------- */
 let D = null;
+/* signs, doors and finds: a small picture in the text box */
 function drawPortrait(fn) {
   const c = $("portrait"), x = c.getContext("2d");
-  x.imageSmoothingEnabled = false; x.clearRect(0, 0, 16, 16); fn(x);
+  c.classList.toggle("hidden", !fn); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 32, 32); fn && fn(x);
+}
+/* people: the two of you, face to face above the box. on: who has the word ("L" them, "R" you, "LR" both) */
+function faces(mood = "ok", on = "L") {
+  const id = D && D.speaker, el = $("duo"), show = !!id && ANI.has(id) && !$("talk").classList.contains("narr");
+  el.classList.toggle("hidden", !show); if (!show) return;
+  const alone = id === "hero", paint = (c, who, side) => { const x = c.getContext("2d"), dim = !alone && !on.includes(side); x.clearRect(0, 0, 96, 104); if (who) x.drawImage(ANI.face(who, dim ? "ok" : mood).cv, 0, 0); c.className = dim ? "off" : ""; if (!dim) { void c.offsetWidth; c.className = "hop"; } };
+  paint($("duoL"), alone ? null : id, "L"); paint($("duoR"), "hero", "R");
 }
 /* who: {name, role, portrait(ctx)}; steps: list; onEnd(completed) */
 function startTalk(who, steps, onEnd) {
@@ -53,7 +61,7 @@ function startTalk(who, steps, onEnd) {
   charmBtn();
   $("tName").textContent = who.name || "";
   $("tRole").textContent = who.role || "";
-  drawPortrait(who.portrait || (() => {}));
+  drawPortrait(who.portrait);
   $("talk").classList.remove("hidden", "narr");
   $("game").classList.add("talking"); layout();
   sfx("open");
@@ -104,6 +112,7 @@ function showStep(you) {
   if (!st) return endTalk(true);
   if (st.do) { ACT[st.do](); D.i++; return showStep(you); }
   if (st.w && typeof setWho === "function" && D.cur !== st.w) { setWho(st.w); D.cur = st.w; } // scenes: the speaker can change line by line
+  faces(you ? "happy" : "ok", you ? "LR" : "L");
   if (st.s) {
     setLine(st.s, you); hear(st.s);
     speak(talkSay(st.s), { queue: !!you });
@@ -131,12 +140,12 @@ function choose(st, o) {
     sfx("bad"); if (!st.listen) speak(o.t);
     if (D.who.onWrong) D.who.onWrong();
     setLine(o.react, o.t); hear(o.react); speak(talkSay(o.react), { queue: true });
-    $("tNote").innerHTML = o.rule;
+    $("tNote").innerHTML = o.rule; faces("hm", "L");
     opts([{ label: tl("Zkusit znovu ↺", "Try again ↺"), go: true, fn: () => { sfx("blip"); showStep(); } }]);
   }
 }
 function endTalk(done) {
-  $("talk").classList.add("hidden"); $("game").classList.remove("talking"); W.cover = 0; hideGloss();
+  $("talk").classList.add("hidden"); $("duo").classList.add("hidden"); $("game").classList.remove("talking"); W.cover = 0; hideGloss();
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   const d = D; D = null; layout(); save();
   if (d.newWords.length) setTimeout(() => toast(t("✨ Now in Czech: ", "✨ Už umíš anglicky: ") + d.newWords.slice(0, 3).join(", ") + (d.newWords.length > 3 ? "…" : ""), 3200), 300);
@@ -161,7 +170,10 @@ function placeTalk() {
   const need = el.scrollHeight;
   const top = wide ? Math.max(H - need, H * 0.28) : Math.max(Math.min(H * 0.5, H - need), H * 0.22);
   el.style.top = Math.round(top) + "px";
-  W.cover = Math.max(0, Math.min(view.height - 40, (v.bottom - top) / v.height * view.height));
+  // the faces stand on the box; the camera keeps the map's own scene above their heads
+  const duo = $("duo"), up = !duo.classList.contains("hidden"), h = up ? Math.min((wide ? Math.min(innerWidth, 860) * .26 : innerWidth * .46) * 104 / 96, H * .25, top - H * .04) : 0;
+  if (up) { duo.style.top = Math.round(top - h + 3) + "px"; duo.style.height = Math.round(h) + "px"; }
+  W.cover = Math.max(0, Math.min(view.height - 100, (v.bottom - top + h * .8) / v.height * view.height));
 }
 /* the speaker turns to you; you turn to the speaker */
 function faceSpeaker(id) {

@@ -9,20 +9,19 @@ function diaryEntries() {
 }
 /* a small picture for a page: [canvas source, sx, sy, sw, sh] */
 function doodleFor(key) {
-  const who = id => charSprite(id === "hero" ? "hero" : id, id === "hero" ? heroLook() : NPCS[id].look, "down", false);
-  const house = id => { const b = MAPS.village && MAPS.village.buildings.find(q => q.id === id); return b ? drawBuilding(b).canvas : SPR.T; };
-  const M = { tip: () => SPR.L, talked_horakova: () => who("horakova"), krystal1: () => crystalSprite(1), sword: () => who("karel"), forestOpen: () => SPR.t, shopOpen: () => house("obchod"),
-    restOpen: () => house("hospoda"), ste_start: () => who("kaprar"), ste_done: () => SPR.Y, rod_done: () => who("babicka"), c6: () => crystalSprite(0), bossDone: () => monsterSprite("kralovna", true, 0) };
+  const who = id => ANI.face(id).cv, house = id => { const b = MAPS.village && MAPS.village.buildings.find(q => q.id === id); return b ? A16.building(b).b.cv : A16.linden(false).cv; };
+  const M = { tip: () => A16.linden(false).cv, talked_horakova: () => who("horakova"), krystal1: () => MONART.crystal(1).cv, sword: () => who("karel"), forestOpen: () => A16.pine(0, false).cv, shopOpen: () => house("obchod"),
+    restOpen: () => house("hospoda"), ste_start: () => who("kaprar"), ste_done: () => A16.xmasTree.cv, rod_done: () => who("babicka"), c6: () => MONART.crystal(0).cv, bossDone: () => MONART.big("kralovna", 0).cv };
   return (M[key] || (() => who("hero")))();
 }
 function pictureFor(src) {
-  for (const id in NPCS) if (X(NPCS[id].name) === src) return NPCS[id].animal ? animalSprite(NPCS[id].animal, 0) : charSprite(id, NPCS[id].look, "down", false);
-  if (src === MON.kralovna.name) return monsterSprite("kralovna", true, 0);
-  if (src === tl("Štědrý den", "Christmas Eve")) return SPR.Y;
-  if (src === tl("Vzpomínky", "Memories")) return crystalSprite(1);
+  for (const id in NPCS) if (X(NPCS[id].name) === src) return ANI.face(id).cv;
+  if (src === MON.kralovna.name) return doodleFor("bossDone");
+  if (src === tl("Štědrý den", "Christmas Eve")) return doodleFor("ste_done");
+  if (src === tl("Vzpomínky", "Memories")) return doodleFor("krystal1");
   if (src === tl("Jídelní lístek", "The menu")) return doodleFor("restOpen");
-  if (MAPS.forest && src === placeName(MAPS.forest)) return SPR.t;
-  return SPR.L;
+  if (MAPS.forest && src === placeName(MAPS.forest)) return doodleFor("forestOpen");
+  return doodleFor("tip");
 }
 const roleOf = src => { for (const id in NPCS) if (X(NPCS[id].name) === src) return X(NPCS[id].role || ""); return ""; };
 

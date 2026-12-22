@@ -18,7 +18,7 @@ ground = ["XXXXXXXXXX",
           "XXXXDDXXXX"]
 deco = ["          ",
         "          ",
-        "      Z   ",
+        "       Z  ",
         "          ",
         "  jNNNj   ",
         "          ",

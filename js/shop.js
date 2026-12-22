@@ -80,10 +80,9 @@ function closeShop() {
   $("shop").classList.add("hidden"); W.paused = false; save(); hud();
   setTimeout(() => speak(tl("Na shledanou!", "Goodbye!")), 50);
 }
-function shopPortrait(x) { x.drawImage(charSprite("prodavacka", NPCS.prodavacka.look, "down", false), 0, 0); }
 function drawShop() {
   const el = $("shop");
-  el.innerHTML = `<div class="tHead"><canvas id="shopFace" width="16" height="16"></canvas><div><div id="sName">${tl("Obchod", "The shop")}</div><div class="lEn">${t("the village shop · tap something to ask for it", "obchod · klepni na věc a řekni si o ni")}</div></div></div>
+  el.innerHTML = `<div class="tHead"><canvas id="shopFace" width="72" height="72"></canvas><div><div id="sName">${tl("Obchod", "The shop")}</div><div class="lEn">${t("the village shop · tap something to ask for it", "obchod · klepni na věc a řekni si o ni")}</div></div></div>
     <div class="sPurse">💰 <b>${money(S.kc)}</b></div>
     ${GOODS.map(it => { const p = it.price(), left = it.left ? it.left() : 9; return `
       <button class="box sItem" data-id="${it.id}" ${left ? "" : "disabled"}>
@@ -92,7 +91,7 @@ function drawShop() {
         <span class="sPrice ${S.kc < p ? "dear" : ""}">${left ? money(p) : "–"}<small>máš ${S.items[it.id] || 0}</small></span>
       </button>`; }).join("")}
     <button class="box mBtn primary" id="sBye">${tl("Na shledanou!", "Goodbye!")}<small>${t("Leave the shop", "Odejít z obchodu")}</small></button>`;
-  const fc = $("shopFace").getContext("2d"); fc.imageSmoothingEnabled = false; shopPortrait(fc);
+  $("shopFace").getContext("2d").drawImage(ANI.face("prodavacka", "happy").cv, -12, -8);
   el.querySelectorAll(".sItem").forEach(b => b.onclick = () => askFor(GOODS.find(g => g.id === b.dataset.id)));
   $("sBye").onclick = () => { sfx("blip"); closeShop(); };
 }
@@ -113,7 +112,7 @@ function askFor(it) {
   }
   W.paused = true;
   $("shop").classList.add("hidden"); // the conversation happens in the village, not over the list
-  startTalk({ name: pv.name, role: pv.role, portrait: shopPortrait, id: "prodavacka" }, [
+  startTalk({ name: pv.name, role: pv.role, id: "prodavacka" }, [
     { ask: "[Co si přejete|What would you like|co=what · si přejete=you wish (přát si · vy)]?", x: EN, o: askOptions(it).map(o => o.ok ? { ...o, then } : o) }
   ], () => { W.paused = true; drawShop(); $("shop").classList.remove("hidden"); });
 }

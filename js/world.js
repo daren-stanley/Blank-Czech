@@ -1,6 +1,6 @@
 /* Vzpomínky – world: tile map, movement, NPCs, interaction, rendering. */
 "use strict";
-const VIEW_W = 10, VIEW_H = 9, STEP_TIME = 0.21;
+const VIEW_W = 10, VIEW_H = 9, VW = VIEW_W * T, STEP_TIME = 0.21;
 const SOLID_DECO = "TtbrfnlxhkcWsFumoBMNZYq";
 const MAPS = {};
 const RESPAWN_MS = 120000;
@@ -27,28 +27,9 @@ function loadMap(src) {
   W.statics = [];
   for (const b of m.buildings) {
     for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) setS(x, y);
-    const r = drawBuilding(b); b._img = r.canvas;
-    W.statics.push({ img: r.canvas, x: b.x * T, y: b.y * T - r.over, base: (b.y + b.h) * T });
   }
   W.solid = solid;
-  // pre-rendered ground with small deco baked in, two water frames
-  W.gctx = [];
-  W.ground = [0, 1].map(f => {
-    const [c, x] = mk(m.w * T, m.h * T); W.gctx.push(x);
-    withTheme(m, () => {
-      for (let y = 0; y < m.h; y++) for (let xx = 0; xx < m.w; xx++) drawGround(x, m, xx, y, f);
-      for (let y = 0; y < m.h; y++) for (let xx = 0; xx < m.w; xx++) drawDeco(x, m, xx, y);
-    });
-    return c;
-  });
-  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-    const d = m.deco[y][x];
-    if (d === "T" || d === "t") W.statics.push({ img: SPR[d], x: x * T, y: y * T - 8, base: (y + 1) * T });
-    if (d === "l") W.statics.push({ img: SPR.l, x: x * T, y: y * T - 12, base: (y + 1) * T });
-    if (d === "W") W.statics.push({ img: SPR.W, x: x * T, y: y * T - 10, base: (y + 1) * T });
-    if (d === "Y") W.statics.push({ img: SPR.Y, x: x * T, y: y * T - 8, base: (y + 1) * T });
-    if (d === "L") W.statics.push({ img: SPR.L, x: x * T, y: y * T - 12, base: (y + 2) * T });
-  }
+  dressMap();
   W.npcs = m.npcs.filter(n => !(n.gone && S.flags[n.gone]) && !(n.when && !S.flags[n.when])).map(n0 => {
     const n = Object.assign({}, n0, n0.moved && S.flags[n0.moved.flag] ? n0.moved : {});
     return { ...n, home: { x: n.x, y: n.y }, px: n.x * T, py: n.y * T, moving: false, mt: 0, step: false, timer: 1 + Math.random() * 3, def: NPCS[n.id] };
@@ -79,9 +60,20 @@ function reachable(m, solid, x, y) {
   }
   return !!seen[y * m.w + x];
 }
-function rebakeTile(x, y) {
-  const m = W.map;
-  withTheme(m, () => W.gctx.forEach((c, f) => { drawGround(c, m, x, y, f); drawDeco(c, m, x, y); }));
+/* paint the map for the season and hour: snow once Christmas Eve has begun, lamps lit at dusk */
+function dressMap() {
+  const m = W.map, snow = snowOn(), dusk = duskOn(), th = A16.things(m, { snow, lit: dusk });
+  W.dress = m.id + snow + dusk; W.statics = th.list; W.ground = A16.dressGround(m, th, { snow }); W.dusk = dusk ? A16.duskLight(m, th) : null;
+  W.wet = []; W.fires = [];
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+    if (m.ground[y][x] === "K") W.fires.push([x, y]);
+    if (m.ground[y][x] === "~" && [[0, -1], [0, 1], [-1, 0], [1, 0]].every(([a, b]) => (m.ground[y + b] || "")[x + a] === "~")) W.wet.push([x, y]);
+  }
+}
+/* a 32 x 32 look at one tile, for the text box */
+function tilePic(fx, fy) {
+  const X = fx * T - 4, Y = fy * T - 8;
+  return x => { x.drawImage(W.ground, -X, -Y); for (const s of W.statics.filter(s => s.base > Y && s.base < Y + 48 && s.x < X + 32 && s.x + s.img.width > X).sort((a, b) => a.base - b.base)) x.drawImage(s.img, s.x - X, s.y - Y); };
 }
 /* walk to another map: fade out, load, fade in */
 function goMap(id, x, y, dir) {
@@ -143,12 +135,12 @@ function interact() {
   if (th.kind === "inn") { sfx("open"); return enterInn(); }
   if (th.kind === "home") { sfx("open"); return enterHome(); }
   if (th.kind === "table") return sitDown(th.x, th.y);
-  if (th.kind === "door") { const b = th.b; return sayNarration(b.door_say, x => x.drawImage(b._img, (b.door[0] - b.x) * T, b._img.height - T, T, T, 0, 0, 16, 16), t("dveře · door", "door · dveře")); }
-  if (th.kind === "sign") return sayNarration(th.s.say, x => drawDeco(x, { deco: ["s"], ground: ["."], w: 1, h: 1 }, 0, 0), t("cedule · sign", "sign · cedule"));
-  if (th.kind === "item") return sayNarration(th.say, x => x.drawImage(W.ground[0], fx * T, fy * T, T, T, 0, 0, 16, 16));
+  if (th.kind === "door") { const b = th.b; return sayNarration(b.door_say, tilePic(b.door[0], b.door[1]), t("dveře · door", "door · dveře")); }
+  if (th.kind === "sign") return sayNarration(th.s.say, tilePic(fx, fy), t("cedule · sign", "sign · cedule"));
+  if (th.kind === "item") return sayNarration(th.say, tilePic(fx, fy));
 }
 function sitDown(x, y) {
-  if (W.npcs.some(n => n.id !== "cisnik" && n.y === y && Math.abs(n.x - x) === 1)) return sayNarration("[Obsazeno|Taken|obsazeno=occupied]. [Ostatní stoly jsou volné|The other tables are free|ostatní=the other, remaining · stoly=tables (plural) · jsou=are · volné=free (plural)].", c => c.drawImage(W.ground[0], x * T, y * T, T, T, 0, 0, 16, 16), t("stůl · table", "table · stůl"));
+  if (W.npcs.some(n => n.id !== "cisnik" && n.y === y && Math.abs(n.x - x) === 1)) return sayNarration("[Obsazeno|Taken|obsazeno=occupied]. [Ostatní stoly jsou volné|The other tables are free|ostatní=the other, remaining · stoly=tables (plural) · jsou=are · volné=free (plural)].", tilePic(x, y), t("stůl · table", "table · stůl"));
   // take the nearer chair and face the table
   const p = W.player, near = p.x > x ? 1 : -1;
   const side = [near, -near].find(s => !blocked(x + s, y) || (p.x === x + s && p.y === y));
@@ -162,9 +154,8 @@ function talkTo(n) {
   const first = !S.flags["talked_" + n.id];
   const q = def.quest && def.quest();
   const steps = q || (first ? def.first : pick(def.againFn ? def.againFn() : def.again).map(s => ({ s })));
-  const portrait = x => def.animal ? x.drawImage(animalSprite(def.animal, 0), 0, 0) : x.drawImage(charSprite(n.id, def.look, "down", false), 0, 0);
   W.paused = true;
-  startTalk({ name: def.name, role: def.role, portrait, id: n.id }, steps, done => {
+  startTalk({ name: def.name, role: def.role, id: n.id }, steps, done => {
     W.paused = false;
     if (first && done) {
       S.flags["talked_" + n.id] = true; S.xp += def.animal ? 2 : 10; bumpStreak(); save(); hud();
@@ -190,20 +181,22 @@ function wakeAtInn() {
   loadMap(MAPS.village); hud(); save();
   const h = NPCS.hostinsky;
   W.paused = true;
-  startTalk({ name: h.name, role: h.role, portrait: x => x.drawImage(charSprite("hostinsky", h.look, "down", false), 0, 0) }, [
+  startTalk({ name: h.name, role: h.role, id: "hostinsky" }, [
     { s: "[Myslivec vás našel v lese|The forester found you in the forest|myslivec=forester · vás=you (vy, as the object) · našel=found (najít, past, he)]." },
     { s: "[Odpočiňte si|Get some rest|odpočiňte si=rest (said to vy)]. [Teď jste v pořádku|Now you're all right|teď=now · jste=you are (být · vy) · v pořádku=all right, OK]." }
   ], () => { W.paused = false; hud(); });
 }
 const HOUBY = ["jednu houbu", "dvě houby", "tři houby", "čtyři houby", "pět hub", "šest hub", "sedm hub", "osm hub", "devět hub"];
 function pickMushroom(x, y) {
-  W.map.deco[y][x] = " "; W.solid[y * W.map.w + x] = 0; rebakeTile(x, y);
+  const pic = tilePic(x, y), stand = W.statics;
+  W.map.deco[y][x] = " "; W.solid[y * W.map.w + x] = 0;
   S.picked[`${W.map.id}:${x},${y}`] = dayStr();
   S.items.houby++; save(); sfx("coin");
   const n = S.items.houby, form = HOUBY[Math.min(n, 9) - 1];
   const why = n === 1 ? "jednu houbu=one mushroom (accusative: houba → houbu)" : n <= 4 ? `${form}=${n} mushrooms (after 2, 3, 4: plural houby)` : `${form}=${n} mushrooms (after 5 and up: genitive plural hub)`;
   sayNarration(`[Houba|A mushroom|houba=mushroom (feminine)]! [Mám ${form}|I've got ${n} mushroom${n > 1 ? "s" : ""}|mám=I have · ${why}].`,
-    c => withTheme(W.map, () => { const mini = { theme: W.map.theme, deco: ["m"], ground: ["."], w: 1, h: 1 }; drawGround(c, mini, 0, 0, 0); drawDeco(c, mini, 0, 0); }), t("houba · mushroom", "mushroom · houba"));
+    pic, t("houba · mushroom", "mushroom · houba"));
+  W.statics = stand.filter(s => !(s.deco && s.deco[0] === x && s.deco[1] === y));
 }
 
 /* things lying on the ground that you walk over or pick up with A (e.g. the crystal under the linden) */
@@ -211,7 +204,7 @@ const pickupAt = (x, y) => (W.map.pickups || []).find(p => p.x === x && p.y === 
 function pickUp(pu) {
   S.flags[pu.flag] = true; S.items[pu.item] = (S.items[pu.item] || 0) + 1; save(); sfx("crystal");
   W.paused = true;
-  startTalk({ name: t("krystal · crystal", "crystal · krystal"), role: "", portrait: x => x.drawImage(crystalSprite(1), 0, 0) }, [
+  startTalk({ name: t("krystal · crystal", "crystal · krystal"), role: "", portrait: x => x.drawImage(MONART.crystal(1).cv, 4, 2) }, [
     { s: "[Krystal|A crystal|krystal=crystal (masculine)]! [Svítí|It's glowing|svítí=it shines (svítit · on)]." },
     { s: "[Je studený|It's cold|je=it is · studený=cold (masculine, matches krystal)]. Something stirs, just out of reach…" }
   ], () => { W.paused = false; if (S.crystals === 0 && S.items.krystal) setTimeout(() => useCrystal(() => toast(t("💎 More crystals: the shop · Menu → Vzpomínky", "💎 Další krystaly: obchod · Menu → Memories"), 3500)), 200); });
@@ -236,12 +229,13 @@ function advance(e, dt) {
 const snowOn = () => !!(W.map && W.map.id === "village" && S.flags.ste_start);
 const duskOn = () => !!(W.map && W.map.id === "village" && S.flags.ste_start && !S.flags.ste_done && typeof steDoneN === "function" && steDoneN() >= 4);
 function snowStep(dt) {
-  if (!W.flakes) W.flakes = Array.from({ length: 46 }, (_, i) => ({ x: hash(i, 1) * 160, y: hash(i, 2) * 144, v: 9 + hash(i, 3) * 12, p: hash(i, 4) * 6.3 }));
-  for (const f of W.flakes) { f.y += f.v * dt; f.x += Math.sin(W.t * 1.3 + f.p) * 7 * dt; if (f.y > 146) { f.y = -2; f.x = Math.random() * 160; } if (f.x < -2) f.x += 164; if (f.x > 162) f.x -= 164; }
+  if (!W.flakes) W.flakes = Array.from({ length: 64 }, (_, i) => ({ x: hash(i, 1) * VW, y: hash(i, 2) * 216, v: 14 + hash(i, 3) * 18, p: hash(i, 4) * 6.3 }));
+  for (const f of W.flakes) { f.y += f.v * dt; f.x += Math.sin(W.t * 1.3 + f.p) * 10 * dt; if (f.y > 219) { f.y = -3; f.x = Math.random() * VW; } if (f.x < -3) f.x += VW + 6; if (f.x > VW + 3) f.x -= VW + 6; }
 }
 function update(dt) {
   W.t += dt;
   if (snowOn()) snowStep(dt);
+  if (W.dress !== W.map.id + snowOn() + duskOn()) dressMap(); // the snow or the evening has just come
   const p = W.player;
   if (W.fade > 0) W.fade = Math.max(0, W.fade - dt * 2.5);
   if (!W.paused) {
@@ -301,16 +295,16 @@ function update(dt) {
     saveT += dt;
     if (saveT > 3) { saveT = 0; save(); }
   }
-  const m = W.map, vw = VIEW_W * T, vh = view.height;
+  const m = W.map, vw = VW, vh = view.height;
   // while a text box covers the bottom of the picture, the camera keeps the speakers in the part you can still see
   W.cover = W.cover || 0; W.coverNow = (W.coverNow || 0) + (W.cover - (W.coverNow || 0)) * Math.min(1, dt * 9);
   if (Math.abs(W.cover - W.coverNow) < 0.4) W.coverNow = W.cover;
   const seen = vh - W.coverNow, sp = W.cover ? speakerNpc() : null, fy = sp ? (p.py + sp.py) / 2 : p.py;
-  W.cam.x = Math.max(0, Math.min(m.w * T - vw, p.px + 8 - vw / 2));
-  const ty = m.h * T <= seen ? (m.h * T - seen) / 2 : Math.max(0, Math.min(m.h * T - seen, fy + 8 - seen / 2));
+  W.cam.x = Math.max(0, Math.min(m.w * T - vw, p.px + T / 2 - vw / 2));
+  const ty = m.h * T <= seen ? (m.h * T - seen) / 2 : Math.max(0, Math.min(m.h * T - seen, fy + T / 2 - seen / 2));
   let cy = ty;
   if (!W.cover) { // full screen: never let the see-through controls hide the hero, even at the bottom of a map
-    const pad = padCover(); if (pad) cy = Math.max(cy, p.py + 18 - (vh - pad));
+    const pad = padCover(); if (pad) cy = Math.max(cy, p.py + T + 3 - (vh - pad));
   }
   if (W.ease > 0 && W.easeMap === m) { W.ease -= dt; W.cam.y += (cy - W.cam.y) * Math.min(1, dt * 10); } else W.cam.y = cy;
   W.easeMap = m; if (W.cover) W.ease = 0.5;
@@ -330,55 +324,66 @@ const speakerNpc = () => typeof D !== "undefined" && D && D.speaker ? W.npcs.fin
 const candleOn = () => !!(W.map && W.map.id === "dum" && S.flags.ste_ready && !S.flags.ste_done);
 function drawCandlelight(cx, cy) {
   const f = 1 + Math.sin(W.t * 7) * 0.02 + Math.sin(W.t * 11.3) * 0.015;
-  const g = vctx.createRadialGradient(80 - cx, 74 - cy, 8, 80 - cx, 74 - cy, 92 * f);
+  const g = vctx.createRadialGradient(120 - cx, 111 - cy, 12, 120 - cx, 111 - cy, 138 * f);
   g.addColorStop(0, "rgba(255,190,90,.20)"); g.addColorStop(.45, "rgba(120,60,30,.12)"); g.addColorStop(1, "rgba(14,8,40,.62)");
-  vctx.fillStyle = g; vctx.fillRect(0, 0, 160, view.height);
+  vctx.fillStyle = g; vctx.fillRect(0, 0, VW, view.height);
 }
+const INKC = "#1c1230";
 function drawSpeaker(n, cx, cy) { // a small speech bubble with three dots
   const p = W.player, above = p.x === n.x && p.y === n.y - 1; // do not cover the hero
-  const x = Math.round(n.px - cx + (above ? 16 : 3)), y = above ? Math.round(n.py - cy - 4) : Math.round(n.py - cy - 12), k = (W.t * 4 | 0) % 4;
-  vctx.fillStyle = COL.ol; vctx.fillRect(x - 1, y, 12, 7); vctx.fillRect(x, y - 1, 10, 9); vctx.fillRect(x + 4, y + 8, 3, 1);
-  vctx.fillStyle = "#fff"; vctx.fillRect(x, y, 10, 7); vctx.fillRect(x + 4, y + 7, 2, 1);
-  vctx.fillStyle = "#3a6ab8"; for (let i = 0; i < 3; i++) if (i < k || k === 0) vctx.fillRect(x + 1 + i * 3, y + 3, 2, 2);
+  const x = Math.round(n.px - cx + (above ? 24 : 4)), y = Math.round(n.py - cy - (above ? 6 : 27)), k = (W.t * 4 | 0) % 4;
+  vctx.fillStyle = INKC; vctx.fillRect(x - 1, y + 1, 18, 8); vctx.fillRect(x + 1, y - 1, 14, 12); vctx.fillRect(x, y, 16, 10); vctx.fillRect(x + 6, y + 11, 5, 2); vctx.fillRect(x + 7, y + 13, 3, 1);
+  vctx.fillStyle = "#fff"; vctx.fillRect(x, y + 1, 16, 8); vctx.fillRect(x + 1, y, 14, 10); vctx.fillRect(x + 7, y + 10, 3, 2); vctx.fillRect(x + 8, y + 12, 1, 1);
+  vctx.fillStyle = "#3a6ab8"; for (let i = 0; i < 3; i++) if (i < k || k === 0) vctx.fillRect(x + 2 + i * 4, y + 4, 3, 3);
 }
-function shadow(x, y) { vctx.fillStyle = "rgba(0,0,0,.22)"; vctx.fillRect(x + 3, y + 14, 10, 2); vctx.fillRect(x + 4, y + 13, 8, 1); }
+function drawMark(bx, by, col) { // "!" over whatever you can talk to
+  vctx.fillStyle = INKC; vctx.fillRect(bx - 1, by, 11, 11); vctx.fillRect(bx, by - 1, 9, 13); vctx.fillRect(bx + 3, by + 12, 3, 2);
+  vctx.fillStyle = "#fff"; vctx.fillRect(bx, by, 9, 11); vctx.fillRect(bx + 4, by + 11, 1, 2);
+  vctx.fillStyle = col; vctx.fillRect(bx + 3, by + 2, 3, 4); vctx.fillRect(bx + 4, by + 6, 1, 1); vctx.fillRect(bx + 3, by + 8, 3, 2);
+}
+const putShadow = (cx, cy, rx, ry) => { const s = A16.blobShadow(rx, ry); vctx.drawImage(s, Math.round(cx) - (s.width >> 1), Math.round(cy) - (s.height >> 1)); };
+/* which picture shows this person, animal or monster right now */
+function bodyOf(e) {
+  if (e.mon) return MONART.small(e.kind, (W.t * 2 + e.home.x) % 2 < 1 ? 0 : 1);
+  if (e !== W.player && e.def.animal) return ANI.pet(e.def.animal, (W.t * 1.2 + e.x) % 3 < 0.4 ? 1 : 0);
+  return ANI.body(e === W.player ? "hero" : e.id, e.dir, e.moving && e.mt > 0.2 && e.mt < 0.8 ? (e.step ? 1 : 2) : 0);
+}
 function render() {
-  const cx = Math.round(W.cam.x), cy = Math.round(W.cam.y);
-  if (W.coverNow || view.height > 144) { vctx.fillStyle = "#10131c"; vctx.fillRect(0, 0, 160, view.height); }
-  vctx.drawImage(W.ground[(W.t / 0.7 | 0) % 2], -cx, -cy);
-  const list = [];
-  for (const s of W.statics) if (s.x - cx < 170 && s.x + s.img.width - cx > -10 && s.y - cy < view.height + 16 && s.base - cy > -10) list.push(s);
-  for (const pu of W.map.pickups || []) if (!S.flags[pu.flag]) list.push({ img: crystalSprite((W.t * 2 | 0) % 2), x: pu.x * T, y: pu.y * T - 2 - (Math.sin(W.t * 3) > 0 ? 1 : 0), base: pu.y * T + 1 });
-  const chars = [...W.npcs, ...W.mons, W.player];
-  for (const e of chars) list.push({ e, base: e.py + T + (e === W.player ? 0.5 : 0) });
-  list.sort((a, b) => a.base - b.base);
-  for (const it of list) {
-    if (it.img) { vctx.drawImage(it.img, it.x - cx, it.y - cy); continue; }
-    const e = it.e, x = e.px - cx, y = e.py - cy - 2;
-    if (x < -16 || x > 176 || y < -20 || y > view.height + 16) continue;
-    if (!e.mon) shadow(x, y + 2);
-    let img;
-    if (e.mon) { vctx.drawImage(monsterSprite(e.kind, false, (W.t * 2 + e.home.x) % 2 < 1 ? 0 : 1), x, y - (e.kind === "bludicka" ? 3 : 0)); continue; }
-    if (e === W.player) img = charSprite("hero", heroLook(), e.dir, e.moving && e.mt > 0.2 && e.mt < 0.8);
-    else if (e.def.animal) img = animalSprite(e.def.animal, (W.t * 1.2 + e.x) % 3 < 0.4 ? 1 : 0);
-    else img = charSprite(e.id, e.def.look, e.dir, e.moving && e.mt > 0.2 && e.mt < 0.8);
-    const flip = e.moving && e.step && (e.dir === "up" || e.dir === "down");
-    if (flip) { vctx.save(); vctx.translate(x + 16, y); vctx.scale(-1, 1); vctx.drawImage(img, 0, 0); vctx.restore(); }
-    else vctx.drawImage(img, x, y);
+  const cx = Math.round(W.cam.x), cy = Math.round(W.cam.y), vh = view.height;
+  vctx.fillStyle = A16.indoor(W.map) ? "#1c1220" : "#10131c"; vctx.fillRect(0, 0, VW, vh);
+  vctx.drawImage(W.ground, -cx, -cy);
+  for (const [x, y] of W.wet) { // ripples drifting over open water
+    const X = x * T - cx, Y = y * T - cy; if (X < -T || X > VW || Y < -T || Y > vh) continue;
+    for (let i = 0; i < 2; i++) { const q = (W.t * .32 + hash(x, y, i + 1)) % 1, a = Math.sin(q * Math.PI), w = 3 + a * 7 | 0; vctx.fillStyle = `rgba(190,230,250,${(a * .6).toFixed(2)})`; vctx.fillRect(X + (hash(x, y, i + 9) * 14 + q * 5 | 0), Y + (hash(x, y, i + 5) * 22 | 0), w, 1); }
   }
-  if (duskOn()) { vctx.fillStyle = "rgba(28,22,78,.34)"; vctx.fillRect(0, 0, 160, view.height); }
-  if (snowOn() && W.flakes) { vctx.fillStyle = "rgba(255,255,255,.92)"; for (let oy = 0; oy < view.height; oy += 146) for (const f of W.flakes) vctx.fillRect(Math.round(f.x), Math.round(f.y) + oy, f.v > 15 ? 2 : 1, f.v > 15 ? 2 : 1); }
+  for (const [x, y] of W.fires) vctx.drawImage(A16.fires[(W.t * 6 | 0) % 3].cv, x * T + 4 - cx, y * T + 4 - cy);
+  const list = [], chars = [...W.npcs, ...W.mons, W.player];
+  for (const s of W.statics) if (s.x < cx + VW && s.x + s.img.width > cx && s.y < cy + vh && s.y + s.img.height > cy) { list.push(s); if (s.deco) putShadow(s.sh[0] - cx, s.sh[1] - cy, s.sh[2], s.sh[3]); }
+  for (const pu of W.map.pickups || []) if (!S.flags[pu.flag]) { const X = pu.x * T, Y = pu.y * T; putShadow(X + 13 - cx, Y + 21 - cy, 6, 2); list.push({ img: MONART.crystal((W.t * 2 | 0) % 2).cv, x: X, y: Y - 7 - Math.round(Math.sin(W.t * 3) * 1.5), base: Y + T - 1 }); }
+  for (const e of chars) {
+    const X = e.px + 12, Y = e.py + T; if (X < cx - 30 || X > cx + VW + 30 || Y < cy - 10 || Y > cy + vh + 50) continue;
+    const b = bodyOf(e), fly = e.kind === "bludicka" ? 4 + Math.round(Math.sin(W.t * 2.4 + e.home.x) * 2) : 0;
+    putShadow(X + 1 - cx, Y - 3 - cy, e.mon ? 10 : 8, 3);
+    list.push({ img: b.cv, x: Math.round(X - b.w / 2), y: Y - b.h - fly, base: Y + (e === W.player ? 0.5 : 0) });
+  }
+  list.sort((a, b) => a.base - b.base);
+  for (const it of list) vctx.drawImage(it.img, it.x - cx, it.y - cy);
+  for (const b of W.map.buildings) if (b.kind !== "chapel") { // chimney smoke
+    const sx = (b.x + b.w) * T - 34 - cx, sy = b.y * T - 12 - cy; if (sx < -20 || sx > VW + 20 || sy < -20 || sy > vh + 60) continue;
+    for (let i = 0; i < 5; i++) { const q = (W.t * .16 + i / 5) % 1, r = Math.round(2 + q * 5), X = Math.round(sx + Math.sin(q * 5 + b.x) * 3 + q * 12), Y = Math.round(sy - q * 36); vctx.fillStyle = `rgba(232,236,246,${(.5 * (1 - q)).toFixed(2)})`; vctx.fillRect(X - r, Y - r + 1, r * 2, r * 2 - 2); vctx.fillRect(X - r + 1, Y - r, r * 2 - 2, r * 2); }
+  }
+  if (W.dusk) { vctx.globalCompositeOperation = "multiply"; vctx.drawImage(W.dusk, -cx, -cy); vctx.globalCompositeOperation = "lighter"; vctx.fillStyle = "rgb(6,8,18)"; vctx.fillRect(0, 0, VW, vh); vctx.globalCompositeOperation = "source-over"; }
+  if (snowOn() && W.flakes) for (let oy = 0; oy < vh; oy += 222) for (const f of W.flakes) { // three sizes: far, near and the odd star
+    const x = Math.round(f.x), y = Math.round(f.y) + oy; vctx.fillStyle = f.v > 20 ? "#fff" : "#c4d4f4";
+    if (f.v > 29) { vctx.fillRect(x - 1, y, 3, 1); vctx.fillRect(x, y - 1, 1, 3); } else { const s = f.v > 20 ? 2 : 1; vctx.fillRect(x, y, s, s); }
+  }
   if (candleOn()) drawCandlelight(cx, cy);
   const spk = speakerNpc(); if (spk) drawSpeaker(spk, cx, cy);
-  // "!" over whatever you can talk to
   if (!W.paused && !W.player.moving) {
     const [fx, fy] = facing(), th = thingAt(fx, fy);
     if (th) {
-      let bx = fx * T - cx + 9, by = fy * T - cy - 9 + (Math.sin(W.t * 6) > 0 ? 0 : 1);
-      if (th.kind === "npc" || th.kind === "mon") { bx = th.n.px - cx + 9; by = th.n.py - cy - 11 + (Math.sin(W.t * 6) > 0 ? 0 : 1); }
-      vctx.fillStyle = "#1c1622"; vctx.fillRect(bx - 1, by - 1, 7, 9);
-      vctx.fillStyle = "#fff"; vctx.fillRect(bx, by, 5, 7);
-      vctx.fillStyle = th.kind === "npc" ? "#c8323a" : th.kind === "mon" ? "#e07a1a" : "#3a6ab8"; vctx.fillRect(bx + 2, by + 1, 1, 3); vctx.fillRect(bx + 2, by + 5, 1, 1);
+      const who = th.kind === "npc" || th.kind === "mon", tall = th.n && th.n.def.animal ? 16 : 30, bob = Math.sin(W.t * 6) > 0 ? 0 : 1;
+      drawMark((who ? th.n.px : fx * T) - cx + 8, (who ? th.n.py - tall : fy * T - 14) - cy + bob, th.kind === "npc" ? "#c8323a" : th.kind === "mon" ? "#e07a1a" : "#3a6ab8");
     }
   }
 }
@@ -389,7 +394,7 @@ function loop(t) {
   const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
   if (W.map) {
     update(dt); render();
-    if (W.fade > 0) { vctx.fillStyle = `rgba(0,0,0,${Math.min(1, W.fade)})`; vctx.fillRect(0, 0, 160, view.height); }
+    if (W.fade > 0) { vctx.fillStyle = `rgba(0,0,0,${Math.min(1, W.fade)})`; vctx.fillRect(0, 0, VW, view.height); }
   }
   requestAnimationFrame(loop);
 }

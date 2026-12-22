@@ -28,14 +28,14 @@ def check(cond, msg):
 
 
 def place(page, x, y, d):
-    page.evaluate(f'''() => {{ Object.assign(W.player, {{x: {x}, y: {y}, px: {x}*16, py: {y}*16, dir: "{d}", moving: false}});
+    page.evaluate(f'''() => {{ Object.assign(W.player, {{x: {x}, y: {y}, px: {x}* 24, py: {y}* 24, dir: "{d}", moving: false}});
         S.x = {x}; S.y = {y}; S.dir = "{d}"; W.grace = 0; }}''')
     page.wait_for_timeout(120)
 
 
 def stand_by_npc(page, nid):
     page.evaluate(f'''() => {{ const n = W.npcs.find(n => n.id === "{nid}"); n.wander = 0; n.moving = false;
-        Object.assign(W.player, {{x: n.x - 1, y: n.y, px: (n.x - 1) * 16, py: n.y * 16, dir: "right", moving: false}}); }}''')
+        Object.assign(W.player, {{x: n.x - 1, y: n.y, px: (n.x - 1) * 24, py: n.y * 24, dir: "right", moving: false}}); }}''')
     page.wait_for_timeout(150)
 
 
@@ -127,7 +127,7 @@ def run(p, name, w, h):
 
     # forester moves the log
     stand_by_npc(page, 'myslivec')
-    page.evaluate('() => { const n = W.npcs.find(n => n.id === "myslivec"); Object.assign(W.player, {x: n.x, y: n.y - 1, px: n.x*16, py: (n.y-1)*16, dir: "down"}); }')
+    page.evaluate('() => { const n = W.npcs.find(n => n.id === "myslivec"); Object.assign(W.player, {x: n.x, y: n.y - 1, px: n.x* 24, py: (n.y-1)* 24, dir: "down"}); }')
     page.wait_for_timeout(150); press_a(page)
     talk_through(page, ['Ano, mám meč.'])
     page.wait_for_timeout(300)
@@ -167,7 +167,7 @@ def run(p, name, w, h):
     # see each monster on the map
     for kind, shotn in [('bludicka', 'b6_bog'), ('hejkal', 'b7_deep')]:
         page.evaluate(f'''() => {{ const m = W.mons.find(m => m.kind === "{kind}");
-            Object.assign(W.player, {{x: m.x, y: m.y + 2, px: m.x*16, py: (m.y+2)*16}}); W.mons.forEach(m => m.wander = 0); }}''')
+            Object.assign(W.player, {{x: m.x, y: m.y + 2, px: m.x* 24, py: (m.y+2)* 24}}); W.mons.forEach(m => m.wander = 0); }}''')
         page.evaluate('W.grace = 99'); page.wait_for_timeout(300)
         page.screenshot(path=f'{OUT}/{name}_{shotn}.png')
     page.evaluate('W.grace = 0')

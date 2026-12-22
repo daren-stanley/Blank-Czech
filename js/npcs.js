@@ -7,7 +7,6 @@ const C = s => `<span class="cz">${s}</span>`;
 const NPCS = {
   horakova: {
     name: "paní Horáková", role: "older neighbour · say vy",
-    look: { hair: "#c8c8c8", skin: "#eec4a0", shirt: "#4a6a8a", pants: "#3a5a4a", dress: "#3a5a4a", scarf: true, hatCol: "#b8403a", boots: "#3a2a20" },
     first: [
       { ask: "[Dobrý den|Hello|dobrý=good · den=day]!", o: [
         { t: "Dobrý den!", ok: true },
@@ -32,7 +31,6 @@ const NPCS = {
   },
   pepik: {
     name: "Pepík", role: "village boy · say ty",
-    look: { hair: "#e0b050", skin: "#f4cfa8", shirt: "#d04a3a", pants: "#3a5aa0", kid: true },
     first: [
       { ask: "[Ahoj|Hi]! [Jak se jmenuješ|What's your name|jak=how · se=yourself · jmenuješ=you are called (jmenovat se · ty)]?", o: [
         { t: "Ahoj! Jmenuju se Daren.", ok: true },
@@ -48,7 +46,6 @@ const NPCS = {
   },
   hostinsky: {
     name: "hostinský", role: "innkeeper · say vy",
-    look: { hair: "#5a3a24", skin: "#e8b890", shirt: "#e8e4d8", pants: "#5a4030", apron: true, beard: "mo", beardCol: "#3a2414" },
     first: [
       { ask: "[Dobrý den|Hello]! [Máte hlad|Are you hungry|máte=you have (mít · vy) · hlad=hunger (masculine)]?", o: [
         { t: "Ano, mám hlad.", ok: true },
@@ -61,7 +58,6 @@ const NPCS = {
   },
   prodavacka: {
     name: "prodavačka", role: "shopkeeper · say vy",
-    look: { hair: "#4a2a1a", skin: "#f0c8a0", shirt: "#e8c050", pants: "#3a5aa0", dress: "#3a5aa0", long: true },
     first: [
       { ask: "[Dobrý den|Hello]! [Co si přejete|What would you like|co=what · si přejete=you wish (přát si · vy)]?", o: [
         { t: "Chléb, prosím.", ok: true },
@@ -73,7 +69,6 @@ const NPCS = {
   },
   karel: {
     name: "Karel", role: "trainer · says ty to you",
-    look: { hair: "#1e1a1a", skin: "#e8bc94", shirt: "#3f8a4a", pants: "#3a3a4a" },
     first: [
       { ask: "[Ahoj|Hi]! [Já jsem Karel|I'm Karel]. [Kdo jsi ty|Who are you|kdo=who · jsi=are (být · ty) · ty=you]?", o: [
         { t: "Já jsem Daren.", ok: true },
@@ -90,7 +85,6 @@ const NPCS = {
   },
   rybar: {
     name: "rybář", role: "fisherman · say vy",
-    look: { hair: "#b8b8b8", skin: "#e4b088", shirt: "#6a7a4a", pants: "#4a4a5a", hat: true, hatCol: "#7a7a3a", beard: "full", beardCol: "#d8d8d8" },
     first: [
       { s: "[Psst|Shh]! [Ryby spí|The fish are sleeping|ryby=fish (plural) · spí=sleep (spát · oni)]." },
       { ask: "[Rozumíte|Do you understand|rozumíte=you understand (rozumět · vy)]?", o: [
@@ -103,7 +97,6 @@ const NPCS = {
   },
   myslivec: {
     name: "myslivec", role: "forester · say vy",
-    look: { hair: "#6a4a2a", skin: "#e0b088", shirt: "#4a6a3a", pants: "#6a4a30", hat: true, hatCol: "#3a5a2a", feather: true, beard: "full", beardCol: "#6a4a2a" },
     first: [
       { s: "[Stůjte|Stop|stůjte=stop! (said to vy)]! [Les je nebezpečný|The forest is dangerous|les=forest (masculine) · je=is · nebezpečný=dangerous (masculine, matches les)]." },
       { s: "[V lese jsou příšery|There are monsters in the forest|v lese=in the forest (les → lese after v) · jsou=are (být · oni) · příšery=monsters]." },
@@ -118,8 +111,6 @@ const NPCS = {
   kocka: { name: "kočka", role: "the cat", animal: "kocka", first: [{ s: "[Mňau|Miaow]!" }], again: [["[Mňau|Miaow]…"]] },
   pes: { name: "pes", role: "the inn's dog", animal: "pes", first: [{ s: "[Haf haf|Woof woof|haf=woof – Czech dogs say haf]!" }], again: [["[Haf|Woof]!"]] }
 };
-const HERO = { hair: "#6a4228", skin: "#f0c8a0", shirt: "#3a6ab8", pants: "#33384a", boots: "#4a3020" };
-const heroLook = () => S.names && S.names.hg === "f" ? Object.assign({}, HERO, { long: true }) : HERO;
 /* English version: place names on the map */
 const placeName = m => EN ? ({ village: "Lindley", forest: "The forest", hospoda: "The Linden Tree", dum: "Grandma's house" })[m.id] || m.name : m.name;
 
@@ -187,7 +178,7 @@ function giveSword() {
   const k = NPCS.karel;
   S.flags.sword = true; S.items.lektvar += 1; save(); hud();
   W.paused = true;
-  startTalk({ name: k.name, role: k.role, id: "karel", portrait: x => x.drawImage(charSprite("karel", k.look, "down", false), 0, 0) }, [
+  startTalk({ name: k.name, role: k.role, id: "karel" }, [
     { s: "[Výborně|Excellent|výborně=excellent]! [Tady máš dřevěný meč|Here's a wooden sword|tady máš=here you go (to ty) · dřevěný=wooden (masculine, matches meč) · meč=sword]." },
     { s: "[A jeden lektvar|And one potion|jeden=one (masculine) · lektvar=potion (masculine)]. [Ukaž ten meč myslivci|Show the sword to the forester|ukaž=show! (to ty) · ten meč=the sword · myslivci=to the forester (dative)]." }
   ], () => { W.paused = false; setTimeout(() => { sfx("xp"); toast(tl("🗡 Dřevěný meč · 🧪 +1 lektvar", "🗡 Wooden sword · 🧪 +1 potion")); }, 200); });

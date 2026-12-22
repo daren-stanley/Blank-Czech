@@ -107,7 +107,7 @@ function newVisit() {
   const sweet = Math.random() < 0.5;
   return { menu, sweet, want: [want(["piti"]), want(Math.random() < 0.3 ? ["polevky"] : ["hlavni"]), ...(sweet ? [want(["dezerty"])] : [])], got: [], miss: 0, wrongDish: 0 };
 }
-const WAITER = () => ({ name: NPCS.cisnik.name, role: NPCS.cisnik.role, id: "cisnik", onWrong: () => { if (V) V.miss++; }, portrait: x => x.drawImage(charSprite("cisnik", NPCS.cisnik.look, "down", false), 0, 0) });
+const WAITER = () => ({ name: NPCS.cisnik.name, role: NPCS.cisnik.role, id: "cisnik", onWrong: () => { if (V) V.miss++; } });
 const sayW = steps => new Promise(r => startTalk(WAITER(), steps, r));
 const plain = q => ({ ask: q.ask, o: q.o });
 
@@ -155,7 +155,7 @@ async function serve(list) {
   const wrong = list.filter(m => !V.want.includes(m.d));
   if (wrong.length) {
     const lines = wrong.map(m => { const w = V.want[V.got.indexOf(m)]; return EN ? { s: `Hm. Tohle je ${m.d.en}. ${X("{Měl~Měla}")} jsi chuť na něco jiného: [${w.en}|${w.nom}|]. Nevadí.` } : { s: `Hm. This is ${m.d.en}. You fancied ${w.en}: [${w.nom}|${w.en}|${w.gl}]. Still, it's hot.` }; });
-    await new Promise(r => startTalk({ name: heroName(), role: t("the wrong dish", "špatné jídlo"), portrait: x => x.drawImage(charSprite("hero", heroLook(), "down", false), 0, 0) }, lines, r));
+    await new Promise(r => startTalk({ name: heroName(), role: t("the wrong dish", "špatné jídlo"), id: "hero" }, lines, r));
   }
   return true;
 }
@@ -219,7 +219,6 @@ function listekKey(k) {
 /* ---------- people and the way in ---------- */
 NPCS.cisnik = {
   name: "číšník", role: "waiter · say vy",
-  look: { hair: "#20181a", skin: "#ecc09a", shirt: "#f2efe6", pants: "#22222c", apron: true },
   first: [
     { s: "[Dobrý den|Hello]! [Vítejte v restauraci U Lípy|Welcome to the U Lípy restaurant|vítejte=welcome (to vy) · v restauraci=in the restaurant (v + locative) · U Lípy=At the Linden]." },
     { s: "[Posaďte se ke stolu, prosím|Please sit down at a table|posaďte se=sit down (to vy) · ke stolu=to the table (k + dative: stůl → stolu)]." }],
@@ -227,7 +226,6 @@ NPCS.cisnik = {
 };
 NPCS.vavra = {
   name: "pan Vávra", role: "regular · say vy",
-  look: { hair: "#8a8a8a", skin: "#e8b48c", shirt: "#7a3a3a", pants: "#3a3a4a", hat: true, hatCol: "#4a4a52", beard: "mo", beardCol: "#8a8a8a" },
   first: [
     { ask: "[Dobrý den|Hello]! [Dáte si pivo|Will you have a beer|dáte si=you'll have (dát si · vy) · pivo=beer (neuter)]?", o: [
       { t: "Ano, dám si pivo.", ok: true, then: [{ s: "[Na zdraví|Cheers|na=to · zdraví=health (neuter)]!" }, { s: "[Svíčková je tady výborná|The svíčková is excellent here|svíčková=beef in cream sauce (feminine) · je=is · tady=here · výborná=excellent (feminine)]." }] },
