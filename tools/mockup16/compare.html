@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Vzpomínky 16-bit look</title>
+<meta name="claude:search" content="A before-and-after mock-up of a Czech-learning pixel-art RPG, comparing its current simple look with a richer 16-bit SNES-style one. Pick a scene (village, Christmas Eve, forest, battle) and drag the divider across the phone screen to compare.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+20&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12382f;--deep:#0c2823;--ink:#f8f2de;--soft:#b9d3bd;--red:#dc4f3c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Jersey 20",sans-serif;font-weight:400;line-height:1.05;margin:0}h1{font-size:40px}h2{font-size:32px}p{margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:1000px;margin:auto;padding:16px;display:grid;gap:14px;justify-items:center}
+main>p{color:var(--soft);text-align:center}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;max-width:440px}
+nav button{font:700 15px/1.1 inherit;font-family:inherit;min-height:48px;padding:4px;border:2px solid #2f6a55;border-radius:6px;background:var(--deep);color:var(--ink)}
+nav button[aria-pressed=true]{background:var(--red);border-color:#f7a07a;color:#fff}
+button:focus-visible,input:focus-visible+*{outline:3px solid #fff}
+#f{position:relative;width:min(100%,440px);aspect-ratio:360/780;border-radius:18px;overflow:hidden;border:4px solid var(--deep);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize;--p:50%}
+#f img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#a{clip-path:inset(0 0 0 var(--p))}
+#l{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;pointer-events:none}
+#l::after{content:"◂ ▸";position:absolute;top:46%;left:50%;translate:-50% -50%;background:#fff;color:#12382f;font-weight:700;border-radius:24px;padding:10px 8px;white-space:nowrap;line-height:1}
+.t{position:absolute;top:9%;padding:3px 9px;border-radius:5px;background:#0c2823e0;font-weight:700;font-size:15px;pointer-events:none}
+.q{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:440px}
+.q button{font:700 16px inherit;font-family:inherit;min-height:48px;border:0;border-radius:6px;background:#1e5546;color:var(--ink)}
+</style>
+<main>
+<h1>Vzpomínky in 16-bit</h1>
+<p>Drag across the screen to compare.</p>
+<nav id="n" aria-label="Scene"><button data-s="day">Village</button><button data-s="eve">Štědrý den</button><button data-s="forest">Forest</button><button data-s="battle">Battle</button></nav>
+<div id="f" role="slider" tabindex="0" aria-label="Compare now with 16-bit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+<img id="b" src="day_before.png" alt="The game as it looks now"><img id="a" src="day_after.png" alt="The same scene in the 16-bit look"><span class="t" style="left:8px">Now</span><span class="t" style="right:8px">16-bit</span><div id="l"></div></div>
+<div class="q"><button data-p="100">All now</button><button data-p="0">All 16-bit</button></div>
+</main>
+<style>section{background:var(--deep);padding:32px 16px 40px}section>div{max-width:800px;margin:auto;display:grid;gap:18px}dl{margin:0;display:grid;gap:14px}dt{font-weight:700}dd{margin:0;color:var(--soft)}</style>
+<section><div>
+<h2>What changes</h2>
+<dl>
+<div><dt>Finer pixels, same view</dt><dd>You still see 10 tiles across, but each has 24 × 24 pixels in place of 16 × 16. That makes the screen 240 pixels wide, close to the 256 of a SNES.</dd></div>
+<div><dt>Light and depth</dt><dd>Everything is lit from the top left, with six or so shades per material, coloured outlines and cast shadows.</dd></div>
+<div><dt>Taller people</dt><dd>Villagers grow from 16 to about 30 pixels tall, with proper faces, beards and clothes.</dd></div>
+<div><dt>Christmas Eve</dt><dd>Snow settles on roofs, trees and cobbles, and lamps and windows glow in the dusk.</dd></div>
+<div><dt>Battles</dt><dd>A taller picture with a deep forest, a much bigger Hejkal, and you in the scene with your wooden sword.</dd></div>
+</dl>
+<p>These are still pictures of the real maps drawn in the new style. The live game hasn’t changed.</p>
+</div></section>
+<script>{
+const $=i=>document.getElementById(i),f=$('f');let p=50;
+const set=v=>{p=Math.max(0,Math.min(100,v));f.style.setProperty('--p',p+'%');f.setAttribute('aria-valuenow',Math.round(p))};
+const at=e=>{const r=f.getBoundingClientRect();set((e.clientX-r.left)/r.width*100)};
+f.addEventListener('pointerdown',e=>{f.setPointerCapture(e.pointerId);at(e)});
+f.addEventListener('pointermove',e=>{if(f.hasPointerCapture(e.pointerId))at(e)});
+f.addEventListener('keydown',e=>{const d={ArrowLeft:-5,ArrowRight:5}[e.key];if(d){e.preventDefault();set(p+d)}});
+const show=s=>{$('b').src=s+'_before.png';$('a').src=s+'_after.png';document.querySelectorAll('#n button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s))};
+$('n').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.s)};
+document.querySelectorAll('.q button').forEach(b=>b.onclick=()=>set(+b.dataset.p));
+show('day');for(const s of ['eve','forest','battle'])for(const k of ['before','after'])new Image().src=s+'_'+k+'.png';
+}</script></body></html>
