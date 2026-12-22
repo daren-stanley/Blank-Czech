@@ -32,6 +32,10 @@ const RAMP = {
   slate: R("#262c44 #38425e #4e5b78 #687794 #8694ac #aab8c8"),
   white: R("#8a7f94 #aea2a8 #ccc0b8 #e2d8c8 #f2eada #fdf8ec"),
   yellow: R("#94684a #b98a50 #d4aa5c #e8c670 #f4dc92 #fcf0bc"),
+  cream: R("#94806c #b89c80 #d6bc98 #e8d4b0 #f4e6c8 #fdf6e2"),
+  mint: R("#4e7a74 #6a9c8c #8cbca4 #acd4b8 #cce8cc #e8f8e2"),
+  pink: R("#94586a #b87682 #d6989a #e8b4b0 #f4d0c6 #fdeae0"),
+  blue: R("#4e6490 #6a84ac #8ca8c8 #accade #cce2ee #e8f6fa"),
   iron: R("#14141e #22242f #363a48 #525868 #7c8494 #b4bcc8"),
   straw: R("#6e4a2a #96692f #bd9038 #dcb648 #f0d56c #fbefa4"),
   fur: R("#141f24 #1f3530 #2e4e38 #466a40 #688a4c #94ab5e #c4cb80")
@@ -224,10 +228,49 @@ function building(bd, o = {}) {
     b.rect(tx + 13, 0, 2, 9, i => hx(i ? "#d89020" : "#ffe27a")); b.rect(tx + 10, 2, 8, 2, (i, j) => hx(j ? "#d89020" : "#ffe27a"));
     b.rect(tx + 9, t0 + 8, 10, 15, (i, j) => { if (j < 4 && Math.abs(i - 4.5) > j + 1.5) return RAMP.white[3]; return lit ? hx(j < 8 ? "#ffd86a" : "#f09a38") : tone(R("#141c3c #243a68 #4a74a4"), .7 - j * .05, i, j); }); b.ball(tx + 14, t0 + 17, 3.5, 4, RAMP.straw);
   }
+  if (bd.clock) { const cx = dx + 12, cy = 48; for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) { const q = Math.hypot(x, y); if (q < 8.5) b.set(cx + x, cy + y, q > 7 ? hx(x + y < 0 ? "#ffe27a" : "#b87820") : q > 5.4 && (!x || !y) ? INK : lit ? hx("#fff2b8") : hx("#fffaf0")); } b.rect(cx, cy - 5, 1, 6, INK); b.rect(cx, cy, 4, 1, INK); }
+  if (bd.mark) markAt(b, bd.mark, dx + 3, bd.kind === "shop" ? R0 - 9 : R0 - 2);
   // outline only on the silhouette sides
   return { b: b.outline(.75), over };
 }
 
+
+/* ---------- the market town ---------- */
+const fountain = snow => memo("V" + snow, () => { // a stone basin, a bowl on a pillar, and a fish on top
+  const b = new Buf(56, 66), WT = RAMP.water;
+  for (let y = 40; y < 62; y++) for (let x = 3; x < 53; x++) { const e = y > 55 ? (y - 55) * 1.2 : 0; if (x < 3 + e || x > 52 - e) continue; const r = (y - 40) / 6 | 0, sx = (x + r % 2 * 6) % 12; let v = .86 - (x - 3) / 50 * .55 + (hash((x + r % 2 * 6) / 12 | 0, r, 8) - .5) * .18; if (!sx || (y - 40) % 6 === 5) v -= .28; b.set(x, y, tone(RAMP.stone, v, x, y, .3)); }
+  for (let y = 31; y < 50; y++) for (let x = 2; x < 54; x++) { const q = ((x - 27.5) / 25.5) ** 2 + ((y - 40) / 8.5) ** 2; if (q > 1) continue; b.set(x, y, q > .78 ? (snow && y < 43 ? RAMP.snow[5 - (x > 34)] : tone(RAMP.stone, .98 - x / 90, x, y, .2)) : tone(WT, .42 + (vn(x, y * 2.4, 7, 3) - .5) * .7 + (y - 40) * .02, x, y, .4)); }
+  b.post(24, 20, 8, 24, RAMP.stone, { n: .16 }); b.rect(22, 41, 12, 3, (i, j) => RAMP.stone[4 - j - (i > 8)]);
+  for (let y = 16; y < 26; y++) for (let x = 10; x < 46; x++) { const dx = (x - 27.5) / 17.5, q = dx * dx + ((y - 18) / (y < 18 ? 3 : 7)) ** 2; if (q < 1) b.set(x, y, y < 18 ? WT[4 - (q > .5)] : tone(RAMP.stone, .9 - (y - 18) * .08 - (x - 10) / 70, x, y, .25)); } b.rect(11, 17, 34, 2, (i, j) => snow && !j ? RAMP.snow[5] : RAMP.stone[5 - j - (i > 24)]);
+  for (let k = 0; k < 15; k++) { const a = k / 14, w = Math.sin(a * 3.1) * 3.6 + (k < 3 ? 3 - k : 0) + .6, X = 28 + Math.sin(a * 4) * 2.5; for (let x = -w; x <= w; x++) b.set(X + x, 3 + k, tone(R("#2a5a5e #3a7f7a #5aa894 #8ccfae #c8f0cc"), .78 - x / w * .4 - (k % 3 === 0 ? .14 : 0), x + 40 | 0, k, .2)); } b.set(26, 13, INK); b.rect(25, 16, 7, 2, RAMP.stone[2]);
+  for (const [x, y, h] of [[12, 24, 16], [43, 24, 16], [20, 26, 15], [35, 26, 15]]) for (let j = 0; j < h; j++) if ((j + x) % 5) b.set(x + (j > h * .6 ? 0 : 0), y + j, j % 3 ? WT[5] : [255, 255, 255], .85);
+  return b.outline(.7);
+});
+const stall = (v, snow) => memo("S" + v + snow, () => { // a striped roof over a table of goods
+  const b = new Buf(52, 52), C = [RAMP.red, RAMP.leaf, RAMP.slate][v % 3];
+  for (const x of [4, 45]) b.post(x, 14, 3, 35, RAMP.wood); b.rect(5, 33, 42, 15, (i, j) => tone(RAMP.wood, j < 2 ? .95 : .52 - (i % 7 === 0 ? .26 : 0) - (j > 12 ? .16 : 0), i, j, .2)); b.rect(3, 31, 46, 3, (i, j) => RAMP.wood[[5, 4, 2][j]]);
+  b.rect(7, 18, 38, 13, (i, j) => mix(INK, C[1], .3 + j * .02));
+  if (v % 3 === 0) { // toys: a horse, a bear, a train
+    b.rect(10, 24, 9, 4, hx("#c8843a")); b.rect(17, 20, 3, 6, hx("#c8843a")); b.rect(18, 20, 4, 3, hx("#d89a4c")); for (const x of [10, 13, 17]) b.rect(x, 28, 2, 3, hx("#8a5226")); b.rect(16, 20, 1, 5, hx("#7a3a24")); b.set(20, 21, INK); b.rect(12, 23, 4, 2, hx("#d83a3a"));
+    b.ball(27, 27, 3.6, 3.8, rampOf("#a8703c")); b.ball(27, 21.5, 3, 2.8, rampOf("#a8703c")); b.set(24, 19, hx("#a8703c")); b.set(30, 19, hx("#a8703c")); b.set(26, 21, INK); b.set(28, 21, INK);
+    b.rect(34, 26, 9, 4, hx("#2f7fe0")); b.rect(39, 22, 4, 4, hx("#d83a3a")); b.rect(35, 22, 2, 4, INK); for (const x of [35, 38, 41]) b.rect(x, 30, 2, 1, hx("#ffd25a"));
+  } else for (let i = 0; i < 9; i++) for (let k = 0; k < 2; k++) b.ball(10 + i * 4, 29 - k * 4 + (i % 2), 2.6, 2.6, v % 3 === 1 ? (i < 3 ? R("#5a1428 #a8283a #e04a42 #ff9a6a") : i < 6 ? RAMP.straw : R("#2a5a2a #4a8a3a #7ab84a #b8e07a")) : (i < 5 ? RAMP.yellow : R("#6a3a1a #a8622a #e08a3a #ffb868")));
+  for (let y = 0; y < 18; y++) for (let x = 0; x < 52; x++) { const st = (x / 6.5 | 0) % 2, sc = x % 6.5; if (y > 14 && (sc < y - 14 || sc > 20 - y)) continue; if (y < 5 && (x < 5 - y || x > 46 + y)) continue; if (snow && y < 6 + hash(x >> 1, 5) * 3) { b.set(x, y, tone(RAMP.snow, .92 - y * .04 - x / 200, x, y)); continue; } b.set(x, y, tone(st ? RAMP.white : C, .95 - y * .022 - (y > 12 ? .2 : 0) - (sc > 5.4 ? .14 : 0), x, y, .2)); }
+  return b.outline();
+});
+const busStop = snow => memo("H" + snow, () => { const b = new Buf(22, 46), Y = R("#94601c #d09020 #f4c030 #ffe27a"); b.post(9, 12, 3, 32, RAMP.iron); for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) { const q = Math.hypot(x, y); if (q < 8.4) b.set(10 + x, 10 + y, q > 6.8 ? Y[2 - (x + y > 4)] : hx("#2a4a9a")); } b.rect(6, 7, 9, 6, (i, j) => j === 5 ? (i % 6 === 1 || i % 6 === 2 ? INK : hx("#2a4a9a")) : j > 0 && j < 3 && i % 3 ? hx("#7ab0e8") : [255, 255, 255]); b.rect(5, 22, 11, 9, (i, j) => i === 0 || j === 0 ? RAMP.white[5] : j % 2 ? RAMP.white[4] : RAMP.stone[2]); if (snow) b.rect(5, 1, 11, 2, i => RAMP.snow[5 - (i > 7)]); return b.outline(); });
+const planter = snow => memo("p" + snow, () => { const b = new Buf(24, 24); b.rect(3, 13, 18, 9, (i, j) => tone(RAMP.stone, .86 - i * .03 - (j < 2 ? -.1 : j > 7 ? .3 : 0) - (j === 2 ? .3 : 0), i, j, .2)); for (let i = 0; i < 9; i++) { const x = 4 + i * 2, h = 4 + hash(i, 3) * 5 | 0; for (let j = 0; j < h; j++) b.set(x, 13 - j, RAMP.leaf[2 + (j > 2) + (i % 2)]); const c = hx(["#f24a7a", "#b05ae0", "#ffd23a"][i % 3]); b.rect(x - 1, 12 - h, 3, 2, c); b.set(x, 11 - h, mix(c, [255, 255, 255], .5)); } if (snow) b.rect(3, 12, 18, 2, i => RAMP.snow[5 - (i % 5 === 0)]); return b.outline(); });
+/* the little picture over a door that says what the building is */
+const MARKS = {
+  bread: ["..yyyyyy..", ".yYYyYYyo.", "yYyYYyYYyo", "yyyyyyyyoo", ".oooooooo."], cup: ["..w..w....", "...w..w...", "rrrrrrr...", "rrrrrrrrr.", "rrrrrrr.r.", "rrrrrrrrr.", ".rrrrr...."],
+  cross: ["...ggg....", "...ggg....", ".ggggggg..", ".ggggggg..", ".ggggggg..", "...ggg....", "...ggg...."], book: ["bbbb.bbbb.", "bwwwbwwwb.", "bkkwbwkkb.", "bwwwbwwwb.", "bkkwbwkkb.", "bbbbbbbbb."],
+  letter: ["wwwwwwwwww", "wrwwwwwwrw", "wwrwwwwrww", "wwwrwwrwww", "wwwwrrwwww", "wwwwwwwwww"], abc: ["..r....bb.", ".r.r...b.b", ".rrr...bb.", ".r.r...b.b", ".r.r...bb."], crown: ["y...y...y.", "yy.yyy.yy.", "yyyyyyyyy.", "yryyyyyry.", "ooooooooo."]
+};
+function markAt(b, kind, x, y) {
+  const K = { y: hx("#f0b850"), Y: hx("#ffe09a"), o: hx("#b87820"), r: hx("#d83a3a"), w: [255, 250, 240], g: hx("#2f9a50"), b: hx("#2f66c8"), k: hx("#8a94b0") }, g = MARKS[kind];
+  b.rect(x, y, 18, 13, (i, j) => (i === 0 || i === 17) && (j === 0 || j === 12) ? RAMP.wood[1] : i === 0 || j === 0 ? RAMP.wood[5] : i === 17 || j === 12 ? RAMP.wood[1] : hx(kind === "letter" ? "#f4c030" : kind === "cup" ? "#6a4632" : kind === "crown" ? "#7a2030" : "#fff6e2"));
+  g.forEach((r, j) => [...r].forEach((c, i) => { if (K[c]) b.set(x + 4 + i, y + 3 + (7 - g.length >> 1) + j, K[c]); }));
+}
 
 /* ---------- more things: farmyard, forest floor, Christmas ---------- */
 const hay = memo("h", () => { const b = new Buf(28, 26); b.ball(14, 14, 11.5, 10, RAMP.straw, { n: .3 }); for (let i = 0; i < 34; i++) { const x = 4 + hash(i, 1) * 20, y = 6 + hash(i, 2) * 16; if (b.has(x | 0, y | 0)) for (let k = 0; k < 3; k++) if (b.has((x + k * .4) | 0, (y + k) | 0)) b.set(x + k * .4, y + k, RAMP.straw[hash(i, 3) > .5 ? 5 : 1]); } return b.outline(); });
@@ -384,6 +427,10 @@ function things(m, o) {
     if (d === "o") add(bramble(h * 3 | 0), cx - 14, bs - 25, bs, [cx + 1, bs - 3, 13, 4]);
     if (d === "F") add(log(D(x - 1, y) !== "F", D(x + 1, y) !== "F"), X - 1, bs - 23, bs, [cx + 1, bs - 3, 12, 3]);
     if (d === "q") add(tub, cx - 14, bs - 25, bs, [cx + 2, bs - 2, 12, 3]);
+    if (d === "V" && D(x - 1, y) !== "V" && D(x, y - 1) !== "V") add(fountain(sn), X + 24 - 28, Y + 48 - 63, Y + 48, [X + 27, Y + 43, 27, 7]);
+    if (d === "S" && D(x - 1, y) !== "S") add(stall(x === 20 ? 0 : 1 + (y & 1), sn), X - 2, bs - 50, bs, [X + 26, bs - 2, 25, 4]);
+    if (d === "H") add(busStop(sn), cx - 11, bs - 45, bs, [cx + 2, bs - 2, 6, 2.5]);
+    if (d === "p") add(planter(sn), cx - 12, bs - 23, bs, [cx + 2, bs - 2, 11, 3]);
     if (d === "Y") add(xmasTree, cx - 19, bs - 60, bs, [cx + 2, bs - 2, 12, 3.5]);
     if (d === "B") add(counter(D(x - 1, y) !== "B", D(x + 1, y) !== "B"), X - 1, bs - 33, bs, null);
     if (d === "M") add(pubTable, X - 1, bs - 33, bs, [cx + 1, bs - 2, 11, 3]);
@@ -414,5 +461,5 @@ function duskLight(m, th) {
   for (const [b, bx, by] of th.glow) for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const q = (y * b.w + x) * 4; if (b.d[q + 3] && GLOW.has(b.d[q] + "," + b.d[q + 1] + "," + b.d[q + 2])) { const X = Math.round(bx) + x, Y = Math.round(by) + y; if (X >= 0 && Y >= 0 && X < W && Y < H) { const k = (Y * W + X) * 4; d[k] = d[k + 1] = d[k + 2] = 255; } } }
   const [c, x] = mk(W, H); x.putImageData(im, 0, 0); return c;
 }
-return { S, Buf, RAMP, INK, R, rampOf, mix, hx, vn, tone, memo, canopy, tree, linden, pine, bush, sign, building, crystal, mushrooms, xmasTree, fires, blobShadow, groundPic, things, dressGround, duskLight, indoor };
+return { lamp, S, Buf, RAMP, INK, R, rampOf, mix, hx, vn, tone, memo, canopy, tree, linden, pine, bush, sign, building, crystal, mushrooms, xmasTree, fires, blobShadow, groundPic, things, dressGround, duskLight, indoor };
 })();

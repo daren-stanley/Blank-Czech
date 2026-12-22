@@ -164,7 +164,7 @@ def run(p, name, w, h):
     check(page.is_visible('#talk'), f'{name}: the forester talks')
     talk(page); page.wait_for_timeout(300)
     check(not page.evaluate('!!S.flags.bossOpen'), f'{name}: with four memories he tells you to find them all first')
-    page.evaluate('S.crystals = LESSONS.length; save()')
+    page.evaluate('S.crystals = 6; save()')
     face(page, 'myslivec', 'right'); press_a(page)
     talk(page, shots=f'{name}_b4_forester', wrong_first=True); page.wait_for_timeout(400)
     check(page.evaluate('S.flags.bossOpen'), f'{name}: with six memories he sends you to the Queen')
@@ -221,15 +221,8 @@ def run(p, name, w, h):
     check(page.evaluate('!W.mons.some(m => m.boss) && W.map.deco[38][14] === " " && W.map.deco[38][15] === " "'), f'{name}: the Queen is gone and the thorns have withered')
     check(page.evaluate('S.xp >= 40 && S.items.napoveda >= 3'), f'{name}: the rewards arrive')
 
-    # the road south: the town is not built yet, so a card sends you back
-    page.evaluate('W.grace = 0')
-    put(page, 14, 36, 'down')
-    page.keyboard.down('ArrowDown')
-    ok = wait_for(page, '!document.getElementById("card").classList.contains("hidden")', 6)
-    page.keyboard.up('ArrowDown')
-    check(ok, f'{name}: walking south shows the "coming soon" card')
-    page.screenshot(path=f'{OUT}/{name}_b13_soon.png')
-    check(wait_for(page, 'document.getElementById("card").classList.contains("hidden") && !W.paused', 8) and page.evaluate('W.player.y') <= 38, f'{name}: you are sent back up the road')
+    # the road south now leads on to chapter 2 (tools/test_mesto.py plays it)
+    check(page.evaluate('W.map.exits.filter(e => e.to === "mesto" && e.first).length') == 2, f'{name}: the road south leads to the market town')
 
     # Úkoly and the journal after the boss
     page.locator('#btnB').click(); page.wait_for_timeout(150)

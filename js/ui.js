@@ -243,7 +243,7 @@ input.onB = () => openMenu();
   loadSave(); layout();
   document.documentElement.lang = LANG; document.title = tl("Vzpomínky", "Memories");
   $("btnA").querySelector("small").textContent = tl("mluvit", "talk"); $("bFleeT").textContent = tl("Utéct", "Run");
-  try { for (const id of ["village", "forest", "hospoda", "dum"]) MAPS[id] = await (await fetch(`maps/${id}.json`)).json(); }
+  try { for (const id of ["village", "forest", "hospoda", "dum", "mesto", "kavarna"]) MAPS[id] = await (await fetch(`maps/${id}.json`)).json(); }
   catch (e) { $("title").innerHTML = `<div class="warn">${t("Couldn't load the map. Check your connection and reopen the game.", "Mapa se nenačetla. Zkontroluj připojení a otevři hru znovu.")}</div>`; return; }
   if (document.fonts && document.fonts.load) { try { await Promise.race([document.fonts.load(`700 20px ${fontNow().fam}`, "Příště"), new Promise(r => setTimeout(r, 1500))]); } catch (e) {} }
   buildDict(); warmStory();

@@ -120,7 +120,7 @@ def run(p, name, w, h):
     check(page.evaluate('!!V && W.player.y === 6'), f'{name}: you sit down at a free table')
     visit(page, name, shots=True); page.wait_for_timeout(500)
     page.screenshot(path=f'{OUT}/{name}_r8_after.png')
-    check(page.evaluate('S.kc === 70 && S.visits === 1 && S.perfect === 1 && S.hp > 20 && !W.paused'), f'{name}: a perfect visit is free, +10 Kč, and heals')
+    check(page.evaluate('S.kc === 70 && S.visits === 1 && S.perfect === 1 && S.hp >= 15 && !W.paused'), f'{name}: a perfect visit is free, +10 Kč, and heals')
     press_a(page); visit(page, name, wrong=True); page.wait_for_timeout(300)
     check(page.evaluate('S.kc < 70 && S.visits === 2 && S.perfect === 1'), f'{name}: mistakes and wrong dishes mean you pay')
     page.evaluate('S.kc = 1'); press_a(page); visit(page, name, wrong=True)

@@ -130,7 +130,8 @@ out = {
     "buildings": [], "signs": signs, "npcs": [], "monsters": monsters,
     "exits": [{"x": 14, "y": 0, "to": "village", "tx": 15, "ty": 26, "dir": "up"},
               {"x": 15, "y": 0, "to": "village", "tx": 16, "ty": 26, "dir": "up"},
-              {"x": 14, "y": H - 1, "soon": "mesto"}, {"x": 15, "y": H - 1, "soon": "mesto"}],   # the market town is not built yet: a 'coming soon' card
+              {"x": 14, "y": H - 1, "to": "mesto", "tx": 16, "ty": 1, "dir": "down", "first": {"flag": "m_arrive", "scene": "town_arrive"}},   # the first time, a scene
+              {"x": 15, "y": H - 1, "to": "mesto", "tx": 17, "ty": 1, "dir": "down", "first": {"flag": "m_arrive", "scene": "town_arrive"}}],
     "gates": [{"flag": "bossDone", "clear": [[14, H - 2], [15, H - 2]]}],
     "items": {
         "o": "[Trní|Brambles|trní=thorns, brambles (neuter)]. [Tudy zatím ne|Not this way yet|tudy=this way · zatím=for now · ne=not]."

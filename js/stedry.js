@@ -207,7 +207,7 @@ function setWho(id) {
   drawPortrait(); faceSpeaker(id);
 }
 function placeAct(a) {
-  for (const p of a.place || []) { const n = W.npcs.find(q => q.id === p.id); if (n) { n.x = p.x; n.y = p.y; n.px = p.x * T; n.py = p.y * T; n.dir = p.dir; n.home = { x: p.x, y: p.y }; n.moving = false; } }
+  for (const p of a.place || []) { let n = W.npcs.find(q => q.id === p.id); if (!n && p.add) W.npcs.push(n = { id: p.id, def: NPCS[p.id], wander: 0, mt: 0, step: false, timer: 99, moving: false }); if (n) { if (p.wander != null) n.wander = p.wander; n.x = p.x; n.y = p.y; n.px = p.x * T; n.py = p.y * T; n.dir = p.dir; n.home = { x: p.x, y: p.y }; n.moving = false; } }
   if (a.hide) W.npcs = W.npcs.filter(n => !a.hide.includes(n.id));
   if (a.player) { const p = W.player; p.x = a.player.x; p.y = a.player.y; p.px = p.x * T; p.py = p.y * T; p.dir = a.player.dir; p.moving = false; S.x = p.x; S.y = p.y; S.dir = p.dir; }
 }
@@ -223,7 +223,7 @@ let sceneRunning = false;
 async function runScene(name, from = 0) {
   if (sceneRunning) return; sceneRunning = true; W.paused = true; layout();
   try {
-    const sc = (await loadSealed(sealedName("scenes1")))[name] || (await loadSealed(sealedName("scenes2")))[name];
+    const sc = (await loadSealed(sealedName("scenes1")))[name] || (await loadSealed(sealedName("scenes2")))[name] || (await loadSealed(sealedName("scenes3")))[name];
     if (!sc._dict) { sc._dict = true; addDict(JSON.stringify(sc), SCENE_SRC[name] || tl("Štědrý den", "Christmas Eve")); }
     for (let k = 0; k < from; k++) placeAct(sc[k]); // a resumed scene: put people back where earlier acts left them
     for (let i = from; i < sc.length; i++) { S.scene = { name, i }; save(); await runAct(sc[i]); }
@@ -240,7 +240,8 @@ async function runScene(name, from = 0) {
 function questsHtml(back) {
   const row = q => `<div class="box bagRow"><span class="sIco">${q.ico}</span><span class="sTxt"><b>${X(q.cz)}</b> <small>· ${X(q.en)}</small><small class="sWhat">${X(q.what)}</small></span><span class="bagN">${S.flags[q.flag] ? "✓" : "–"}</span></div>`;
   let body;
-  if (S.flags.ste_done) body = X(afterXmasHtml(row));
+  if (S.flags.m_arrive) body = X(townQuestsHtml(row));
+  else if (S.flags.ste_done) body = X(afterXmasHtml(row));
   else if (S.flags.ste_start) body = `<div class="stat"><span>🎄 ${t("Štědrý den · Christmas Eve", "Christmas Eve · Štědrý den")}</span><b>${steDoneN()}/4</b></div>${STE_TASKS.map(row).join("")}<div class="msg">${X(steDoneN() >= 4 ? t("All done. Go back to paní Horáková.", "Hotovo. Vrať se k paní Horákové.") : t("Paní Horáková is waiting by the green. Talk to anyone for a hint.", "Paní Horáková čeká u návsi."))}</div>`;
   else body = `<div class="msg">${X(S.crystals >= 2 ? t("Paní Horáková has something to ask you. Talk to her again.", "Paní Horáková tě chce o něco poprosit. Promluv s ní znovu.") : t("Find more memoria crystals and talk to people. Tasks will find you.", "Hledej krystaly vzpomínek a mluv s lidmi. Úkoly si tě najdou."))}</div>`;
   return `<div class="mTitle">${t("Úkoly · quests", "Quests · úkoly")}</div>${body}${back}`;

@@ -28,7 +28,7 @@ def check(cond, msg):
 # every step list in the game: each quest function under several states of the story, plus the sealed scenes
 COLLECT = '''async () => {
   const keep = JSON.stringify(S.flags), out = [], seen = new Set();
-  const F = ["talked_karel","sword","forestOpen","shopOpen","houbyQuest","houbyDone","restOpen","talked_horakova","talked_pepik","ste_start","ste_kapr","ste_salat","ste_strom","ste_cukr","ste_ready","ste_done","rod_done","tat_done","bossOpen","bossDone"];
+  const F = ["talked_karel","sword","forestOpen","shopOpen","houbyQuest","houbyDone","restOpen","talked_horakova","talked_pepik","ste_start","ste_kapr","ste_salat","ste_strom","ste_cukr","ste_ready","ste_done","rod_done","tat_done","bossOpen","bossDone","m_arrive","m_way","m_cafe","m_job","m_d_radnice","m_d_lekarna","m_d_skola","m_toy","m_bread","m_fount","m_ready","m_ani"];
   const line = (src, l) => { if (!l) return; const p = parseLine(l); out.push({ src, a: p.map(q => q.t != null ? q.t : q.cz).join(""), b: p.map(q => q.t != null ? q.t : q.en).join(""), gl: p.map(q => q.gl || "").join(" | "), target: p.filter(q => q.cz).map(q => q.cz) }); };
   const walk = (src, steps) => { for (const s0 of steps || []) { const key = src + JSON.stringify(s0); if (seen.has(key)) continue; seen.add(key);
     const s = adaptStep(s0); line(src, s.s || s.ask || s.listen);
@@ -39,8 +39,9 @@ COLLECT = '''async () => {
     for (const id in NPCS) { const n = NPCS[id]; walk(id, n.first); for (const a of (n.againFn ? n.againFn() : n.again) || []) walk(id, a.map(s => ({ s }))); const q = n.quest && n.quest(); if (q) walk(id, q); } }
   for (const q of [...SEAT_Q, ...Object.values(DRINK_Q), ...MID_Q, BILL_Q]) walk("waiter", [q]);
   for (const g of GOODS) walk("shop", [{ ask: "[Co si přejete|What would you like]?", x: EN, o: askOptions(g) }]);
-  for (const f of ["scenes1", "scenes2"]) { const sc = await loadSealed(sealedName(f)); for (const n in sc) for (const a of sc[n]) walk(n, a.steps); }
-  const ch = await loadChapter(1); ch.fragments.forEach(f => f.lines.forEach(l => line("memory", l)));
+  for (const f of ["scenes1", "scenes2", "scenes3"]) { const sc = await loadSealed(sealedName(f)); for (const n in sc) for (const a of sc[n]) walk(n, a.steps); }
+  for (const [id, st] of Object.values(DOORS)) walk(id, st());
+  for (const n of [1, 2]) (await loadChapter(n)).fragments.forEach(f => f.lines.forEach(l => line("memory", l)));
   const di = (await loadSealed("diary"))[LANG]; di.forEach(e => { line("diary", e.t); line("diary", e.x); });
   for (const m of Object.values(MAPS)) for (const l of [...m.signs.map(s => s.say), ...Object.values(m.items), ...m.buildings.map(b => b.door_say)]) line("map", l);
   S.flags = JSON.parse(keep); return out;
@@ -82,9 +83,9 @@ with sync_playwright() as p:
         thin = [r['opts'] for r in asks if not r['bad']]
         check(len(thin) <= 3, f'{tag}: questions keep their wrong replies {thin}')
         if lang == 'en':
-            cz_left = [(r['src'], x) for r in lines for x in r['target'] if re.search(r'[ěščřžýáíéúůňťď]', x, re.I)] + [(r['src'], o) for r in asks for o in r['opts'] if re.search(r'[ěščřžýáíéúůňťď]', o, re.I)]
+            cz_left = [(r['src'], x) for r in lines for x in r['target'] if re.search(r'[ěščřžýáíéúůňťď]', x.replace('café', ''), re.I)] + [(r['src'], o) for r in asks for o in r['opts'] if re.search(r'[ěščřžýáíéúůňťď]', o.replace('café', ''), re.I)]
             check(not cz_left, f'{tag}: the English side has no Czech in it {cz_left[:6]}')
-            paren = [x for r in lines for x in r['target'] if '(' in x or re.search(r'Czech', x) and 'Christmas' not in x and 'Republic' not in x]
+            paren = [x for r in lines for x in r['target'] if '(' in x or re.search(r'Czech', x) and 'Christmas' not in x and 'Republic' not in x and x != 'Not in Czech']
             check(not paren, f'{tag}: no notes about Czech grammar left {paren[:6]}')
             qs = page.evaluate('''() => { const o = []; for (const k in QGEN) for (let i = 0; i < 150; i++) { const q = QGEN[k](); o.push([k, q.kind, q.kind === "mc" ? q.o.includes(q.a) && new Set(q.o).size === q.o.length : q.ok[0].replace(/[.?]$/, "").split(" ").every(w => q.tiles.includes(w))]); } return o; }''')
             check(all(q[2] for q in qs), f'{tag}: battle questions are well formed')

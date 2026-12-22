@@ -20,7 +20,7 @@ async function loadChapter(n) {
 }
 /* keep the sealed files in the offline cache without decoding them */
 const sealedName = f => f + (EN ? "en" : "");
-function warmStory() { for (const f of ["diary", ...["ch1", "scenes1", "scenes2"].map(sealedName)]) fetch(`story/${f}.dat`).catch(() => {}); }
+function warmStory() { for (const f of ["diary", ...["ch1", "scenes1", "scenes2", "ch2", "scenes3"].map(sealedName)]) fetch(`story/${f}.dat`).catch(() => {}); }
 
 /* ---------- crystal picture ---------- */
 function crystalIcon(canvas) {
@@ -30,7 +30,7 @@ function crystalIcon(canvas) {
 /* ---------- using a crystal ---------- */
 let L = null;
 function useCrystal(after) {
-  if (S.crystals >= LESSONS.length) { toast(t("No more memories in this chapter yet", "V téhle kapitole už další vzpomínky nejsou")); return; }
+  if (S.crystals >= LESSONS.length) { toast(t("No more memories to recover yet", "Další vzpomínky zatím nejsou")); return; }
   if (!S.items.krystal) { toast(t("You need a memoria crystal 💎", "Potřebuješ krystal vzpomínek 💎")); return; }
   openLesson(S.crystals, false, after);
 }
@@ -47,14 +47,15 @@ function closeLesson() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   if (!$("menu").classList.contains("hidden")) drawMenu(); else { W.paused = false; hud(); }
   save();
+  if (l && !l.replay) townRefresh(); // a recovered memory can change the town
   l && l.after && l.after();
 }
 function exHtml(ex) {
-  return `<div class="exs">${ex.map(([c, e]) => `<button class="ex" data-say="${esc(c)}"><b>${esc(c)}</b><small>${esc(e)}</small><i>🔊</i></button>`).join("")}</div>`;
+  return `<div class="exs">${ex.map(r => r.map(X)).map(([c, e]) => `<button class="ex" data-say="${esc(c)}"><b>${esc(c)}</b><small>${esc(e)}</small><i>🔊</i></button>`).join("")}</div>`;
 }
 function tableHtml(t) {
   const head = ["", "ends in", "name", "who it is"].includes(t[0][0]);
-  return `<table class="lt">${t.map((r, i) => `<tr>${r.map(c => head && i === 0 ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+  return `<table class="lt">${t.map((r, i) => `<tr>${r.map(c => head && i === 0 ? `<th>${esc(c)}</th>` : `<td>${esc(X(c))}</td>`).join("")}</tr>`).join("")}</table>`;
 }
 function drawLesson() {
   const d = L.def, n = d.cards.length, el = $("lesson");
@@ -67,7 +68,7 @@ function drawLesson() {
     $("lBack").onclick = () => { sfx("blip"); if (L.card) { L.card--; drawLesson(); } else closeLesson(); };
     $("lNext").onclick = () => { sfx("blip"); L.card++; drawLesson(); };
   } else {
-    const q = d.check;
+    const q = Object.assign({}, d.check, { o: d.check.o.map(X), a: X(d.check.a), rule: X(d.check.rule) });
     el.innerHTML = head + `<div class="box lCard"><h3>${t("Zkouška · quick check", "Quick check · zkouška")}</h3><p class="lQ">${esc(q.q)}</p><div id="lNote"></div></div>
       <div class="lOpts">${shuffle(q.o).map(o => `<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
       <div class="lNav"><button class="opt" id="lBack">${BACK}</button></div>`;
@@ -101,8 +102,8 @@ async function showMemory(idx, fresh) {
   el.className = "screen mem";
   el.innerHTML = `<div class="memWait">…</div>`;
   let ch;
-  try { ch = await loadChapter(1); } catch (e) { el.innerHTML = `<div class="warn">${t("The memory is cloudy – it needs a connection the first time. Try again from Menu → Vzpomínky.", "Vzpomínka je v mlze – poprvé potřebuje internet. Zkus to znovu: Menu → Memories.")}</div><button class="opt go" id="mEnd">OK</button>`; $("mEnd").onclick = closeLesson; return; }
-  const f = ch.fragments[idx]; let shown = 1;
+  try { ch = await loadChapter(idx < CH1 ? 1 : 2); } catch (e) { el.innerHTML = `<div class="warn">${t("The memory is cloudy – it needs a connection the first time. Try again from Menu → Vzpomínky.", "Vzpomínka je v mlze – poprvé potřebuje internet. Zkus to znovu: Menu → Memories.")}</div><button class="opt go" id="mEnd">OK</button>`; $("mEnd").onclick = closeLesson; return; }
+  const f = ch.fragments[idx < CH1 ? idx : idx - CH1]; let shown = 1;
   function draw() {
     el.innerHTML = `<div class="memHead"><div class="lNum">${tl("Vzpomínka", "Memory")} ${idx + 1}</div><div class="lTitle">${esc(X(EN ? f.en : f.title))}</div><div class="lEn">${esc(X(EN ? f.title : f.en))}</div></div>
       <div class="memLines">${f.lines.slice(0, shown).map((l, i) => `<p class="${i === shown - 1 ? "new" : ""}">${lineHtml(l)}</p>`).join("")}</div>
@@ -149,6 +150,6 @@ function buildDict() {
   addDict(String(wakeAtInn), NPCS.hostinsky.name);
   addDict(String(shopSteps) + String(buyItem), NPCS.prodavacka.name);
   for (const m of Object.values(MAPS)) addDict(JSON.stringify([m.signs, m.items, m.buildings.map(b => b.door_say)]), placeName(m));
-  dishDict(); steDict(); kapDict();
+  dishDict(); steDict(); kapDict(); mesDict();
   addDict(String(thingAt) + String(pickMushroom) + String(pickUp), tl("Kolem · around you", "Around you · kolem"));
 }

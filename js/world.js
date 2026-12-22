@@ -1,7 +1,7 @@
 /* Vzpomínky – world: tile map, movement, NPCs, interaction, rendering. */
 "use strict";
 const VIEW_W = 10, VIEW_H = 9, VW = VIEW_W * T, STEP_TIME = 0.21;
-const SOLID_DECO = "TtbrfnlxhkcWsFumoBMNZYq";
+const SOLID_DECO = "TtbrfnlxhkcWsFumoBMNZYqVSHp";
 const MAPS = {};
 const RESPAWN_MS = 120000;
 const W = { map: null, solid: null, ground: [], gctx: [], statics: [], npcs: [], mons: [], player: null, cam: { x: 0, y: 0 }, t: 0, paused: true, grace: 0, fade: 0 };
@@ -10,6 +10,7 @@ vctx.imageSmoothingEnabled = false;
 function setViewHeight(h) { if (view.height !== h) { view.height = h; vctx.imageSmoothingEnabled = false; } }
 
 function loadMap(src) {
+  syncTown();
   // a working copy: deco as editable rows, gates opened by story flags, picked mushrooms removed
   const m = Object.assign({}, src, { deco: src.deco.map(r => r.split("")) });
   for (const g of m.gates || []) if (S.flags[g.flag]) for (const [x, y] of g.clear) m.deco[y][x] = " ";
@@ -135,7 +136,7 @@ function interact() {
   if (th.kind === "inn") { sfx("open"); return enterInn(); }
   if (th.kind === "home") { sfx("open"); return enterHome(); }
   if (th.kind === "table") return sitDown(th.x, th.y);
-  if (th.kind === "door") { const b = th.b; return sayNarration(b.door_say, tilePic(b.door[0], b.door[1]), t("dveře · door", "door · dveře")); }
+  if (th.kind === "door") { const b = th.b; if (townDoor(b)) return; return sayNarration(b.door_say, tilePic(b.door[0], b.door[1]), t("dveře · door", "door · dveře")); }
   if (th.kind === "sign") return sayNarration(th.s.say, tilePic(fx, fy), t("cedule · sign", "sign · cedule"));
   if (th.kind === "item") return sayNarration(th.say, tilePic(fx, fy));
 }
@@ -177,6 +178,7 @@ function fight(mo) {
   });
 }
 function wakeAtInn() {
+  if (inTown()) return wakeInTown();
   S.hp = S.maxHp; S.x = 23; S.y = 13; S.dir = "down";
   loadMap(MAPS.village); hud(); save();
   const h = NPCS.hostinsky;
@@ -200,14 +202,14 @@ function pickMushroom(x, y) {
 }
 
 /* things lying on the ground that you walk over or pick up with A (e.g. the crystal under the linden) */
-const pickupAt = (x, y) => (W.map.pickups || []).find(p => p.x === x && p.y === y && !S.flags[p.flag]);
+const pickupAt = (x, y) => (W.map.pickups || []).find(p => p.x === x && p.y === y && !S.flags[p.flag] && (!p.when || S.flags[p.when]));
 function pickUp(pu) {
   S.flags[pu.flag] = true; S.items[pu.item] = (S.items[pu.item] || 0) + 1; save(); sfx("crystal");
   W.paused = true;
   startTalk({ name: t("krystal · crystal", "crystal · krystal"), role: "", portrait: x => x.drawImage(MONART.crystal(1).cv, 4, 2) }, [
     { s: "[Krystal|A crystal|krystal=crystal (masculine)]! [Svítí|It's glowing|svítí=it shines (svítit · on)]." },
     { s: "[Je studený|It's cold|je=it is · studený=cold (masculine, matches krystal)]. Something stirs, just out of reach…" }
-  ], () => { W.paused = false; if (S.crystals === 0 && S.items.krystal) setTimeout(() => useCrystal(() => toast(t("💎 More crystals: the shop · Menu → Vzpomínky", "💎 Další krystaly: obchod · Menu → Memories"), 3500)), 200); });
+  ], () => { W.paused = false; if (pu.use && S.items.krystal) setTimeout(() => useCrystal(), 200); else if (S.crystals === 0 && S.items.krystal) setTimeout(() => useCrystal(() => toast(t("💎 More crystals: the shop · Menu → Vzpomínky", "💎 Další krystaly: obchod · Menu → Memories"), 3500)), 200); });
 }
 
 /* ---------- update ---------- */
@@ -226,7 +228,7 @@ function advance(e, dt) {
   e.px = Math.round((e.x + ox * k) * T); e.py = Math.round((e.y + oy * k) * T);
 }
 /* snow over the village once Christmas Eve has begun; dusk once everything is ready */
-const snowOn = () => !!(W.map && W.map.id === "village" && S.flags.ste_start);
+const snowOn = () => !!(W.map && (W.map.id === "village" || W.map.id === "mesto") && S.flags.ste_start);
 const duskOn = () => !!(W.map && W.map.id === "village" && S.flags.ste_start && !S.flags.ste_done && typeof steDoneN === "function" && steDoneN() >= 4);
 function snowStep(dt) {
   if (!W.flakes) W.flakes = Array.from({ length: 64 }, (_, i) => ({ x: hash(i, 1) * VW, y: hash(i, 2) * 216, v: 14 + hash(i, 3) * 18, p: hash(i, 4) * 6.3 }));
@@ -247,6 +249,7 @@ function update(dt) {
         const pu = pickupAt(p.x, p.y); if (pu) return pickUp(pu);
         const ex = (W.map.exits || []).find(e => e.x === p.x && e.y === p.y);
         if (ex && ex.soon) return roadSoon(ex);
+        if (ex && ex.first && !S.flags[ex.first.flag]) return runScene(ex.first.scene);
         if (ex) return goMap(ex.to, ex.tx, ex.ty, ex.dir);
         const d = heldDir(); if (d) tryMove(p, d, STEP_TIME);
       }
@@ -359,10 +362,10 @@ function render() {
   for (const [x, y] of W.fires) vctx.drawImage(A16.fires[(W.t * 6 | 0) % 3].cv, x * T + 4 - cx, y * T + 4 - cy);
   const list = [], chars = [...W.npcs, ...W.mons, W.player];
   for (const s of W.statics) if (s.x < cx + VW && s.x + s.img.width > cx && s.y < cy + vh && s.y + s.img.height > cy) { list.push(s); if (s.deco) putShadow(s.sh[0] - cx, s.sh[1] - cy, s.sh[2], s.sh[3]); }
-  for (const pu of W.map.pickups || []) if (!S.flags[pu.flag]) { const X = pu.x * T, Y = pu.y * T; putShadow(X + 13 - cx, Y + 21 - cy, 6, 2); list.push({ img: MONART.crystal((W.t * 2 | 0) % 2).cv, x: X, y: Y - 7 - Math.round(Math.sin(W.t * 3) * 1.5), base: Y + T - 1 }); }
+  for (const pu of W.map.pickups || []) if (!S.flags[pu.flag] && (!pu.when || S.flags[pu.when])) { const X = pu.x * T, Y = pu.y * T; putShadow(X + 13 - cx, Y + 21 - cy, 6, 2); list.push({ img: MONART.crystal((W.t * 2 | 0) % 2).cv, x: X, y: Y - 7 - Math.round(Math.sin(W.t * 3) * 1.5), base: Y + T - 1 }); }
   for (const e of chars) {
     const X = e.px + 12, Y = e.py + T; if (X < cx - 30 || X > cx + VW + 30 || Y < cy - 10 || Y > cy + vh + 50) continue;
-    const b = bodyOf(e), fly = e.kind === "bludicka" ? 4 + Math.round(Math.sin(W.t * 2.4 + e.home.x) * 2) : 0;
+    const b = bodyOf(e), fly = e.kind === "bludicka" || e.kind === "meluzina" ? 4 + Math.round(Math.sin(W.t * 2.4 + e.home.x) * 2) : 0;
     putShadow(X + 1 - cx, Y - 3 - cy, e.mon ? 10 : 8, 3);
     list.push({ img: b.cv, x: Math.round(X - b.w / 2), y: Y - b.h - fly, base: Y + (e === W.player ? 0.5 : 0) });
   }

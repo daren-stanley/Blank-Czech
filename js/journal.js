@@ -12,7 +12,7 @@ function doodleFor(key) {
   const who = id => ANI.face(id).cv, house = id => { const b = MAPS.village && MAPS.village.buildings.find(q => q.id === id); return b ? A16.building(b).b.cv : A16.linden(false).cv; };
   const M = { tip: () => A16.linden(false).cv, talked_horakova: () => who("horakova"), krystal1: () => MONART.crystal(1).cv, sword: () => who("karel"), forestOpen: () => A16.pine(0, false).cv, shopOpen: () => house("obchod"),
     restOpen: () => house("hospoda"), ste_start: () => who("kaprar"), ste_done: () => A16.xmasTree.cv, rod_done: () => who("babicka"), c6: () => MONART.crystal(0).cv, bossDone: () => MONART.big("kralovna", 0).cv };
-  return (M[key] || (() => who("hero")))();
+  return (M[key] || TOWN_DOODLE[key] || (() => who("hero")))();
 }
 function pictureFor(src) {
   for (const id in NPCS) if (X(NPCS[id].name) === src) return ANI.face(id).cv;

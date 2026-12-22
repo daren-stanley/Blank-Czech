@@ -4,6 +4,17 @@ A Czech-learning RPG in the style of the 16-bit classics. Daren wakes in a Czech
 
 **Play:** https://daren-stanley.github.io/Blank-Czech/ (install it from the browser menu to use it like an app; it works offline once loaded).
 
+## What's new in v3.0 – chapter 2, part 1: the market town
+
+- **Městečko.** Once the Queen of the Wisps is beaten, walk the forest road south to its end. A whole new map: a square with a fountain and market stalls, a clock tower, a café, a bakery, a pharmacy, a school, a river and a park. It carries on from your save.
+- **Errands in Czech:** ask the way, deliver bread around the town, buy a present, order in the café. **Menu → Úkoly** shows what is next.
+- **Three new crystals** with lessons: **Otázky** (question words), **Kde a kam** (being there or going there) and **Minulý čas** (the past tense), each with a new memory.
+- **Three new monsters** in the park: Rarášek (question words), Meluzína (kde / kam) and Plivník (past tense). The last two turn up once you have had their lesson.
+- The café waitress restores your ❤ for 15 Kč, and if you faint in the town you wake up there.
+- The English version has all of it too, with its own lessons: how much / how many, in / at / to, and the present perfect.
+- The road to the fields, south of the park, opens in part 2.
+- New test: `tools/test_mesto.py`.
+
 ## What's new in v2.8 – the 16-bit anime look
 
 - **Everything is redrawn.** You still see ten tiles across, but each has 24 × 24 pixels in place of 16 × 16: shaded roofs, cobbles, trees, water that ripples, chimney smoke, shadows. Inside, the inn and the house have proper walls, furniture and a burning fire.
@@ -32,7 +43,6 @@ A Czech-learning RPG in the style of the 16-bit classics. Daren wakes in a Czech
 - Two new lessons for the battles: the object case (akuzativ) and calling someone (vokativ).
 - The forester has a job for you once you have collected all six memory crystals.
 - A first boss in the bog, a mixed-topic battle that gets tougher at half health.
-- The south road now shows a "chapter 2 is coming" card.
 - New test: `tools/test_boss.py` (phone and wide viewports).
 
 ## v2.4 – Štědrý den (Christmas Eve)
@@ -94,4 +104,4 @@ Czech Championship is kept at `legacy/championship.html` (linked from the menu) 
 
 ## For development
 
-Plain HTML, JavaScript and canvas, no build step. Languages and names: `js/lang.js` (how text is written and swapped), `js/en.js` and `js/en_learn.js` (the English version). Maps are built by `tools/make_village.py`, `tools/make_forest.py`, `tools/make_hospoda.py` and `tools/make_dum.py` into `maps/*.json`. `tools/test_game.py`, `tools/test_battle.py`, `tools/test_shop.py`, `tools/test_restaurace.py`, `tools/test_stedry.py`, `tools/test_boss.py` and `tools/test_english.py` play the game in Chrome at phone and unfolded sizes. Fonts: Atkinson Hyperlegible Next, Andika, Jersey 20, VT323 and Patrick Hand (all SIL OFL, see `fonts/`). All art is drawn in code: `js/art.js` (scenery), `js/anime.js` (people and animals), `js/monsters.js` (monsters and battle scenes). The story lives in `story/*.dat`, sealed (`tools/story.py`) – please don't decode it, it spoils the game.
+Plain HTML, JavaScript and canvas, no build step. Languages and names: `js/lang.js` (how text is written and swapped), `js/en.js` and `js/en_learn.js` (the English version). Maps are built by `tools/make_village.py`, `tools/make_forest.py`, `tools/make_hospoda.py`, `tools/make_dum.py` and `tools/make_mesto.py` into `maps/*.json`. `tools/test_game.py`, `tools/test_battle.py`, `tools/test_shop.py`, `tools/test_restaurace.py`, `tools/test_stedry.py`, `tools/test_boss.py`, `tools/test_mesto.py` and `tools/test_english.py` play the game in Chrome at phone and unfolded sizes. Fonts: Atkinson Hyperlegible Next, Andika, Jersey 20, VT323 and Patrick Hand (all SIL OFL, see `fonts/`). All art is drawn in code: `js/art.js` (scenery), `js/anime.js` (people and animals), `js/monsters.js` (monsters and battle scenes). The story lives in `story/*.dat`, sealed (`tools/story.py`) – please don't decode it, it spoils the game.

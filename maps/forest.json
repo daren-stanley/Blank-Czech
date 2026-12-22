@@ -202,12 +202,26 @@
   {
    "x": 14,
    "y": 39,
-   "soon": "mesto"
+   "to": "mesto",
+   "tx": 16,
+   "ty": 1,
+   "dir": "down",
+   "first": {
+    "flag": "m_arrive",
+    "scene": "town_arrive"
+   }
   },
   {
    "x": 15,
    "y": 39,
-   "soon": "mesto"
+   "to": "mesto",
+   "tx": 17,
+   "ty": 1,
+   "dir": "down",
+   "first": {
+    "flag": "m_arrive",
+    "scene": "town_arrive"
+   }
   }
  ],
  "gates": [

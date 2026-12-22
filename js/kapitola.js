@@ -83,7 +83,7 @@ NPCS.babicka.againFn = () => S.flags.bossDone
 const mysQuestBefore = NPCS.myslivec.quest;
 NPCS.myslivec.quest = () => {
   if (!S.flags.ste_done || !S.flags.forestOpen || S.flags.bossDone) return mysQuestBefore();
-  if (S.crystals < LESSONS.length) return stepsQueenNotYet();
+  if (S.crystals < CH1) return stepsQueenNotYet();
   return S.flags.bossOpen ? stepsQueenAgain() : stepsQueenStart();
 };
 const mysAgainBefore = NPCS.myslivec.againFn;
@@ -148,10 +148,10 @@ async function bossFight(mo) {
     W.paused = false; W.grace = 2; hud(); save(); // you ran away; she waits
   });
 }
-/* the road south is open, but the market town is not built yet */
+/* a road that leads to a part of the story that is not built yet */
 function roadSoon(ex) {
   W.paused = true;
-  showCard({ t: tl("Městečko", "The market town"), sub: tl("Kapitola 2 přijde brzy · Chapter 2 is coming", "Chapter 2 is coming · Kapitola 2 přijde brzy"), ms: 3200 }).then(() => {
+  showCard({ t: tl("Do polí", "To the fields"), sub: tl("Druhá část přijde brzy · Part 2 is coming", "Part 2 is coming · Druhá část přijde brzy"), ms: 3200 }).then(() => {
     const p = W.player; Object.assign(p, { y: ex.y - 2, py: (ex.y - 2) * T, dir: "up", moving: false }); S.y = p.y; S.dir = "up";
     save(); W.paused = false; W.grace = 1;
   });
@@ -160,14 +160,14 @@ function roadSoon(ex) {
 /* ---------- quests page and word journal ---------- */
 function afterXmasHtml(row) {
   const F = S.flags, road = F.bossDone ? t("The thorns have withered. The road south is open.", "Trní uschlo. Cesta na jih je volná.")
-    : S.crystals < LESSONS.length ? t("Recover all six memories first, then talk to the forester by the village road.", "Nejdřív získej všech šest vzpomínek, pak promluv s myslivcem u cesty.")
+    : S.crystals < CH1 ? t("Recover all six memories first, then talk to the forester by the village road.", "Nejdřív získej všech šest vzpomínek, pak promluv s myslivcem u cesty.")
     : F.bossOpen ? t("Find the Queen of the Wisps in the bog, west of the forest road.", "Najdi Královnu bludiček v bažině, západně od lesní cesty.") : t("Talk to the forester by the village road.", "Promluv s myslivcem u cesty.");
   const list = [
     { ico: "👪", cz: tl("rodina", "family"), en: t("family", "rodina"), what: t("Talk to babička in the house", "Promluv s babičkou v domě"), flag: "rod_done" },
     { ico: "🧸", cz: tl("{tatínek~maminka}", "{daddy~mummy}"), en: t("{daddy~mummy}", "{tatínek~maminka}"), what: F.rod_done ? t("Practise a bedtime with babička", "Procvič si s babičkou dobrou noc") : t("Finish “rodina” first", "Nejdřív dokonči „family“"), flag: "tat_done" },
     { ico: "🔥", cz: tl("cesta do městečka", "the road to the market town"), en: t("the road to the market town", "cesta do městečka"), what: road, flag: "bossDone" }
   ];
-  return `<div class="stat"><span>🎄 ${tl("Štědrý den", "Christmas Eve")}</span><b>${t("done", "hotovo")} ✓</b></div><div class="lbl">${t("Po Vánocích · after Christmas", "After Christmas · po Vánocích")}</div>${list.map(row).join("")}<div class="msg">${F.bossDone ? t("Chapter 1 is done. The market town is next.", "Kapitola 1 je hotová. Příště městečko.") : t("Veselé Vánoce! Klára is on {p?his~her} way.", "Merry Christmas! Klára je na cestě.")}</div>`;
+  return `<div class="stat"><span>🎄 ${tl("Štědrý den", "Christmas Eve")}</span><b>${t("done", "hotovo")} ✓</b></div><div class="lbl">${t("Po Vánocích · after Christmas", "After Christmas · po Vánocích")}</div>${list.map(row).join("")}<div class="msg">${F.bossDone ? t("Chapter 1 is done. The road south through the forest leads to the market town.", "Kapitola 1 je hotová. Cesta lesem na jih vede do městečka.") : t("Veselé Vánoce! Klára is on {p?his~her} way.", "Merry Christmas! Klára je na cestě.")}</div>`;
 }
 function kapDict() {
   addDict([stepsRodina, stepsTatinek, NPCS.babicka.againFn].map(String).join("\n"), NPCS.babicka.name);

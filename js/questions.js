@@ -174,11 +174,11 @@ function qVokativ() {
 
 const QGEN = { byt: qByt, rod: qRod, sloveso: qSloveso, akuz: qAkuz, vok: qVokativ };
 /* a fresh question for a topic, avoiding the last few. "mix" (the training dummy) draws from the first three topics, no build tiles;
-   "bossmix" (the Queen of the Wisps) draws from every topic, build tiles included */
-const MIX = ["byt", "rod", "sloveso"];
+   "bossmix" (the Queen of the Wisps) draws from every chapter 1 topic, build tiles included */
+const MIX = ["byt", "rod", "sloveso"], BOSS1 = [...MIX, "akuz", "vok"];
 function makeQuestion(topic, recent) {
   for (let i = 0; i < 30; i++) {
-    const tp = topic === "mix" ? pick(MIX) : topic === "bossmix" ? pick(Object.keys(QGEN)) : topic;
+    const tp = topic === "mix" ? pick(MIX) : topic === "bossmix" ? pick(BOSS1) : topic;
     const q = QGEN[tp]();
     if (topic === "mix" && q.kind === "build") continue;
     const key = q.full;

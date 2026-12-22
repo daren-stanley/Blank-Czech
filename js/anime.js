@@ -67,6 +67,23 @@ const CAST = {
 };
 
 
+/* the market town */
+Object.assign(CAST, {
+  klara: { hair: "#b4502e", eye: "#2f9a5a", skin: "#fdd9b8", top: "#c43c54", eyes: "big", fem: 1, scarf: "#f4e6cc", skirt: "#4a3a6a",
+    back: "M20 34 Q8 60 14 90 Q20 98 26 104 L71 104 Q80 96 83 88 Q88 58 77 32 Z", front: "M26 62 Q15 38 24 21 Q33 6 51 7 Q69 8 75 23 Q82 38 71 62 Q72 50 69 42 Q62 36 60 25 Q54 36 44 39 Q49 32 49 25 Q38 38 31 42 Q28 52 26 62 Z", shine: "M27 28 L33 21 L38 25 L45 17 L51 22 L60 17 L69 25 L69 28 L60 22 L51 27 L45 22 L38 30 L33 26 Z", strands: "M60 25 Q58 17 52 12 M49 25 Q50 17 46 12 M36 36 Q42 28 43 22", locks: "M27 48 Q16 64 21 84 Q18 92 25 97 Q33 88 30 70 Q33 60 30 48 Z" },
+  petr: { hair: "#a8763a", eye: "#3a7a5a", skin: "#f8c99c", top: "#4a5a8a", eyes: "big", brow: 2.4, wide: 1, scarf: "#c43c54",
+    front: "M26 56 L22 42 Q19 28 27 18 L23 12 Q33 10 38 6 Q52 1 64 8 Q76 12 77 26 Q80 38 70 56 L69 43 Q66 34 61 30 Q57 38 50 40 Q53 33 52 27 Q44 38 34 40 Q38 34 38 29 Q30 36 29 46 Z", shine: "M28 26 L35 18 L46 13 L60 15 L68 22 L66 25 L58 19 L46 17 L36 22 L30 30 Z", strands: "M52 27 Q54 18 62 13 M38 29 Q42 18 50 11 M61 30 Q66 24 66 18" },
+  anicka: { hair: "#c8743a", eye: "#2f7fe0", skin: "#ffdcbc", top: "#f4c23a", eyes: "big", fem: 1, kid: 1, tails: "#e8485a", skirt: "#e8607a", freck: 1,
+    front: "M26 58 Q17 40 24 24 Q33 9 48 9 Q64 9 73 24 Q80 40 70 58 Q71 48 68 42 L62 34 L58 43 L52 33 L46 43 L40 33 L35 43 L30 38 Q28 48 26 58 Z", shine: "M28 28 L34 21 L39 25 L45 18 L51 23 L58 19 L67 27 L58 24 L51 28 L45 23 L39 30 L34 26 Z", strands: "M48 9 V20 M40 33 L43 24 M52 33 L52 25 M62 34 L58 25" },
+  straznik: Object.assign({}, CAST.cisnik, { hair: "#54402e", eye: "#3a6ac0", top: "#2f4a86", vest: 0, apron: 0, bow: "#1c2440", brow: 3, wide: 3, cap: "#24345e", tash: "#54402e", burly: 1 }),
+  pekarka: Object.assign({}, CAST.prodavacka, { hair: "#e0b060", eye: "#6a8a3a", top: "#e88a5a", ribbon: "#fff2dc", skirt: "#b86a3a" }),
+  hrackar: Object.assign({}, CAST.vavra, { hair: "#f0eef4", eye: "#3a8ab0", top: "#3a7a5a", vest: "#8a4a2a", tash: "#f0eef4", cap: "#a83a3a", glasses: 1 }),
+  servirka: Object.assign({}, CAST.prodavacka, { hair: "#2e2a44", eye: "#8a4ac0", top: "#3a8a8a", ribbon: "#f4c23a", skirt: "#2e2c40" }),
+  starostka: Object.assign({}, CAST.babicka, { hair: "#7a5a6a", eye: "#3a5aa0", skin: "#f6c8a0", top: "#2c4a6a", apron: 0, glasses: 0, age: 0, skirt: "#2c4a6a" }),
+  lekarnik: Object.assign({}, CAST.cisnik, { hair: "#8a6a4a", eye: "#2f8a7a", top: "#ffffff", bow: "#2f9a6a", vest: 0, glasses: 1 })
+});
+CAST.ucitelka = Object.assign({}, CAST.klara, { hair: "#3e2c2a", eye: "#8a5a2a", top: "#6a8a4a", scarf: 0, glasses: 1, skirt: "#5a4a3a" });
+
 /* ---------- a conversation bust ---------- */
 const memo = {};
 function bust(id, mood = "ok") {
@@ -78,6 +95,7 @@ function bust(id, mood = "ok") {
   if (p.back) { const m = at(p.back, H.s, {}, null, H.d); at("M30 60 Q24 80 28 108 M68 60 Q73 80 69 108 M22 60 Q19 80 23 98 M76 60 Q79 80 75 98", H.d, { w: 1.2 }, m); }
   if (p.band) { at("M72 38 Q84 42 90 54 L84 54 Q80 48 72 44 Z M72 40 Q80 50 81 66 L76 62 Q75 52 70 44 Z", hx(p.band), {}, null, tones(p.band).d); }
   if (p.bun) { const m = at("M48 -3 Q33 -3 34 8 Q36 17 48 17 Q60 17 62 8 Q63 -3 48 -3 Z", H.c, {}, null, H.d); at("M54 -3 Q60 6 52 17 L66 17 L66 -3 Z", H.s, {}, m); at("M39 5 Q42 0 48 0", H.h, { w: 1.4 }, m); }
+  if (p.tails) { both("M27 42 Q4 38 3 62 Q4 80 13 84 Q12 74 19 68 Q26 58 29 50 Z", H.c, {}, null, H.d); both("M10 50 Q7 62 11 74", H.l, { w: 1.6 }); at("M70 44 Q88 50 82 76 L92 60 L86 44 Z", H.s); both("M22 40 L30 42 L28 51 L20 48 Z", hx(p.tails), {}, null, tones(p.tails).d); }
   /* shoulders, neck */
   const sw = p.kid ? 23 : p.burly ? 41 : p.fem ? 29 : 34, sy = p.kid ? 84 : 81;
   const body = at(`M${48 - sw} 116 Q${48 - sw} ${sy + 7} ${48 - sw * .66} ${sy + 2} L39 ${sy - 4} L57 ${sy - 4} L${48 + sw * .66} ${sy + 2} Q${48 + sw} ${sy + 7} ${48 + sw} 116 Z`, T.c, {}, null, T.d);
@@ -146,9 +164,14 @@ const HAIR = { // [front, side]
   hostinsky: ["M4 15 Q2 7 6 4 Q12 0 18 4 Q22 7 20 15 L18 9 Q12 9 7 7 L5 10 Z"],
   rybar: ["M4 16 L4 9 H20 L20 16 L18 11 H6 Z"], myslivec: ["M4 17 L3 9 H21 L20 17 L18 11 L15 13 L12 10 L9 13 L6 11 Z"]
 };
+HAIR.klara = HAIR.ucitelka = ["M4 19 Q1 10 5 5 Q8 1 13 1 Q18 1 20 6 Q22 11 20 19 L18.5 12 L15 7 L12 11 L10 9 L6 13 Z"];
+HAIR.petr = ["M4 16 L3 10 Q3 6 6 5 L4 3 Q8 3 10 1 Q16 -1 19 4 Q22 8 20 16 L18 10 L15 8 L13 11 L11 8 L7 12 L6 11 Z"];
+HAIR.anicka = ["M4 17 Q2 9 6 4 Q12 0 18 4 Q22 9 20 17 L18 10 L15 13 L12.5 9 L10 13 L8 9 L6 13 Z"];
+HAIR.pekarka = HAIR.servirka = HAIR.prodavacka; HAIR.straznik = HAIR.hrackar = HAIR.rybar;
 HAIR.hrdinka = HAIR.hero; HAIR.vavra = HAIR.kaprar = HAIR.rybar;
 HAIR.cisnik = ["M4 16 Q2 7 6 4 Q12 0 18 4 Q22 7 20 16 L18 10 L14 7 L10 11 L5 11 Z"];
-HAIR.babicka = ["M4 17 Q2 7 6 4 Q12 1 18 4 Q22 7 20 17 L18 11 L12.5 7 L6 11 Z"];
+HAIR.lekarnik = HAIR.cisnik;
+HAIR.starostka = HAIR.babicka = ["M4 17 Q2 7 6 4 Q12 1 18 4 Q22 7 20 17 L18 11 L12.5 7 L6 11 Z"];
 /* the back of a head: what you see when someone walks away */
 const BACK = "M4 7 L3.5 15 Q5 20 12 20.5 Q19 20 20.5 15 L20 7 Q12 2 4 7 Z";
 const sprites = {};
@@ -175,7 +198,7 @@ function sprite(id, dir = "down", step = 0) {
     boots(7, 10, u1); boots(13, 16, u2);
   }
   oy -= lift;
-  if (sk) { const C = tones(id === "horakova" ? "#4f8a5c" : id.startsWith("babicka") ? "#96507a" : "#3a62b8"); for (let y = 26; y < 33; y++) { const w = 4 + (y - 26) * .5 | 0; B(y, 12 - w, 11 + w, C.c, C.s, C.l); } }
+  if (sk) { const C = tones(p.skirt || (id === "horakova" ? "#4f8a5c" : id.startsWith("babicka") ? "#96507a" : "#3a62b8")); for (let y = 26; y < (p.kid ? 29 : 33); y++) { const w = 4 + (y - 26) * .5 | 0; B(y, 12 - w, 11 + w, C.c, C.s, C.l); } }
   /* body and arms */
   for (let y = 19; y < 28; y++) { const w = y === 19 ? 3 : 4 + bd; if (side) B(y, 9, 14, T.c, T.s, T.l); else B(y, 12 - w, 11 + w, T.c, T.s, T.l); }
   if (p.vest) { const V = tones(p.vest); if (side) for (let y = 20; y < 27; y++) B(y, 9, 13, V.c, V.s); else for (let y = 20; y < 26; y++) for (const x of back ? [8, 9, 10, 11, 12, 13, 14, 15] : [8, 9, 14, 15]) px(x, y, V[x > 12 ? "s" : "c"]); }
@@ -188,6 +211,7 @@ function sprite(id, dir = "down", step = 0) {
   if (p.bow && !side && !back) { const C = tones(p.bow); for (const x of [10, 11, 12, 13]) px(x, 20, x > 11 ? C.s : C.c); px(10, 21, C.c); px(13, 21, C.d); }
   if (p.shawl) { const C = tones(p.shawl); for (let y = 19; y < 24; y++) B(y, 7 - (y > 20), 16 + (y > 20), C.c, C.s, C.l); }
   /* head */
+  if (p.tails) { at("M5 9 Q-1 9 -1 15 Q0 20 3 20 Q3 16 6 14 Z", H.c, {}, null, H.d); if (!side) at("M19 9 Q25 9 25 15 Q24 20 21 20 Q21 16 18 14 Z", H.s, {}, null, H.d); px(4, 9, hx(p.tails)); px(4, 10, hx(p.tails)); if (!side) { px(20, 9, hx(p.tails)); px(20, 10, hx(p.tails)); } }
   const knot = () => { if (!p.bun) return; at("M12 -4 Q7 -4 7.5 0 Q8 4 12 4 Q16 4 16.5 0 Q17 -4 12 -4 Z", H.c, {}, null, H.d); px(14, 0, H.s); px(14, 1, H.s); px(10, -2, H.h); };
   if (back) {
     knot(); const h = p.hood ? tones(p.hood) : H; if (p.back) longHair();
@@ -226,6 +250,11 @@ const petCache = {};
 function pet(kind, f = 0) {
   const key = kind + f; if (petCache[key]) return petCache[key];
   const b = new Buf(26, 26), at = (d, c, o, clip, line) => put(b, mask(b, d, o || {}), c, clip, line);
+  if (kind === "holub") {
+    const F = tones("#8a94b4"), m = at("M4 18 Q8 12 15 14 Q21 14 21 19 Q19 24 12 24 Q8 24 1 21 Z", F.c); at("M5 18 Q11 16 15 19 Q12 23 3 21 Z", F.s, {}, m); at("M6 20 L13 21", F.d, { w: 1 }, m); const y = f ? 3 : 0;
+    at(`M15 ${17 + y} L15 ${11 + y} Q16 ${7 + y} 20 ${8 + y} Q23 ${10 + y} 21 ${17 + y} Z`, F.c); at(`M15 ${17 + y} L15 ${13 + y} L21 ${13 + y} L21 ${17 + y} Z`, hx("#4a9a7a")); at(`M16 ${16 + y} H21`, hx("#9a5ab0"), { w: 1 }); b.rect(22, 11 + y, 2, 1, hx("#f0a040")); b.set(20, 10 + y, INK); b.set(19, 10 + y, hx("#ff9a50"));
+    for (const x of [11, 15]) b.rect(x, 24, 1, 2, hx("#e8606a")); return (petCache[key] = b.outline(.9));
+  }
   if (kind === "kocka") {
     const F = tones("#9294ac"), m = at("M7 14 Q5 24 9 24 H18 Q21 23 18 14 Z", F.c); at("M14 14 Q17 20 14 25 H22 V13 Z", F.s, {}, m); at(f ? "M19 23 Q25 21 22 13" : "M19 23 Q25 22 24 15", F.c, { w: 2.4 }); at("M11 17 Q13 22 11 25 H15 Q16 20 14 16 Z", hx("#f0ecf6"), {}, m);
     const h = at("M4 9 L4 1 L8 4 H17 L21 1 L21 9 Q21 16 12.5 16 Q4 16 4 9 Z", F.c); at("M17 4 L21 1 V9 Q21 15 14 16 Q19 11 17 4 Z", F.s, {}, h); at("M9 4 V7 M12 4 V8 M15 4 V7", F.d, { w: 1 }, h); b.set(5, 4, hx("#f0a0b0")); b.set(20, 4, hx("#f0a0b0"));
@@ -253,10 +282,11 @@ function petBust(kind, mood) {
   b.outline(.9); return b;
 }
 /* anyone who can talk */
-const extra = { kocka: m => petBust("kocka", m), pes: m => petBust("pes", m) };
+const pigeon = m => { const b = new Buf(96, 112), s = pet("holub", m === "hm" ? 1 : 0); for (let y = 0; y < s.h * 3; y++) for (let x = 0; x < s.w * 3; x++) { const X = x / 3 | 0, Y = y / 3 | 0; if (s.has(X, Y)) b.set(x + 8, y + 32, s.get(X, Y)); } return b; };
+const extra = { holub: pigeon, kocka: m => petBust("kocka", m), pes: m => petBust("pes", m) };
 const hero = () => S.names && S.names.hg === "f" ? "hrdinka" : "hero";
 CAST.babicka0 = Object.assign({}, CAST.babicka, { glasses: 0 }); HAIR.babicka0 = HAIR.babicka; // before Christmas Eve is over
-const who = id => id === "hero" ? hero() : id === "babicka" && !S.flags.ste_done ? "babicka0" : id;
+const who = id => id === "hero" ? hero() : id === "klara" ? (S.names.pg === "m" ? "petr" : "klara") : id === "babicka" && !S.flags.ste_done ? "babicka0" : id;
 const has = id => !!(CAST[id] || extra[id]);
 const face = (id, mood = "ok") => { id = who(id); return CAST[id] ? bust(id, mood) : (memo[id + mood] || (memo[id + mood] = extra[id](mood))); };
 const body = (id, dir, step) => sprite(who(id), dir, step);

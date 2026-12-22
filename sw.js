@@ -1,5 +1,5 @@
 /* Vzpomínky – offline support. Network first so updates arrive straight away; cached copy when offline. */
-const CACHE = "vzp-v2.8";
+const CACHE = "vzp-v3.0";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

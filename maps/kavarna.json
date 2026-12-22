@@ -1,0 +1,76 @@
+{
+ "id": "kavarna",
+ "name": "Kavárna",
+ "w": 10,
+ "h": 9,
+ "start": {
+  "x": 4,
+  "y": 7,
+  "dir": "up"
+ },
+ "ground": [
+  "XXXXXXXXXX",
+  "XAAvOvOvOX",
+  "XwwwwwwwwX",
+  "XwwwwwwwwX",
+  "XwwwwwwwwX",
+  "XwwwwwwwwX",
+  "XwwwwwwwwX",
+  "XwwwwwwwwX",
+  "XXXXDDXXXX"
+ ],
+ "deco": [
+  "          ",
+  "          ",
+  "          ",
+  " BB   jMj ",
+  "          ",
+  "          ",
+  " jMj  jMj ",
+  "          ",
+  "          "
+ ],
+ "buildings": [],
+ "signs": [],
+ "npcs": [
+  {
+   "id": "servirka",
+   "x": 2,
+   "y": 2,
+   "dir": "down",
+   "wander": 0
+  },
+  {
+   "id": "klara",
+   "x": 8,
+   "y": 3,
+   "dir": "left",
+   "wander": 0,
+   "when": "m_arrive",
+   "gone": "m_ready"
+  }
+ ],
+ "exits": [
+  {
+   "x": 4,
+   "y": 8,
+   "to": "mesto",
+   "tx": 29,
+   "ty": 15,
+   "dir": "down"
+  },
+  {
+   "x": 5,
+   "y": 8,
+   "to": "mesto",
+   "tx": 29,
+   "ty": 15,
+   "dir": "down"
+  }
+ ],
+ "items": {
+  "O": "[Okno|A window|okno=window (neuter)]. [Vidím náměstí|I can see the square|vidím=I see (vidět · já) · náměstí=square (neuter, so the accusative looks the same)].",
+  "A": "[Hrnky|Cups|hrnky=mugs (plural of hrnek)]. [Jsou čisté|They're clean|jsou=they are · čisté=clean (plural)].",
+  "M": "[Stůl|A table|stůl=table (masculine)]. [Je volný|It's free|je=it is · volný=free (masculine, matches stůl)]."
+ }
+}
