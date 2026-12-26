@@ -30,6 +30,10 @@ function journalPages() {
   const met = Object.keys(S.mastery).filter(k => DICT[k] && S.mastery[k] > 0), known = met.filter(k => S.mastery[k] >= 1).length;
   const groups = {}; for (const k of met) { const g = S.said[k] && NPCS[S.said[k]] ? X(NPCS[S.said[k]].name) : DICT[k].src; (groups[g] = groups[g] || []).push(k); }
   const toc = [];
+  favList().forEach(([i, c], n) => { // the lesson pages you starred
+    if (!n) toc.push(["★ " + t("My grammar notes", "Moje poznámky"), P.length + 2]);
+    P.push({ cls: "jNote", html: `<div class="jDate">${esc(X(LESSONS[i].cz))} ${starBtn(i, c)}</div>${cardHtml(LESSONS[i].cards[c])}` });
+  });
   diaryEntries().forEach((e, i) => {
     const key = e.f || "c" + e.c;
     if (!i) toc.push([t("My diary", "Můj deník"), P.length + 2]);
@@ -74,6 +78,7 @@ function turnPage(d) {
 $("menu").addEventListener("click", e => {
   if (menuPage !== "journal") return;
   const c = e.target.closest(".ck"); if (c) return showGloss(c);
+  const st = e.target.closest(".star"); if (st) { toggleStar(st); return; }
   const b = e.target.closest("[data-jn],[data-jp]"); if (!b) return;
   if (b.dataset.jn) return turnPage(+b.dataset.jn);
   J.page = +b.dataset.jp; sfx("blip"); drawJournal($("menu"), "R");

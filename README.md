@@ -4,6 +4,17 @@ A Czech-learning RPG in the style of the 16-bit classics. Daren wakes in a Czech
 
 **Play:** https://daren-stanley.github.io/Blank-Czech/ (install it from the browser menu to use it like an app; it works offline once loaded).
 
+## What's new in v3.1 – chapter 2, part 2: the fields at noon
+
+- **The story goes on** where part 1 stopped: talk to the person by the fountain, then the bus stop, the fields south of the park, and the way home. **Menu → Úkoly** shows what is next. It completes chapter 2 and carries on from your save.
+- **Pole (the fields):** a new map, with a farmer who has lost three things in the wheat.
+- **Three new crystals** with lessons: **Rozkaz** (commands), **Kolik je hodin?** (telling the time) and **Zdvořilost** (would and could), each with a new memory.
+- **Three new monsters:** Divoženka (commands), Klekánice (time), Ohnivec (politeness). And a new boss who must be spoken to politely until the bell has struck twelve times: ty or vy, and everything else from chapter 2.
+- **Back button in conversations.** ‹ next to Dál shows the previous lines, as many as you like, with their explanations. The replies wait for you. It works in story scenes too.
+- **Notebook.** Tap ☆ on any lesson page (Menu → Vzpomínky → 📖) to keep it. In a battle, 📓 opens your pages, the ones for this question first; it costs nothing. They are also in the Deník under **★ My grammar notes**.
+- The English version has all of it, with its own lessons: commands, telling the time, and would / could / should.
+- New test: `tools/test_pole.py`.
+
 ## What's new in v3.0 – chapter 2, part 1: the market town
 
 - **Městečko.** Once the Queen of the Wisps is beaten, walk the forest road south to its end. A whole new map: a square with a fountain and market stalls, a clock tower, a café, a bakery, a pharmacy, a school, a river and a park. It carries on from your save.
@@ -12,7 +23,6 @@ A Czech-learning RPG in the style of the 16-bit classics. Daren wakes in a Czech
 - **Three new monsters** in the park: Rarášek (question words), Meluzína (kde / kam) and Plivník (past tense). The last two turn up once you have had their lesson.
 - The café waitress restores your ❤ for 15 Kč, and if you faint in the town you wake up there.
 - The English version has all of it too, with its own lessons: how much / how many, in / at / to, and the present perfect.
-- The road to the fields, south of the park, opens in part 2.
 - New test: `tools/test_mesto.py`.
 
 ## What's new in v2.8 – the 16-bit anime look
@@ -104,4 +114,4 @@ Czech Championship is kept at `legacy/championship.html` (linked from the menu) 
 
 ## For development
 
-Plain HTML, JavaScript and canvas, no build step. Languages and names: `js/lang.js` (how text is written and swapped), `js/en.js` and `js/en_learn.js` (the English version). Maps are built by `tools/make_village.py`, `tools/make_forest.py`, `tools/make_hospoda.py`, `tools/make_dum.py` and `tools/make_mesto.py` into `maps/*.json`. `tools/test_game.py`, `tools/test_battle.py`, `tools/test_shop.py`, `tools/test_restaurace.py`, `tools/test_stedry.py`, `tools/test_boss.py`, `tools/test_mesto.py` and `tools/test_english.py` play the game in Chrome at phone and unfolded sizes. Fonts: Atkinson Hyperlegible Next, Andika, Jersey 20, VT323 and Patrick Hand (all SIL OFL, see `fonts/`). All art is drawn in code: `js/art.js` (scenery), `js/anime.js` (people and animals), `js/monsters.js` (monsters and battle scenes). The story lives in `story/*.dat`, sealed (`tools/story.py`) – please don't decode it, it spoils the game.
+Plain HTML, JavaScript and canvas, no build step. Languages and names: `js/lang.js` (how text is written and swapped), `js/en.js` and `js/en_learn.js` (the English version). Maps are built by `tools/make_village.py`, `tools/make_forest.py`, `tools/make_hospoda.py`, `tools/make_dum.py`, `tools/make_mesto.py` and `tools/make_pole.py` into `maps/*.json`. `tools/test_game.py`, `tools/test_battle.py`, `tools/test_shop.py`, `tools/test_restaurace.py`, `tools/test_stedry.py`, `tools/test_boss.py`, `tools/test_mesto.py`, `tools/test_pole.py` and `tools/test_english.py` play the game in Chrome at phone and unfolded sizes. Fonts: Atkinson Hyperlegible Next, Andika, Jersey 20, VT323 and Patrick Hand (all SIL OFL, see `fonts/`). All art is drawn in code: `js/art.js` (scenery), `js/anime.js` (people and animals), `js/monsters.js` (monsters and battle scenes). The story lives in `story/*.dat`, sealed (`tools/story.py`) – please don't decode it, it spoils the game.

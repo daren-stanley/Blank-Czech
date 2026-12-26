@@ -201,7 +201,8 @@
    "x": 22,
    "y": 21,
    "dir": "down",
-   "wander": 0
+   "wander": 0,
+   "gone": "f_done"
   },
   {
    "id": "myslivec",
@@ -237,6 +238,24 @@
    "dir": "down",
    "wander": 0,
    "when": "ste_start"
+  },
+  {
+   "id": "klara",
+   "x": 14,
+   "y": 12,
+   "dir": "down",
+   "wander": 0,
+   "when": "f_home",
+   "gone": "f_done"
+  },
+  {
+   "id": "anicka",
+   "x": 13,
+   "y": 13,
+   "dir": "down",
+   "wander": 1,
+   "when": "f_home",
+   "gone": "f_done"
   }
  ],
  "exits": [

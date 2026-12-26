@@ -37,6 +37,7 @@ const RAMP = {
   pink: R("#94586a #b87682 #d6989a #e8b4b0 #f4d0c6 #fdeae0"),
   blue: R("#4e6490 #6a84ac #8ca8c8 #accade #cce2ee #e8f6fa"),
   iron: R("#14141e #22242f #363a48 #525868 #7c8494 #b4bcc8"),
+  dry: R("#7a6a34 #94803a #b09a48 #c8b058 #dcc66c #ecdc8c"),
   straw: R("#6e4a2a #96692f #bd9038 #dcb648 #f0d56c #fbefa4"),
   fur: R("#141f24 #1f3530 #2e4e38 #466a40 #688a4c #94ab5e #c4cb80")
 };
@@ -260,6 +261,24 @@ const stall = (v, snow) => memo("S" + v + snow, () => { // a striped roof over a
 });
 const busStop = snow => memo("H" + snow, () => { const b = new Buf(22, 46), Y = R("#94601c #d09020 #f4c030 #ffe27a"); b.post(9, 12, 3, 32, RAMP.iron); for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) { const q = Math.hypot(x, y); if (q < 8.4) b.set(10 + x, 10 + y, q > 6.8 ? Y[2 - (x + y > 4)] : hx("#2a4a9a")); } b.rect(6, 7, 9, 6, (i, j) => j === 5 ? (i % 6 === 1 || i % 6 === 2 ? INK : hx("#2a4a9a")) : j > 0 && j < 3 && i % 3 ? hx("#7ab0e8") : [255, 255, 255]); b.rect(5, 22, 11, 9, (i, j) => i === 0 || j === 0 ? RAMP.white[5] : j % 2 ? RAMP.white[4] : RAMP.stone[2]); if (snow) b.rect(5, 1, 11, 2, i => RAMP.snow[5 - (i > 7)]); return b.outline(); });
 const planter = snow => memo("p" + snow, () => { const b = new Buf(24, 24); b.rect(3, 13, 18, 9, (i, j) => tone(RAMP.stone, .86 - i * .03 - (j < 2 ? -.1 : j > 7 ? .3 : 0) - (j === 2 ? .3 : 0), i, j, .2)); for (let i = 0; i < 9; i++) { const x = 4 + i * 2, h = 4 + hash(i, 3) * 5 | 0; for (let j = 0; j < h; j++) b.set(x, 13 - j, RAMP.leaf[2 + (j > 2) + (i % 2)]); const c = hx(["#f24a7a", "#b05ae0", "#ffd23a"][i % 3]); b.rect(x - 1, 12 - h, 3, 2, c); b.set(x, 11 - h, mix(c, [255, 255, 255], .5)); } if (snow) b.rect(3, 12, 18, 2, i => RAMP.snow[5 - (i % 5 === 0)]); return b.outline(); });
+/* the fields: standing wheat (stubble once it snows) and a wayside shrine */
+const wheat = (v, snow) => memo("i" + v + snow, () => {
+  const b = new Buf(30, 38), n = snow ? 17 : 34, St = RAMP.straw;
+  for (let i = 0; i < n; i++) {
+    const x = 2 + i / n * 25 + hash(i, v, 1) * 2, y0 = 26 + hash(i, v, 2) * 10, h = snow ? 5 + hash(i, v, 3) * 5 : 17 + hash(i, v, 3) * 9, ln = (hash(i, v, 4) - .5) * .28, sh = hash(i, v, 5);
+    for (let k = 0; k < h; k++) b.set(x + ln * k, y0 - k, St[Math.min(4, (k < 4 ? 0 : k < h * .5 ? 1 : 2) + (sh > .6 ? 1 : 0))]);
+    if (snow) { b.set(x + ln * h, y0 - h, RAMP.snow[5]); b.set(x + ln * h + 1, y0 - h, RAMP.snow[4]); continue; }
+    const X = x + ln * h, Y = y0 - h; for (let k = 0; k < 6; k++) { b.set(X, Y - k + 1, St[k > 3 ? 5 : 4]); b.set(X + (k % 2 ? 1 : -1), Y - k + 1, St[k % 2 ? 3 : 5]); } if (sh > .5) b.set(X, Y - 6, St[4]);
+  }
+  if (snow) for (let i = 0; i < 26; i++) for (let j = 0; j < 4 + hash(i, v) * 2; j++) b.set(2 + i, 33 + j, tone(RAMP.snow, .8 - j * .08, i, j));
+  else if (v === 2) for (const [x, y] of [[8, 16], [20, 22]]) { b.rect(x, y, 3, 2, hx("#e8383a")); b.set(x + 1, y - 1, hx("#ff7a62")); b.set(x + 1, y + 1, INK); }
+  return b.outline(.6);
+});
+const shrine = snow => memo("I" + snow, () => { // boží muka: a white pillar with a niche and a little roof
+  const b = new Buf(30, 60); b.rect(5, 50, 20, 7, (i, j) => tone(RAMP.stone, .9 - i * .025 - (j > 4 ? .3 : 0), i, j)); b.post(9, 26, 12, 25, RAMP.white); b.rect(8, 24, 14, 3, i => RAMP.white[5 - (i > 9) * 2]);
+  b.rect(6, 10, 18, 15, (i, j) => tone(RAMP.white, .95 - i * .03, i, j, .2)); b.rect(10, 12, 9, 11, (i, j) => (j < 2 && (i < 2 - j || i > 6 + j)) ? RAMP.white[4] : mix(hx("#2a5a9a"), hx("#6ab0e8"), j / 12)); b.rect(14, 14, 2, 8, RAMP.wood[4]); b.rect(12, 16, 6, 2, RAMP.wood[4]);
+  for (let j = 0; j < 9; j++) { const w = 2 + j * 1.25; for (let x = Math.ceil(15 - w); x < 15 + w; x++) b.set(x, 2 + j, snow && j < 6 ? tone(RAMP.snow, .9 - (x - 15) / 30, x, j) : tone(RAMP.red, .8 - (x - 15) / 26 - (j % 3 === 2 ? .2 : 0), x, j)); }
+  b.rect(14, 0, 2, 3, hx("#ffd25a")); for (const x of [7, 21]) { b.rect(x, 46, 1, 5, RAMP.leaf[2]); b.rect(x - 1, 44, 3, 3, hx(snow ? "#d8e6f6" : "#e8383a")); } return b.outline(.75); });
 /* the little picture over a door that says what the building is */
 const MARKS = {
   bread: ["..yyyyyy..", ".yYYyYYyo.", "yYyYYyYYyo", "yyyyyyyyoo", ".oooooooo."], cup: ["..w..w....", "...w..w...", "rrrrrrr...", "rrrrrrrrr.", "rrrrrrr.r.", "rrrrrrrrr.", ".rrrrr...."],
@@ -351,7 +370,7 @@ function outdoorGround(m, sn) {
     const n = (vn(x, y, 6, 21) - .5) * .42 + (hash(x >> 1, y >> 1, 22) - .5) * .1, w = sm(x, y, isW); wd[y * W + x] = w;
     kind[y * W + x] = w + n * .5 > .5 ? 3 : sm(x, y, isS) + n * .3 > .5 ? 2 : sm(x, y, isD) + n > .5 ? 1 : 0;
   }
-  const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 0 : kind[y * W + x], gr = sn ? RAMP.snow : fo ? RAMP.grassF : RAMP.grass;
+  const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 0 : kind[y * W + x], gr = sn ? RAMP.snow : fo ? RAMP.grassF : m.theme === "field" ? RAMP.dry : RAMP.grass;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const k = at(x, y);
     if (k === 0) {
@@ -382,7 +401,7 @@ function outdoorGround(m, sn) {
   // grass tufts, clover, leaf litter, pebbles
   for (let cy = 0; cy < H; cy += 7) for (let cx = 0; cx < W; cx += 8) {
     const x = cx + (hash(cx, cy, 1) * 7 | 0), y = cy + (hash(cx, cy, 2) * 6 | 0), q = hash(cx, cy, 3), k = at(x, y); if (at(x - 2, y - 3) !== k || at(x + 3, y + 3) !== k) continue;
-    if (k === 0 && q < (sn ? .1 : .4)) { const g = fo ? RAMP.grassF : RAMP.grass; for (const [dx, dy, i] of [[0, 0, 1], [0, -1, 3], [-1, -2, 5], [1, 0, 1], [1, -1, 4], [1, -2, 5], [1, -3, 5], [2, 0, 0], [2, -1, 2], [3, -2, 4], [3, -1, 2]]) b.set(x + dx, y + dy, g[i]); }
+    if (k === 0 && q < (sn ? .1 : .4)) { const g = fo ? RAMP.grassF : m.theme === "field" ? RAMP.dry : RAMP.grass; for (const [dx, dy, i] of [[0, 0, 1], [0, -1, 3], [-1, -2, 5], [1, 0, 1], [1, -1, 4], [1, -2, 5], [1, -3, 5], [2, 0, 0], [2, -1, 2], [3, -2, 4], [3, -1, 2]]) b.set(x + dx, y + dy, g[i]); }
     else if (k === 0 && fo && !sn && q > .72) { const c = q > .86 ? "#c87838" : "#a85a34"; b.set(x, y, hx(c)); b.set(x + 1, y, hx(c)); b.set(x + 1, y + 1, hx("#6a3a2c")); b.set(x, y - 1, hx("#e8a050")); }
     else if (k === 0 && !sn && q > .93) { b.set(x, y, hx("#fff8f0")); b.set(x + 1, y, hx("#ffd84a")); b.set(x + 2, y, hx("#fff8f0")); b.set(x + 1, y - 1, hx("#fff8f0")); b.set(x + 1, y + 1, hx("#d8d0e0")); }
     else if (k === 1 && q > .72) { b.set(x, y, RAMP.stone[4]); b.set(x + 1, y, RAMP.stone[3]); b.set(x, y + 1, RAMP.dirt[1]); b.set(x + 1, y + 1, RAMP.dirt[1]); if (q > .88) { b.set(x + 2, y, RAMP.stone[2]); b.set(x + 1, y - 1, RAMP.stone[5]); b.set(x + 2, y + 1, RAMP.dirt[1]); } }
@@ -431,6 +450,8 @@ function things(m, o) {
     if (d === "S" && D(x - 1, y) !== "S") add(stall(x === 20 ? 0 : 1 + (y & 1), sn), X - 2, bs - 50, bs, [X + 26, bs - 2, 25, 4]);
     if (d === "H") add(busStop(sn), cx - 11, bs - 45, bs, [cx + 2, bs - 2, 6, 2.5]);
     if (d === "p") add(planter(sn), cx - 12, bs - 23, bs, [cx + 2, bs - 2, 11, 3]);
+    if (d === "i") add(wheat(h < .12 ? 2 : h < .55 ? 1 : 0, sn), cx - 15 + jx * .5, bs - 37 + jy * .5, bs + jy * .5, null);
+    if (d === "I") add(shrine(sn), cx - 15, bs - 58, bs, [cx + 2, bs - 3, 12, 4]);
     if (d === "Y") add(xmasTree, cx - 19, bs - 60, bs, [cx + 2, bs - 2, 12, 3.5]);
     if (d === "B") add(counter(D(x - 1, y) !== "B", D(x + 1, y) !== "B"), X - 1, bs - 33, bs, null);
     if (d === "M") add(pubTable, X - 1, bs - 33, bs, [cx + 1, bs - 2, 11, 3]);
@@ -461,5 +482,5 @@ function duskLight(m, th) {
   for (const [b, bx, by] of th.glow) for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const q = (y * b.w + x) * 4; if (b.d[q + 3] && GLOW.has(b.d[q] + "," + b.d[q + 1] + "," + b.d[q + 2])) { const X = Math.round(bx) + x, Y = Math.round(by) + y; if (X >= 0 && Y >= 0 && X < W && Y < H) { const k = (Y * W + X) * 4; d[k] = d[k + 1] = d[k + 2] = 255; } } }
   const [c, x] = mk(W, H); x.putImageData(im, 0, 0); return c;
 }
-return { lamp, S, Buf, RAMP, INK, R, rampOf, mix, hx, vn, tone, memo, canopy, tree, linden, pine, bush, sign, building, crystal, mushrooms, xmasTree, fires, blobShadow, groundPic, things, dressGround, duskLight, indoor };
+return { lamp, shrine, wheat, S, Buf, RAMP, INK, R, rampOf, mix, hx, vn, tone, memo, canopy, tree, linden, pine, bush, sign, building, crystal, mushrooms, xmasTree, fires, blobShadow, groundPic, things, dressGround, duskLight, indoor };
 })();

@@ -1,7 +1,7 @@
 /* Vzpomínky – world: tile map, movement, NPCs, interaction, rendering. */
 "use strict";
 const VIEW_W = 10, VIEW_H = 9, VW = VIEW_W * T, STEP_TIME = 0.21;
-const SOLID_DECO = "TtbrfnlxhkcWsFumoBMNZYqVSHp";
+const SOLID_DECO = "TtbrfnlxhkcWsFumoBMNZYqVSHpiI";
 const MAPS = {};
 const RESPAWN_MS = 120000;
 const W = { map: null, solid: null, ground: [], gctx: [], statics: [], npcs: [], mons: [], player: null, cam: { x: 0, y: 0 }, t: 0, paused: true, grace: 0, fade: 0 };
@@ -110,6 +110,7 @@ function thingAt(x, y) {
   const s = W.map.signs.find(s => s.x === x && s.y === y); if (s) return { kind: "sign", s };
   const d = W.map.deco[y][x];
   if (d === "m") return { kind: "pick", x, y };
+  if (d === "i" && S.flags.f_boss) return { kind: "item", say: "[Sníh|Snow|sníh=snow (masculine)]. [Pod sněhem spí pole|Under the snow the field is asleep|pod sněhem=under the snow (pod + instrumental) · spí=sleeps (spát · ono) · pole=field (neuter)]." };
   if (W.map.items[d]) return { kind: "item", say: W.map.items[d] };
   if (W.map.items[W.map.ground[y][x]]) return { kind: "item", say: W.map.items[W.map.ground[y][x]] };
   if (W.map.ground[y][x] === "~") return { kind: "item", say: "[Voda|Water|voda=water (feminine)]. [Je studená|It's cold|je=is · studená=cold (feminine, matches voda)]." };
@@ -204,6 +205,10 @@ function pickMushroom(x, y) {
 /* things lying on the ground that you walk over or pick up with A (e.g. the crystal under the linden) */
 const pickupAt = (x, y) => (W.map.pickups || []).find(p => p.x === x && p.y === y && !S.flags[p.flag] && (!p.when || S.flags[p.when]));
 function pickUp(pu) {
+  if (pu.say) { // an ordinary thing somebody wants back
+    S.flags[pu.flag] = true; save(); sfx("coin"); const pic = fieldPic(pu.pic).cv;
+    W.paused = true; return startTalk({ name: "", role: "", portrait: x => x.drawImage(pic, 4, 4) }, [{ s: pu.say }], () => { W.paused = false; if (pu.done) ACT[pu.done](); });
+  }
   S.flags[pu.flag] = true; S.items[pu.item] = (S.items[pu.item] || 0) + 1; save(); sfx("crystal");
   W.paused = true;
   startTalk({ name: t("krystal · crystal", "crystal · krystal"), role: "", portrait: x => x.drawImage(MONART.crystal(1).cv, 4, 2) }, [
@@ -228,8 +233,9 @@ function advance(e, dt) {
   e.px = Math.round((e.x + ox * k) * T); e.py = Math.round((e.y + oy * k) * T);
 }
 /* snow over the village once Christmas Eve has begun; dusk once everything is ready */
-const snowOn = () => !!(W.map && (W.map.id === "village" || W.map.id === "mesto") && S.flags.ste_start);
-const duskOn = () => !!(W.map && W.map.id === "village" && S.flags.ste_start && !S.flags.ste_done && typeof steDoneN === "function" && steDoneN() >= 4);
+const snowOn = () => !!(W.map && (W.map.id === "village" || W.map.id === "mesto" || W.map.id === "pole" && S.flags.f_boss) && S.flags.ste_start);
+const hotOn = () => !!(W.map && W.map.id === "pole" && !S.flags.f_boss); // noon in the fields
+const duskOn = () => !!(W.map && W.map.id === "village" && (S.flags.f_home || S.flags.ste_start && !S.flags.ste_done && typeof steDoneN === "function" && steDoneN() >= 4));
 function snowStep(dt) {
   if (!W.flakes) W.flakes = Array.from({ length: 64 }, (_, i) => ({ x: hash(i, 1) * VW, y: hash(i, 2) * 216, v: 14 + hash(i, 3) * 18, p: hash(i, 4) * 6.3 }));
   for (const f of W.flakes) { f.y += f.v * dt; f.x += Math.sin(W.t * 1.3 + f.p) * 10 * dt; if (f.y > 219) { f.y = -3; f.x = Math.random() * VW; } if (f.x < -3) f.x += VW + 6; if (f.x > VW + 3) f.x -= VW + 6; }
@@ -248,7 +254,7 @@ function update(dt) {
         S.x = p.x; S.y = p.y; S.dir = p.dir;
         const pu = pickupAt(p.x, p.y); if (pu) return pickUp(pu);
         const ex = (W.map.exits || []).find(e => e.x === p.x && e.y === p.y);
-        if (ex && ex.soon) return roadSoon(ex);
+        if (ex && ex.need && !S.flags[ex.need.flag]) return roadShut(ex);
         if (ex && ex.first && !S.flags[ex.first.flag]) return runScene(ex.first.scene);
         if (ex) return goMap(ex.to, ex.tx, ex.ty, ex.dir);
         const d = heldDir(); if (d) tryMove(p, d, STEP_TIME);
@@ -354,7 +360,8 @@ function bodyOf(e) {
 function render() {
   const cx = Math.round(W.cam.x), cy = Math.round(W.cam.y), vh = view.height;
   vctx.fillStyle = A16.indoor(W.map) ? "#1c1220" : "#10131c"; vctx.fillRect(0, 0, VW, vh);
-  vctx.drawImage(W.ground, -cx, -cy);
+  if (hotOn()) for (let y = 0; y < vh; y += 6) { const sy = y + cy; if (sy < 0 || sy + 6 > W.ground.height) continue; vctx.drawImage(W.ground, 0, sy, W.ground.width, 6, -cx + Math.round(Math.sin(W.t * 2.6 + sy * .11) * 1.1), y, W.ground.width, 6); } // the air shakes
+  else vctx.drawImage(W.ground, -cx, -cy);
   for (const [x, y] of W.wet) { // ripples drifting over open water
     const X = x * T - cx, Y = y * T - cy; if (X < -T || X > VW || Y < -T || Y > vh) continue;
     for (let i = 0; i < 2; i++) { const q = (W.t * .32 + hash(x, y, i + 1)) % 1, a = Math.sin(q * Math.PI), w = 3 + a * 7 | 0; vctx.fillStyle = `rgba(190,230,250,${(a * .6).toFixed(2)})`; vctx.fillRect(X + (hash(x, y, i + 9) * 14 + q * 5 | 0), Y + (hash(x, y, i + 5) * 22 | 0), w, 1); }
@@ -362,10 +369,10 @@ function render() {
   for (const [x, y] of W.fires) vctx.drawImage(A16.fires[(W.t * 6 | 0) % 3].cv, x * T + 4 - cx, y * T + 4 - cy);
   const list = [], chars = [...W.npcs, ...W.mons, W.player];
   for (const s of W.statics) if (s.x < cx + VW && s.x + s.img.width > cx && s.y < cy + vh && s.y + s.img.height > cy) { list.push(s); if (s.deco) putShadow(s.sh[0] - cx, s.sh[1] - cy, s.sh[2], s.sh[3]); }
-  for (const pu of W.map.pickups || []) if (!S.flags[pu.flag] && (!pu.when || S.flags[pu.when])) { const X = pu.x * T, Y = pu.y * T; putShadow(X + 13 - cx, Y + 21 - cy, 6, 2); list.push({ img: MONART.crystal((W.t * 2 | 0) % 2).cv, x: X, y: Y - 7 - Math.round(Math.sin(W.t * 3) * 1.5), base: Y + T - 1 }); }
+  for (const pu of W.map.pickups || []) if (!S.flags[pu.flag] && (!pu.when || S.flags[pu.when])) { const X = pu.x * T, Y = pu.y * T; putShadow(X + 13 - cx, Y + 21 - cy, 6, 2); list.push({ img: (pu.pic ? fieldPic(pu.pic) : MONART.crystal((W.t * 2 | 0) % 2)).cv, x: X, y: Y - 7 - Math.round(Math.sin(W.t * 3) * 1.5), base: Y + T - 1 }); }
   for (const e of chars) {
     const X = e.px + 12, Y = e.py + T; if (X < cx - 30 || X > cx + VW + 30 || Y < cy - 10 || Y > cy + vh + 50) continue;
-    const b = bodyOf(e), fly = e.kind === "bludicka" || e.kind === "meluzina" ? 4 + Math.round(Math.sin(W.t * 2.4 + e.home.x) * 2) : 0;
+    const b = bodyOf(e), fly = ["bludicka", "meluzina", "ohnivec"].includes(e.kind) ? 4 + Math.round(Math.sin(W.t * 2.4 + e.home.x) * 2) : 0;
     putShadow(X + 1 - cx, Y - 3 - cy, e.mon ? 10 : 8, 3);
     list.push({ img: b.cv, x: Math.round(X - b.w / 2), y: Y - b.h - fly, base: Y + (e === W.player ? 0.5 : 0) });
   }
@@ -381,6 +388,7 @@ function render() {
     if (f.v > 29) { vctx.fillRect(x - 1, y, 3, 1); vctx.fillRect(x, y - 1, 1, 3); } else { const s = f.v > 20 ? 2 : 1; vctx.fillRect(x, y, s, s); }
   }
   if (candleOn()) drawCandlelight(cx, cy);
+  if (hotOn()) { vctx.fillStyle = `rgba(255,196,70,${(.13 + Math.sin(W.t * .9) * .025).toFixed(3)})`; vctx.fillRect(0, 0, VW, vh); }
   const spk = speakerNpc(); if (spk) drawSpeaker(spk, cx, cy);
   if (!W.paused && !W.player.moving) {
     const [fx, fy] = facing(), th = thingAt(fx, fy);

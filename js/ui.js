@@ -2,6 +2,7 @@
 "use strict";
 function screenKey(k) {
   if (!$("gloss").classList.contains("hidden")) { hideGloss(); return true; }
+  if (!$("notes").classList.contains("hidden")) { closeNotes(); return true; }
   if (!$("battle").classList.contains("hidden")) return battleKey(k);
   if (!$("lesson").classList.contains("hidden")) return lessonKey(k);
   if (listekKey(k)) return true;
@@ -174,12 +175,14 @@ function drawMenu() {
   } else if (menuPage === "quests") {
     m.innerHTML = questsHtml(back);
   } else if (menuPage === "mem") {
-    m.innerHTML = `${title("Vzpomínky", "Memories")}<div class="msg">${t("Each memoria crystal teaches a rule and brings back a memory. Replay any of them here.", "Každý krystal naučí jedno pravidlo a vrátí jednu vzpomínku. Tady si je můžeš přehrát.")}</div>
+    m.innerHTML = `${title("Vzpomínky", "Memories")}<div class="msg">${t("Each memoria crystal teaches a rule and brings back a memory. Replay any of them here. Tap ☆ on a lesson page to keep it in your notebook: you can open that in battles.", "Každý krystal naučí jedno pravidlo a vrátí jednu vzpomínku. Tady si je můžeš přehrát. Klepni na ☆ na stránce lekce a uloží se do sešitu, který si můžeš otevřít i v boji.")}</div>
+      <button class="box mBtn" id="mNotes">📓 ${tl("Sešit", "Notebook")}<small>${t("your starred pages", "stránky s hvězdičkou")} · ★ ${favList().length}</small></button>
       ${LESSONS.map((l, i) => i < S.crystals ? `<div class="box memRow"><span class="memN">💎 ${i + 1}</span><span class="sTxt"><b>${esc(l.cz)}</b><small>${esc(l.en)}</small></span>
           <button class="tool" data-les="${i}">📖<small>${tl("lekce", "lesson")}</small></button><button class="tool" data-mem="${i}">💭<small>${tl("paměť", "memory")}</small></button></div>`
         : i === S.crystals ? `<div class="box memRow next"><span class="memN">💎 ${i + 1}</span><span class="sTxt"><b>${esc(l.cz)}</b><small>${S.items.krystal ? t("Ready – you have a crystal", "Připraveno – máš krystal") : t("Needs a memoria crystal", "Chybí krystal vzpomínek")}</small></span>
           ${S.items.krystal ? `<button class="tool go" data-use="krystal">${tl("Použít", "Use")}<small>${t("use", "použít")}</small></button>` : ""}</div>`
         : `<div class="box memRow locked"><span class="memN">${i + 1}</span><span class="sTxt"><b>???</b><small>${t("a memory still lost", "ještě ztracená vzpomínka")}</small></span></div>`).join("")}${back}`;
+    $("mNotes").onclick = () => openNotes();
   } else if (menuPage === "journal") {
     openJournal(m);
   } else if (menuPage === "names") {
@@ -243,7 +246,7 @@ input.onB = () => openMenu();
   loadSave(); layout();
   document.documentElement.lang = LANG; document.title = tl("Vzpomínky", "Memories");
   $("btnA").querySelector("small").textContent = tl("mluvit", "talk"); $("bFleeT").textContent = tl("Utéct", "Run");
-  try { for (const id of ["village", "forest", "hospoda", "dum", "mesto", "kavarna"]) MAPS[id] = await (await fetch(`maps/${id}.json`)).json(); }
+  try { for (const id of ["village", "forest", "hospoda", "dum", "mesto", "kavarna", "pole"]) MAPS[id] = await (await fetch(`maps/${id}.json`)).json(); }
   catch (e) { $("title").innerHTML = `<div class="warn">${t("Couldn't load the map. Check your connection and reopen the game.", "Mapa se nenačetla. Zkontroluj připojení a otevři hru znovu.")}</div>`; return; }
   if (document.fonts && document.fonts.load) { try { await Promise.race([document.fonts.load(`700 20px ${fontNow().fam}`, "Příště"), new Promise(r => setTimeout(r, 1500))]); } catch (e) {} }
   buildDict(); warmStory();

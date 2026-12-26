@@ -261,7 +261,8 @@
    "y": 15,
    "dir": "left",
    "wander": 0,
-   "when": "m_ready"
+   "when": "m_ready",
+   "gone": "f_home"
   },
   {
    "id": "anicka",
@@ -269,7 +270,8 @@
    "y": 17,
    "dir": "up",
    "wander": 1,
-   "when": "m_ani"
+   "when": "m_ani",
+   "gone": "f_home"
   },
   {
    "id": "holub",
@@ -277,6 +279,14 @@
    "y": 14,
    "dir": "down",
    "wander": 2
+  },
+  {
+   "id": "ridic",
+   "x": 21,
+   "y": 2,
+   "dir": "down",
+   "wander": 0,
+   "when": "m_ani"
   }
  ],
  "monsters": [
@@ -325,6 +335,13 @@
    "y": 36,
    "wander": 2,
    "when": "c9"
+  },
+  {
+   "kind": "klekanice",
+   "x": 13,
+   "y": 32,
+   "wander": 2,
+   "when": "c11"
   }
  ],
  "exits": [
@@ -345,14 +362,36 @@
    "dir": "up"
   },
   {
-   "x": 16,
    "y": 41,
-   "soon": "pole"
+   "to": "pole",
+   "ty": 1,
+   "dir": "down",
+   "first": {
+    "flag": "f_arrive",
+    "scene": "field_arrive"
+   },
+   "need": {
+    "flag": "c11",
+    "say": "Beyond the last tree the air shakes with heat, in December. Every hair on your arms stands up. [Ještě ne|Not yet|ještě=yet · ne=not]."
+   },
+   "x": 16,
+   "tx": 14
   },
   {
-   "x": 17,
    "y": 41,
-   "soon": "pole"
+   "to": "pole",
+   "ty": 1,
+   "dir": "down",
+   "first": {
+    "flag": "f_arrive",
+    "scene": "field_arrive"
+   },
+   "need": {
+    "flag": "c11",
+    "say": "Beyond the last tree the air shakes with heat, in December. Every hair on your arms stands up. [Ještě ne|Not yet|ještě=yet · ne=not]."
+   },
+   "x": 17,
+   "tx": 15
   }
  ],
  "pickups": [

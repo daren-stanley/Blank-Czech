@@ -221,9 +221,9 @@ async function runAct(a) {
 }
 let sceneRunning = false;
 async function runScene(name, from = 0) {
-  if (sceneRunning) return; sceneRunning = true; W.paused = true; layout();
+  if (sceneRunning) return; sceneRunning = true; sceneHist = []; W.paused = true; layout();
   try {
-    const sc = (await loadSealed(sealedName("scenes1")))[name] || (await loadSealed(sealedName("scenes2")))[name] || (await loadSealed(sealedName("scenes3")))[name];
+    const sc = (await loadSealed(sealedName("scenes1")))[name] || (await loadSealed(sealedName("scenes2")))[name] || (await loadSealed(sealedName("scenes3")))[name] || (await loadSealed(sealedName("scenes4")))[name];
     if (!sc._dict) { sc._dict = true; addDict(JSON.stringify(sc), SCENE_SRC[name] || tl("Štědrý den", "Christmas Eve")); }
     for (let k = 0; k < from; k++) placeAct(sc[k]); // a resumed scene: put people back where earlier acts left them
     for (let i = from; i < sc.length; i++) { S.scene = { name, i }; save(); await runAct(sc[i]); }
@@ -233,7 +233,7 @@ async function runScene(name, from = 0) {
     toast(t("The story needs a connection the first time. Reopen the game online.", "Příběh poprvé potřebuje internet. Otevři hru online."), 4000);
     if (name === "opening") S.flags.tip = true;
   }
-  sceneRunning = false; W.paused = false; layout(); hud();
+  sceneRunning = false; sceneHist = null; W.paused = false; layout(); hud();
 }
 
 /* ---------- menu page and dictionary ---------- */

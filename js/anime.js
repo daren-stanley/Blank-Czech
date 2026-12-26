@@ -82,6 +82,12 @@ Object.assign(CAST, {
   starostka: Object.assign({}, CAST.babicka, { hair: "#7a5a6a", eye: "#3a5aa0", skin: "#f6c8a0", top: "#2c4a6a", apron: 0, glasses: 0, age: 0, skirt: "#2c4a6a" }),
   lekarnik: Object.assign({}, CAST.cisnik, { hair: "#8a6a4a", eye: "#2f8a7a", top: "#ffffff", bow: "#2f9a6a", vest: 0, glasses: 1 })
 });
+/* the bus stop and the fields */
+Object.assign(CAST, {
+  ridic: Object.assign({}, CAST.straznik, { hair: "#7a4a2c", eye: "#4a8a5a", top: "#6a3a4a", cap: "#4a2834", bow: "#d8a83a", tash: 0, brow: 2.4 }),
+  sedlak: Object.assign({}, CAST.kaprar, { hair: "#b89a5a", eye: "#5a8ac0", skin: "#e8a878", top: "#e8dcc0", beanie: 0, beard: "#c8a864", vest: "#7a4a2c", apron: 0, stripe: 0, front: CAST.hostinsky.front, shine: CAST.hostinsky.shine, strands: CAST.hostinsky.strands }),
+  polednice: Object.assign({}, CAST.kralovna, { hair: "#f0d47a", eye: "#d88a18", skin: "#fff4e0", top: "#f4ecdc", crown: 0, scarf: 0 })
+});
 CAST.ucitelka = Object.assign({}, CAST.klara, { hair: "#3e2c2a", eye: "#8a5a2a", top: "#6a8a4a", scarf: 0, glasses: 1, skirt: "#5a4a3a" });
 
 /* ---------- a conversation bust ---------- */
@@ -168,7 +174,7 @@ HAIR.klara = HAIR.ucitelka = ["M4 19 Q1 10 5 5 Q8 1 13 1 Q18 1 20 6 Q22 11 20 19
 HAIR.petr = ["M4 16 L3 10 Q3 6 6 5 L4 3 Q8 3 10 1 Q16 -1 19 4 Q22 8 20 16 L18 10 L15 8 L13 11 L11 8 L7 12 L6 11 Z"];
 HAIR.anicka = ["M4 17 Q2 9 6 4 Q12 0 18 4 Q22 9 20 17 L18 10 L15 13 L12.5 9 L10 13 L8 9 L6 13 Z"];
 HAIR.pekarka = HAIR.servirka = HAIR.prodavacka; HAIR.straznik = HAIR.hrackar = HAIR.rybar;
-HAIR.hrdinka = HAIR.hero; HAIR.vavra = HAIR.kaprar = HAIR.rybar;
+HAIR.ridic = HAIR.rybar; HAIR.sedlak = HAIR.hostinsky; HAIR.polednice = HAIR.klara; HAIR.hrdinka = HAIR.hero; HAIR.vavra = HAIR.kaprar = HAIR.rybar;
 HAIR.cisnik = ["M4 16 Q2 7 6 4 Q12 0 18 4 Q22 7 20 16 L18 10 L14 7 L10 11 L5 11 Z"];
 HAIR.lekarnik = HAIR.cisnik;
 HAIR.starostka = HAIR.babicka = ["M4 17 Q2 7 6 4 Q12 1 18 4 Q22 7 20 17 L18 11 L12.5 7 L6 11 Z"];

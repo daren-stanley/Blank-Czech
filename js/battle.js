@@ -22,7 +22,7 @@ function startBattle(kind, onEnd) {
   B = { kind, def, hp: def.hp, atk: def.atk, combo: 0, onEnd, q: null, recent: [], built: [], done: false, shake: 0, flash: 0, hurt: 0, missed: [] };
   W.paused = true; hideGloss();
   $("bName").textContent = def.name; $("bHero").textContent = heroName();
-  $("bTopic").textContent = def.topic === "mix" ? t("practice · all topics", "trénink · všechna témata") : def.topic === "bossmix" ? t("všechna témata · everything so far", "všechna témata") : `${TOPICS[def.topic].cz} · ${TOPICS[def.topic].en}`;
+  $("bTopic").textContent = def.topic === "mix" ? t("practice · all topics", "trénink · všechna témata") : def.topic.startsWith("bossmix") ? t("všechna témata · everything so far", "všechna témata") : `${TOPICS[def.topic].cz} · ${TOPICS[def.topic].en}`;
   $("bPotion").classList.toggle("hidden", !!def.practice);
   $("bHint").classList.toggle("hidden", !!def.practice);
   $("battle").classList.remove("hidden");
@@ -40,6 +40,7 @@ function bBars() {
   $("bHeroHp").classList.toggle("low", S.hp <= S.maxHp * 0.3);
   $("bHpTxt").textContent = d.practice ? t("practice", "trénink") : `${Math.max(0, S.hp)} / ${S.maxHp}`;
   $("bCombo").textContent = B.combo ? "★".repeat(B.combo) : "";
+  if (d.bell) $("bTopic").textContent = `🔔 ${Math.min(d.hp, d.hp - B.hp)} / ${d.hp}`; // each right answer is a stroke of the bell
   $("bPotion").querySelector("span").textContent = S.items.lektvar;
   $("bPotion").disabled = !S.items.lektvar || B.done;
   $("bHint").querySelector("span").textContent = S.items.napoveda || 0;
@@ -105,6 +106,7 @@ function answer(ok, btn) {
     $("bNote").innerHTML = `✗ ${d.practice ? "" : `<b>−${B.atk} ❤</b> · `}${tl("Správně", "Right answer")}: ${cz(esc(q.full))}<br>${q.rule}`;
     speak(q.full);
   }
+  if (ok && d.bell && B.hp > 0) sfx("crystal");
   bBars(); save();
   if (B.hp <= 0) return bGo(NEXT, win);
   if (S.hp <= 0) return bGo(NEXT, lose);
@@ -176,8 +178,8 @@ function useHint() {
     const wrong = shuffle(q.o.filter(o => o !== q.a)).slice(0, q.o.length > 3 ? 2 : 1);
     $("bOpts").querySelectorAll(".opt").forEach(b => { if (wrong.includes(b.textContent)) { b.disabled = true; b.classList.add("gone"); } });
   } else {
-    const need = q.ok[0].replace(/[.?]$/, "").split(" "), left = [...q.tiles.keys()];
-    for (const w of need) { const i = left.findIndex(k => q.tiles[k] === w); if (i >= 0) left.splice(i, 1); }
+    const need = q.ok[0].replace(/[.?!]$/, "").split(" "), left = [...q.tiles.keys()];
+    for (const w of need) { const i = left.findIndex(k => normKey(q.tiles[k]) === normKey(w)); if (i >= 0) left.splice(i, 1); }
     B.gone = left; B.built = B.built.filter(k => !left.includes(k)); drawBuild();
   }
   $("bNote").className = "good"; $("bNote").innerHTML = "💡 " + t("Nápověda! <span class='bEn'>(your turn isn't used)</span>", "Hint! <span class='bEn'>(tah ti zůstává)</span>");
@@ -185,6 +187,7 @@ function useHint() {
 }
 $("bHint").onclick = useHint;
 $("bPotion").onclick = drinkPotion;
+$("bNotes").onclick = () => { if (B) openNotes(B.q && B.q.topic || B.def.topic); };
 $("bFlee").onclick = flee;
 $("bSay").onclick = () => { if (!B || !B.q) return; if (B.answered) speak(B.q.full); else if (B.q.kind === "mc") speak(B.q.cz.replace("___", "…")); };
 

@@ -61,6 +61,22 @@
    "wander": 0,
    "when": "ste_ready",
    "gone": "ste_done"
+  },
+  {
+   "id": "klara",
+   "x": 7,
+   "y": 3,
+   "dir": "left",
+   "wander": 0,
+   "when": "f_done"
+  },
+  {
+   "id": "anicka",
+   "x": 3,
+   "y": 6,
+   "dir": "right",
+   "wander": 1,
+   "when": "f_done"
   }
  ],
  "exits": [

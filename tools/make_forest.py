@@ -101,6 +101,8 @@ monsters = [
     {"kind": "hejkal", "x": 25, "y": 29, "wander": 2},
     {"kind": "hejkal", "x": 7, "y": 31, "wander": 2},
     {"kind": "kralovna", "x": 8, "y": 18, "wander": 0, "boss": True, "when": "bossOpen", "gone": "bossDone"},   # Queen of the Wisps, in the bog
+    {"kind": "klekanice", "x": 16, "y": 34, "wander": 2, "when": "f_home"},   # evening on the road home
+    {"kind": "klekanice", "x": 17, "y": 30, "wander": 2, "when": "f_home"},
 ]
 start = {"x": 14, "y": 1, "dir": "down"}
 for m in monsters + [start]:

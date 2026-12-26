@@ -140,22 +140,24 @@ ACT.queenWin = () => {
 async function bossFight(mo) {
   if (sceneRunning || W.paused) return;
   mo.moving = false;
-  await runScene("queen_pre");
+  const { pre, post } = mo.def;
+  await runScene(pre);
   W.paused = true;
-  startBattle("kralovna", res => {
-    if (res === "win") return runScene("queen_win");
+  startBattle(mo.kind, res => {
+    if (res === "win") return runScene(post);
     if (res === "lose") return wakeAtInn();
     W.paused = false; W.grace = 2; hud(); save(); // you ran away; she waits
   });
 }
-/* a road that leads to a part of the story that is not built yet */
-function roadSoon(ex) {
+/* a road you can't take yet: a line of story, and two steps back */
+function roadShut(ex) {
   W.paused = true;
-  showCard({ t: tl("Do polí", "To the fields"), sub: tl("Druhá část přijde brzy · Part 2 is coming", "Part 2 is coming · Druhá část přijde brzy"), ms: 3200 }).then(() => {
+  startTalk({ name: "", role: "", narrator: true }, [{ s: ex.need.say }], () => {
     const p = W.player; Object.assign(p, { y: ex.y - 2, py: (ex.y - 2) * T, dir: "up", moving: false }); S.y = p.y; S.dir = "up";
     save(); W.paused = false; W.grace = 1;
   });
 }
+Object.assign(MON.kralovna, { pre: "queen_pre", post: "queen_win" });
 
 /* ---------- quests page and word journal ---------- */
 function afterXmasHtml(row) {

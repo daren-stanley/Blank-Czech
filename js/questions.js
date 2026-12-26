@@ -172,13 +172,15 @@ function qVokativ() {
   return mc("vok", fr, `Calling ${nom}: "${fen}"`, voc, shuffle([voc, ...wrong]), `Calling someone takes the vocative: ${rule}.`);
 }
 
+const MIXES = {};
 const QGEN = { byt: qByt, rod: qRod, sloveso: qSloveso, akuz: qAkuz, vok: qVokativ };
 /* a fresh question for a topic, avoiding the last few. "mix" (the training dummy) draws from the first three topics, no build tiles;
    "bossmix" (the Queen of the Wisps) draws from every chapter 1 topic, build tiles included */
 const MIX = ["byt", "rod", "sloveso"], BOSS1 = [...MIX, "akuz", "vok"];
+Object.assign(MIXES, { mix: MIX, bossmix: BOSS1 });
 function makeQuestion(topic, recent) {
   for (let i = 0; i < 30; i++) {
-    const tp = topic === "mix" ? pick(MIX) : topic === "bossmix" ? pick(BOSS1) : topic;
+    const tp = MIXES[topic] ? pick(MIXES[topic]) : topic;
     const q = QGEN[tp]();
     if (topic === "mix" && q.kind === "build") continue;
     const key = q.full;

@@ -177,7 +177,7 @@ def run(p, tag, w, h, lang='cs', names=None, wrong=False, shots=False):
             break
     check(wait_for(page, FREE + ' && S.flags.m_ani', 12), f'{tag}: the part ends'); sh('m13_end')
     check(page.evaluate('W.npcs.some(n => n.id === "anicka")') and page.evaluate('W.mons.length') == 7, f'{tag}: people and monsters are in place')
-    meet(page, 'anicka'); meet(page, 'klara'); meet(page, 'straznik'); meet(page, 'hrackar'); meet(page, 'pekarka'); meet(page, 'holub', shots=f'{tag}_m14' if shots else None)
+    meet(page, 'anicka'); meet(page, 'straznik'); meet(page, 'hrackar'); meet(page, 'pekarka'); meet(page, 'holub', shots=f'{tag}_m14' if shots else None)
     for k in ('rarasek', 'meluzina', 'plivnik'):
         win(page, k, tag)
     put(page, 16, 32, 'down'); page.evaluate('W.mons.forEach(m => m.timer = 99)'); page.wait_for_timeout(500); sh('m15_park')
@@ -185,7 +185,7 @@ def run(p, tag, w, h, lang='cs', names=None, wrong=False, shots=False):
     page.evaluate('S.hp = 1; W.paused = true; startBattle("rarasek", r => { if (r === "lose") wakeAtInn(); })'); page.locator('#bOpts .opt.go').click(); page.evaluate('answer(false)'); page.locator('#bOpts .opt.go').click(); page.wait_for_timeout(80); page.locator('#bOpts .opt.go').click(); page.wait_for_timeout(200)
     check(page.is_visible('#talk') and page.evaluate('W.map.id') == 'kavarna', f'{tag}: fainting wakes you in the café'); talk(page)
     # the road to the fields, and back to the forest
-    page.evaluate('S.x = 16; S.y = 39; S.dir = "down"; W.player = null; loadMap(MAPS.mesto); W.grace = 99'); page.keyboard.down('ArrowDown'); ok = wait_for(page, '!document.getElementById("card").classList.contains("hidden")', 5); page.keyboard.up('ArrowDown'); check(ok, f'{tag}: the fields are for part 2'); wait_for(page, FREE, 6)
+    page.evaluate('S.x = 16; S.y = 39; S.dir = "down"; W.player = null; loadMap(MAPS.mesto); W.grace = 99'); page.keyboard.down('ArrowDown'); ok = wait_for(page, TALKING, 5); page.keyboard.up('ArrowDown'); check(ok, f'{tag}: the road to the fields is not open yet'); talk(page); wait_for(page, FREE, 6)
     page.evaluate('S.x = 16; S.y = 1; S.dir = "up"; W.player = null; loadMap(MAPS.mesto); W.grace = 99'); page.keyboard.down('ArrowUp'); ok = wait_for(page, 'W.map.id === "forest"', 5); page.keyboard.up('ArrowUp'); check(ok, f'{tag}: back up the road to the forest'); wait_for(page, FREE, 4)
     page.evaluate('openMenu()'); page.click('[data-go=mem]'); check(page.locator('[data-mem]').count() == 9, f'{tag}: nine memories to replay'); page.click('[data-go=main]')
     page.click('[data-go=journal]'); page.wait_for_timeout(400); n = page.evaluate('diaryEntries().length'); check(n >= 12, f'{tag}: the diary has new pages ({n})')

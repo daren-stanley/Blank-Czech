@@ -2,11 +2,11 @@
    The story scenes are sealed in story/scenes3.dat, the memories in story/ch2.dat. */
 "use strict";
 const CH1 = 6; // memories in chapter 1; the rest belong to chapter 2
-const inTown = () => !!(W.map && (W.map.id === "mesto" || W.map.id === "kavarna"));
+const inTown = () => !!(W.map && ["mesto", "kavarna", "pole"].includes(W.map.id));
 /* flags that follow from progress: what a recovered memory opens */
 function syncTown() {
   const F = S.flags;
-  for (const n of [7, 8, 9]) if (S.crystals >= n) F["c" + n] = true;
+  for (const n of [7, 8, 9, 10, 11, 12]) if (S.crystals >= n) F["c" + n] = true;
   if (F.m_bread && F.m_toy && F.c8) F.m_fount = true;
   if (F.c9) F.m_ready = true;
 }
@@ -181,10 +181,11 @@ Object.assign(ACT, {
 });
 /* fainted in the town: the café, not the village inn */
 function wakeInTown() {
+  const field = W.map.id === "pole";
   S.hp = S.maxHp; S.x = 3; S.y = 5; S.dir = "up"; loadMap(MAPS.kavarna); hud(); save();
   const n = NPCS.servirka; W.paused = true;
   startTalk({ name: n.name, role: n.role, id: "servirka" }, [
-    { s: "[Strážník vás našel v parku|The policeman found you in the park|strážník=policeman · vás=you (vy, as the object) · našel=found (najít, past, he) · v parku=in the park (locative)]." },
+    { s: field ? "[Sedlák vás našel na poli|The farmer found you in the field|sedlák=farmer · vás=you (vy, as the object) · našel=found (najít, past, he) · na poli=in the field (locative)]." : "[Strážník vás našel v parku|The policeman found you in the park|strážník=policeman · vás=you (vy, as the object) · našel=found (najít, past, he) · v parku=in the park (locative)]." },
     { s: "[Tady máte kakao|Here's some cocoa|tady máte=here you are (vy) · kakao=cocoa (neuter)]. [Je zadarmo|It's free|je=it is · zadarmo=free of charge]." }
   ], () => { W.paused = false; hud(); });
 }
@@ -299,7 +300,8 @@ Object.assign(SCENE_SRC, { town_arrive: tl("Městečko", "The market town"), tow
 
 /* ---------- quests page, journal pictures, phrase list ---------- */
 function townQuestsHtml(row) {
-  const F = S.flags, list = [
+  const F = S.flags; if (F.m_ani) return poleQuestsHtml(row);
+  const list = [
     { ico: "🧭", cz: tl("cesta do kavárny", "the way to the café"), en: t("the way to the café", "cesta do kavárny"), what: t("Ask the policeman by the bridge", "Zeptej se strážníka u mostu"), flag: "m_way" },
     { ico: "☕", cz: tl("kavárna", "the café"), en: t("the café", "kavárna"), what: t("Somebody is waiting inside", "Někdo na tebe čeká uvnitř"), flag: "m_cafe" }];
   if (F.m_cafe) list.push(
@@ -307,7 +309,7 @@ function townQuestsHtml(row) {
     { ico: "🐴", cz: tl("dárek", "a present"), en: t("a present", "dárek"), what: t("Visit the toy maker on the square", "Zajdi za hračkářem na náměstí"), flag: "m_toy" });
   if (F.m_bread && F.m_toy) list.push({ ico: "💎", cz: tl("světlo u kašny", "a light by the fountain"), en: t("a light by the fountain", "světlo u kašny"), what: F.m_fount ? t("Something is glowing on the square", "Na náměstí něco svítí") : t("Use the crystal from the baker first: Menu → Vzpomínky", "Nejdřív použij krystal od pekařky: Menu → Memories"), flag: "c9" });
   if (F.m_ready) list.push({ ico: "❤️", cz: tl("na náměstí", "on the square"), en: t("on the square", "na náměstí"), what: t("Somebody is waiting by the fountain", "Někdo čeká u kašny"), flag: "m_ani" });
-  return `<div class="stat"><span>📖 ${tl("Kapitola 1", "Chapter 1")}</span><b>${t("done", "hotovo")} ✓</b></div><div class="lbl">${t("Kapitola 2 · the market town", "Chapter 2 · městečko")}</div>${list.map(row).join("")}<div class="msg">${F.m_ani ? t("Part 1 of chapter 2 is done. The road to the fields opens in part 2.", "První část kapitoly 2 je hotová. Cesta do polí se otevře ve druhé části.") : F.m_arrive ? t("Tired? The waitress in the café restores your ❤ for 15 Kč.", "Unavení? Servírka v kavárně doplní ❤ za £15.") : ""}</div>`;
+  return `<div class="stat"><span>📖 ${tl("Kapitola 1", "Chapter 1")}</span><b>${t("done", "hotovo")} ✓</b></div><div class="lbl">${t("Kapitola 2 · the market town", "Chapter 2 · městečko")}</div>${list.map(row).join("")}<div class="msg">${F.m_arrive ? t("Tired? The waitress in the café restores your ❤ for 15 Kč.", "Unavení? Servírka v kavárně doplní ❤ za £15.") : ""}</div>`;
 }
 const TOWN_DOODLE = { m_arrive: () => A16.lamp(false).cv, m_cafe: () => ANI.face("servirka").cv, m_bread: () => ANI.face("pekarka").cv, c9: () => MONART.crystal(1).cv, m_ani: () => ANI.face("anicka", "happy").cv };
 function mesDict() {

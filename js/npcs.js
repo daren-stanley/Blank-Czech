@@ -112,7 +112,7 @@ const NPCS = {
   pes: { name: "pes", role: "the inn's dog", animal: "pes", first: [{ s: "[Haf haf|Woof woof|haf=woof – Czech dogs say haf]!" }], again: [["[Haf|Woof]!"]] }
 };
 /* English version: place names on the map */
-const placeName = m => EN ? ({ village: "Lindley", forest: "The forest", hospoda: "The Linden Tree", dum: "Grandma's house", mesto: "The market town", kavarna: "The café" })[m.id] || m.name : m.name;
+const placeName = m => EN ? ({ village: "Lindley", forest: "The forest", hospoda: "The Linden Tree", dum: "Grandma's house", mesto: "The market town", kavarna: "The café", pole: "The fields" })[m.id] || m.name : m.name;
 
 /* ---------- quests: dialogue that depends on progress ---------- */
 const NO_THANKS = { t: "Ne, děkuju.", ok: true, then: [{ s: "[Dobře|OK]. [Na shledanou|Goodbye]!" }] };

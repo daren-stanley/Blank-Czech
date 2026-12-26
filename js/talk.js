@@ -42,7 +42,7 @@ document.addEventListener("pointerdown", e => {
 }, true);
 
 /* ---------- conversation engine ---------- */
-let D = null;
+let D = null, sceneHist = null; // sceneHist: what was said in the earlier acts of a running scene
 /* signs, doors and finds: a small picture in the text box */
 function drawPortrait(fn) {
   const c = $("portrait"), x = c.getContext("2d");
@@ -57,7 +57,8 @@ function faces(mood = "ok", on = "L") {
 }
 /* who: {name, role, portrait(ctx)}; steps: list; onEnd(completed) */
 function startTalk(who, steps, onEnd) {
-  D = { who, speaker: who.id || null, steps: steps.slice(), i: 0, onEnd, newWords: [], heard: new Set(), charm: false };
+  D = { who, speaker: who.id || null, steps: steps.slice(), i: 0, onEnd, newWords: [], heard: new Set(), charm: false, hist: sceneHist || [], live: null };
+  D.at = D.hist.length;
   charmBtn();
   $("tName").textContent = who.name || "";
   $("tRole").textContent = who.role || "";
@@ -80,8 +81,26 @@ function setLine(line, you) {
 }
 function opts(list) {
   $("tOpts").innerHTML = list.map((o, i) => `<button class="opt ${o.go ? "go" : ""}" data-i="${i}">${esc(o.label)}</button>`).join("");
-  D.opts = list; placeTalk();
+  D.opts = list;
+  $("tBack").classList.toggle("hidden", D.at < 1); $("tRow").classList.toggle("q", list.length > 1);
+  placeTalk();
 }
+/* ---------- back: every line shown is kept as it looked, so you can read it again ---------- */
+function remember(mood, on, listen) {
+  D.hist.push({ html: $("tLine").innerHTML, line: D.line, note: $("tNote").innerHTML, who: D.cur || null, mood, on, listen }); D.at = D.hist.length - 1; D.live = null;
+}
+function look(i) {
+  const h = D.hist[i]; if (!h) return;
+  if (!D.live) D.live = D.opts; // the replies wait, in the same order
+  D.at = i; hideGloss();
+  if (h.who && h.who !== D.cur) { setWho(h.who); D.cur = h.who; }
+  D.line = h.line; $("tNote").innerHTML = h.note; $("tNote").className = "";
+  $("tLine").innerHTML = h.html + (D.charm && !h.listen && !h.html.includes('class="trans"') ? transHtml(h.line) : "");
+  faces(h.mood, h.on);
+  if (i === D.hist.length - 1) { const o = D.live; D.live = null; return opts(o); }
+  opts([{ label: NEXT, go: true, fn: () => { sfx("blip"); look(D.at + 1); } }]);
+}
+$("tBack").addEventListener("click", () => { if (!D || D.at < 1) return; sfx("blip"); look(D.at - 1); speak(talkSay(D.line)); });
 $("tOpts").addEventListener("click", e => {
   const b = e.target.closest(".opt"); if (!b || !D) return;
   D.opts[+b.dataset.i].fn();
@@ -102,7 +121,7 @@ $("tCharm").addEventListener("click", () => {
   placeTalk();
 });
 /* what to read aloud: a narrator's English is never spoken, only the Czech chunks in it */
-const talkSay = line => D && D.who && D.who.narrator ? parseLine(line).filter(p => p.cz).map(p => p.cz).join(". ") : czOf(line);
+const talkSay = line => { const said = parseLine(line).filter(p => p.cz); return D && D.who && D.who.narrator || !said.length ? said.map(p => p.cz).join(". ") : czOf(line); };
 $("tSay").addEventListener("click", () => D && speak(talkSay(D.line)));
 $("tSlow").addEventListener("click", () => D && speak(talkSay(D.line), { rate: 0.6 }));
 
@@ -115,17 +134,17 @@ function showStep(you) {
   faces(you ? "happy" : "ok", you ? "LR" : "L");
   if (st.s) {
     setLine(st.s, you); hear(st.s);
-    speak(talkSay(st.s), { queue: !!you });
+    speak(talkSay(st.s), { queue: !!you }); remember(you ? "happy" : "ok", you ? "LR" : "L");
     const last = D.i === D.steps.length - 1;
     opts([{ label: last ? DONE : NEXT, go: true, fn: () => { sfx("blip"); D.i++; showStep(); } }]);
   } else if (st.listen) { // hear it, then pick what you heard; shown as text if the phone has no Czech voice
     $("tLine").innerHTML = `<div class="you">${csVoice ? tl("🔊 Poslouchej…", "🔊 Listen…") : esc(czOf(st.listen))}</div>${t("How much is it?", "Kolik to stojí?")} ${csVoice ? t("Listen, then pick.", "Poslechni si to a vyber.") : ""}`;
     D.line = st.listen;
-    speak(czOf(st.listen), { queue: !!you });
+    speak(czOf(st.listen), { queue: !!you }); remember(you ? "happy" : "ok", you ? "LR" : "L", true);
     opts(shuffle(st.o).map(o => ({ label: o.t, fn: () => choose(st, o) })));
   } else if (st.ask) {
     setLine(st.ask, you); hear(st.ask);
-    speak(talkSay(st.ask), { queue: !!you });
+    speak(talkSay(st.ask), { queue: !!you }); remember(you ? "happy" : "ok", you ? "LR" : "L");
     opts(shuffle(st.o).map(o => ({ label: o.t, fn: () => choose(st, o) })));
   }
 }
@@ -140,7 +159,7 @@ function choose(st, o) {
     sfx("bad"); if (!st.listen) speak(o.t);
     if (D.who.onWrong) D.who.onWrong();
     setLine(o.react, o.t); hear(o.react); speak(talkSay(o.react), { queue: true });
-    $("tNote").innerHTML = o.rule; faces("hm", "L");
+    $("tNote").innerHTML = o.rule; faces("hm", "L"); remember("hm", "L");
     opts([{ label: tl("Zkusit znovu ↺", "Try again ↺"), go: true, fn: () => { sfx("blip"); showStep(); } }]);
   }
 }

@@ -388,3 +388,35 @@ textarea{width:100%;min-height:calc(var(--k)*110px);background:#0b0e16;color:var
 .fonts .fontBtn{margin:0;padding:calc(var(--k)*8px) calc(var(--k)*10px)}
 .fonts .fontBtn small{display:block}.fonts .fontBtn small span+span{display:none!important}
 .fonts .fontBtn b{font-size:calc(var(--fs)*21)}.fonts .fontBtn span{font-size:calc(var(--fs)*17)}
+
+/* ---------- v3.1: back in a conversation; the notebook ---------- */
+#tRow{display:flex;gap:calc(var(--k)*10px);align-items:flex-end;margin-top:auto;padding-top:calc(var(--k)*10px)}
+#tRow #tOpts{flex:1;min-width:0;margin-top:0;padding-top:0}
+#tBack{flex:none;width:calc(var(--k)*76px);text-align:center;font-size:calc(var(--k)*30px);line-height:1;padding:0}
+#tRow.q{flex-direction:column-reverse;align-items:stretch}
+#tRow.q #tOpts{flex:none}
+#tRow.q #tBack{min-height:calc(var(--k)*48px);height:calc(var(--k)*48px);align-self:flex-start}
+.star{flex:none;margin-left:auto;font-size:calc(var(--k)*26px);line-height:1;min-width:calc(var(--k)*74px);min-height:calc(var(--k)*60px)}
+.star.on{color:var(--gold);border-color:var(--gold)}
+.lHead .lTitle{overflow-wrap:anywhere}
+#notes{z-index:15;background:linear-gradient(#1f2638,#0d1018);gap:calc(var(--k)*8px)}
+.nHead{display:flex;justify-content:space-between;align-items:center}
+.nHead .mTitle{margin:0}
+.note summary{list-style:none;cursor:pointer;padding:calc(var(--k)*12px) calc(var(--k)*40px) calc(var(--k)*12px) calc(var(--k)*14px);position:relative;min-height:calc(var(--k)*56px)}
+.note summary::-webkit-details-marker{display:none}
+.note summary::after{content:"▾";position:absolute;right:calc(var(--k)*14px);top:50%;transform:translateY(-50%);color:var(--muted);font-size:calc(var(--k)*22px)}
+.note[open] summary::after{content:"▴"}
+.note summary b{display:block;font-size:calc(var(--fs)*20);color:#cfe2ff}
+.note summary small{font-size:calc(var(--fs)*14);color:var(--muted)}
+.note .lCard{padding-top:0}.note .lCard h3{display:none}
+#notes>.opt{margin-top:auto;position:sticky;bottom:0;flex:none}
+.bActs{gap:calc(var(--k)*6px)}
+#bFlee{flex:1.5}
+/* a starred page glued into the journal */
+.jNote .jDate{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+.jNote .star{background:none;border-color:#c9a670;color:#8a5a20;min-height:calc(var(--k)*50px)}.jNote .star small{color:#7b6a55}
+.jNote h3{margin:calc(var(--k)*4px) 0;font-size:calc(var(--fs)*28);font-weight:400;color:#7a1f1c}
+.jNote p{margin:0 0 8px;font-size:calc(var(--fs)*21);line-height:1.35}
+.jNote .cz,.jNote .lt td,.jNote .ex b{color:#1f4a8c}
+.jNote .lt td,.jNote .lt th{border-color:#c9b48a}.jNote .lt th,.jNote .ex small{color:#6d5f4e}
+.jNote .ex{background:rgba(255,255,255,.4);border-color:#c9b48a}

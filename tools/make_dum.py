@@ -32,7 +32,9 @@ out = {
     "sets": [{"flag": "ste_strom", "at": [[1, 2, "Y"]]}],
     "npcs": [
         {"id": "babicka", "x": 4, "y": 3, "dir": "down", "wander": 0, "when": "ste_ready"},
-        {"id": "horakova", "x": 6, "y": 5, "dir": "left", "wander": 0, "when": "ste_ready", "gone": "ste_done"}],
+        {"id": "horakova", "x": 6, "y": 5, "dir": "left", "wander": 0, "when": "ste_ready", "gone": "ste_done"},
+        {"id": "klara", "x": 7, "y": 3, "dir": "left", "wander": 0, "when": "f_done"},
+        {"id": "anicka", "x": 3, "y": 6, "dir": "right", "wander": 1, "when": "f_done"}],
     "exits": [{"x": 4, "y": 8, "to": "village", "tx": 6, "ty": 8, "dir": "down"},
               {"x": 5, "y": 8, "to": "village", "tx": 6, "ty": 8, "dir": "down"}],
     "items": {

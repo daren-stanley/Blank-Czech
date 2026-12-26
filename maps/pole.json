@@ -1,0 +1,207 @@
+{
+ "id": "pole",
+ "name": "Pole",
+ "theme": "field",
+ "w": 30,
+ "h": 34,
+ "start": {
+  "x": 14,
+  "y": 1,
+  "dir": "down"
+ },
+ "ground": [
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............========........",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "......==========..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "..............==..............",
+  "....======================....",
+  "....======================....",
+  ".....=........==........=.....",
+  ".....=........==........=.....",
+  ".....=........==........=.....",
+  ".....=........==........=.....",
+  ".....=........==........=.....",
+  ".....=........==..............",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "..............................",
+  ".............................."
+ ],
+ "deco": [
+  "iiiiiiiiiiiiii  iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii  iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii  siiiiiiiiiiiii",
+  "iiiiiiiiiiiiii  iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii  iiii   T * iii",
+  "iiiiiiiiiiiiii  iiii      hiii",
+  "iiiiiiiiiiiiii             iii",
+  "iiiiiiiiiiiiii  iiii       iii",
+  "iiih     iiiii  iiii *   h iii",
+  "iii  *   iiiii  iiiiiiiiiiiiii",
+  "iii             iiiiiiiiiiiiii",
+  "iii      iiiii  iiiiiiiiiiiiii",
+  "iii *  * iiiii  iiiiiiiiiiiiii",
+  "iii     biiiii  iiiiiiiiiiiiii",
+  "iiiiiiiiiiiiii  iiiiiiiiiiiiii",
+  "iiiiiiiiiiii      iiiiiiiiiiii",
+  "iiiiiiiiiiiiI     iiiiiiiiiiii",
+  "iiii                      iiii",
+  "iiii                      iiii",
+  "iiiii iiiiii      iiiiii iiiii",
+  "iiiii iiiiii*    *iiiiii iiiii",
+  "iiiii iiiiiiii  iiiiiiii iiiii",
+  "iiiii iiiiiiii  iiiiiiii iiiii",
+  "iiiii iiiiiiii  iii       hiii",
+  "iii       hiii  iii        iii",
+  "iii        iiixiiii  *     iii",
+  "iii     *  iiiiiiii        iii",
+  "iii        iiiiiiii        iii",
+  "iii *        *  *        * iii",
+  "iii        iiiiiiiir  *    iii",
+  "iiir     * iiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+  "iiiiiiiiiiiiiiiiiiiiiiiiiiiiii"
+ ],
+ "buildings": [],
+ "signs": [
+  {
+   "x": 16,
+   "y": 2,
+   "say": "[Pole|The fields|pole=field (neuter)] · [Městečko|The market town|městečko=little town (neuter)] ↑"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "sedlak",
+   "x": 23,
+   "y": 5,
+   "dir": "down",
+   "wander": 0
+  }
+ ],
+ "monsters": [
+  {
+   "kind": "divozenka",
+   "x": 6,
+   "y": 11,
+   "wander": 2
+  },
+  {
+   "kind": "divozenka",
+   "x": 7,
+   "y": 28,
+   "wander": 2
+  },
+  {
+   "kind": "divozenka",
+   "x": 22,
+   "y": 27,
+   "wander": 2
+  },
+  {
+   "kind": "ohnivec",
+   "x": 9,
+   "y": 18,
+   "wander": 2,
+   "when": "c12"
+  },
+  {
+   "kind": "ohnivec",
+   "x": 21,
+   "y": 17,
+   "wander": 2,
+   "when": "c12"
+  },
+  {
+   "kind": "klekanice",
+   "x": 15,
+   "y": 28,
+   "wander": 2,
+   "when": "f_boss"
+  },
+  {
+   "kind": "polednice",
+   "x": 14,
+   "y": 17,
+   "wander": 0,
+   "boss": true,
+   "when": "c12",
+   "gone": "f_boss"
+  }
+ ],
+ "pickups": [
+  {
+   "id": "klobouk",
+   "x": 4,
+   "y": 10,
+   "flag": "f_klobouk",
+   "when": "f_job",
+   "pic": "hat",
+   "done": "fFound",
+   "say": "[Klobouk|A hat|klobouk=hat (masculine)]! [Leží v trávě|It's lying in the grass|leží=lies (ležet · on) · v trávě=in the grass (locative: tráva → trávě)]."
+  },
+  {
+   "id": "vidle",
+   "x": 25,
+   "y": 26,
+   "flag": "f_vidle",
+   "when": "f_job",
+   "pic": "fork",
+   "done": "fFound",
+   "say": "[Vidle|A pitchfork|vidle=pitchfork (always plural in Czech, like scissors)]! [Jsou těžké|It's heavy|jsou=they are (vidle is plural) · těžké=heavy (plural)]."
+  },
+  {
+   "id": "dzban",
+   "x": 4,
+   "y": 27,
+   "flag": "f_dzban",
+   "when": "f_job",
+   "pic": "jug",
+   "done": "fFound",
+   "say": "[Džbán|A jug|džbán=jug (masculine)]! [Něco je uvnitř|There's something inside|něco=something · je=is · uvnitř=inside]."
+  }
+ ],
+ "exits": [
+  {
+   "x": 14,
+   "y": 0,
+   "to": "mesto",
+   "tx": 16,
+   "ty": 40,
+   "dir": "up"
+  },
+  {
+   "x": 15,
+   "y": 0,
+   "to": "mesto",
+   "tx": 17,
+   "ty": 40,
+   "dir": "up"
+  }
+ ],
+ "items": {
+  "i": "[Pšenice|Wheat|pšenice=wheat (feminine)]. [Je vyšší než já|It's taller than me|je=it is · vyšší=taller (vysoký → vyšší) · než já=than me].",
+  "I": "[Boží muka|A wayside shrine|boží muka=wayside shrine (always plural, literally 'God's torments')]. [Lidé tady odpočívají|People rest here|lidé=people · tady=here · odpočívají=they rest (odpočívat · oni)].",
+  "x": "[Strašák|A scarecrow|strašák=scarecrow (strašit = to scare)]. [Nikoho neděsí|He doesn't frighten anyone|nikoho=nobody (accusative) · neděsí=doesn't frighten (a double negative)].",
+  "h": "[Seno|Hay|seno=hay (neuter)]. [Je suché a teplé|It's dry and warm|je=it is · suché=dry · teplé=warm (both neuter, matching seno)]."
+ }
+}

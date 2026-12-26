@@ -1,13 +1,13 @@
 /* Vzpomínky – core: save state, audio (TTS + sound effects), layout, input. */
 "use strict";
-const VERSION = "v3.0";
+const VERSION = "v3.1";
 
 /* ===================== SAVE ===================== */
 const KEY = EN ? "vzp_v2_en" : "vzp_v2", OLD_KEY = "czc_v1";
 const freshSave = () => ({
   v: 2, lang: LANG, names: Object.assign({}, DEFAULT_NAMES), map: "village", x: null, y: null, dir: "down",
   flags: {}, mastery: {}, said: {}, xp: 0,
-  hp: 30, maxHp: 30, lvl: 1, bxp: 0, kc: 0, items: { lektvar: 0, houby: 0, napoveda: 0, kouzlo: 0, krystal: 0 }, crystals: 0, bought: {}, skill: {}, review: {}, defeated: {}, picked: {}, streak: 0, lastDay: null, minutes: 0,
+  hp: 30, maxHp: 30, lvl: 1, bxp: 0, kc: 0, items: { lektvar: 0, houby: 0, napoveda: 0, kouzlo: 0, krystal: 0 }, crystals: 0, bought: {}, fav: [], skill: {}, review: {}, defeated: {}, picked: {}, streak: 0, lastDay: null, minutes: 0,
   settings: { sfx: true, speed: 0.85, fog: true, text: 1, font: null },
   created: Date.now()
 });
@@ -28,7 +28,7 @@ function fixSave() {
   S.settings = Object.assign(f.settings, S.settings || {});
   S.items = Object.assign(f.items, S.items || {});
   S.lang = LANG; setNames(S.names);
-  S.bought = S.bought || {}; S.crystals = S.crystals || 0;
+  S.bought = S.bought || {}; S.fav = Array.isArray(S.fav) ? S.fav : []; S.crystals = S.crystals || 0;
   if (!(S.hp > 0)) S.hp = S.maxHp;
 }
 /* Carry XP, streak, time and phrase mastery over from Czech Championship. */

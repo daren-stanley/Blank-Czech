@@ -120,12 +120,14 @@ npcs = [
     {"id": "hostinsky", "x": 26, "y": 13, "dir": "down", "wander": 1, "gone": "restOpen"},
     {"id": "prodavacka", "x": 24, "y": 19, "dir": "down", "wander": 0},
     {"id": "karel", "x": 7, "y": 18, "dir": "down", "wander": 1},
-    {"id": "rybar", "x": 22, "y": 21, "dir": "down", "wander": 0},
+    {"id": "rybar", "x": 22, "y": 21, "dir": "down", "wander": 0, "gone": "f_done"},
     {"id": "myslivec", "x": 16, "y": 24, "dir": "up", "wander": 0,
      "moved": {"flag": "forestOpen", "x": 17, "y": 24, "dir": "left"}},
     {"id": "kocka", "x": 8, "y": 8, "dir": "down", "wander": 0},
     {"id": "pes", "x": 28, "y": 14, "dir": "down", "wander": 1},
     {"id": "kaprar", "x": 18, "y": 15, "dir": "down", "wander": 0, "when": "ste_start"},   # the carp stall, Christmas Eve only
+    {"id": "klara", "x": 14, "y": 12, "dir": "down", "wander": 0, "when": "f_home", "gone": "f_done"},
+    {"id": "anicka", "x": 13, "y": 13, "dir": "down", "wander": 1, "when": "f_home", "gone": "f_done"},
 ]
 
 # sanity: nothing solid on NPC tiles or start

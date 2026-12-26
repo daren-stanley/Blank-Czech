@@ -86,7 +86,7 @@
   "TTr  u      t               TT",
   "tTt         e               tT",
   "Ttt m    e  t     u      e  Tt",
-  "TTt         e   e         m TT",
+  "TTt         e             m TT",
   "TTttttrettbtt         b     TT",
   "tTttr ttttttts  e           tT",
   "Ttebttttttttt    tttttrttt  Tt",
@@ -180,6 +180,20 @@
    "boss": true,
    "when": "bossOpen",
    "gone": "bossDone"
+  },
+  {
+   "kind": "klekanice",
+   "x": 16,
+   "y": 34,
+   "wander": 2,
+   "when": "f_home"
+  },
+  {
+   "kind": "klekanice",
+   "x": 17,
+   "y": 30,
+   "wander": 2,
+   "when": "f_home"
   }
  ],
  "exits": [

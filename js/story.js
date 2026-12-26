@@ -20,7 +20,7 @@ async function loadChapter(n) {
 }
 /* keep the sealed files in the offline cache without decoding them */
 const sealedName = f => f + (EN ? "en" : "");
-function warmStory() { for (const f of ["diary", ...["ch1", "scenes1", "scenes2", "ch2", "scenes3"].map(sealedName)]) fetch(`story/${f}.dat`).catch(() => {}); }
+function warmStory() { for (const f of ["diary", ...["ch1", "scenes1", "scenes2", "ch2", "scenes3", "scenes4"].map(sealedName)]) fetch(`story/${f}.dat`).catch(() => {}); }
 
 /* ---------- crystal picture ---------- */
 function crystalIcon(canvas) {
@@ -57,13 +57,14 @@ function tableHtml(t) {
   const head = ["", "ends in", "name", "who it is"].includes(t[0][0]);
   return `<table class="lt">${t.map((r, i) => `<tr>${r.map(c => head && i === 0 ? `<th>${esc(c)}</th>` : `<td>${esc(X(c))}</td>`).join("")}</tr>`).join("")}</table>`;
 }
+const cardHtml = c => `<h3>${c.h}</h3><p>${X(c.p)}</p>${c.t ? tableHtml(c.t) : ""}${c.ex ? exHtml(c.ex) : ""}`;
 function drawLesson() {
   const d = L.def, n = d.cards.length, el = $("lesson");
-  const head = `<div class="lHead"><canvas id="lIcon" width="28" height="28"></canvas><div><div class="lNum">${tl("Krystal", "Crystal")} ${L.idx + 1} · ${tl("lekce", "lesson")}</div><div class="lTitle">${esc(X(d.cz))}</div><div class="lEn">${esc(d.en)}</div></div></div>
+  const head = `<div class="lHead"><canvas id="lIcon" width="28" height="28"></canvas><div><div class="lNum">${tl("Krystal", "Crystal")} ${L.idx + 1} · ${tl("lekce", "lesson")}</div><div class="lTitle">${esc(X(d.cz))}</div><div class="lEn">${esc(d.en)}</div></div>${L.card < n ? starBtn(L.idx, L.card) : ""}</div>
     <div class="dots">${Array.from({ length: n + 1 }, (_, i) => `<i class="${i === L.card ? "on" : i < L.card ? "done" : ""}"></i>`).join("")}</div>`;
   if (L.card < n) {
     const c = d.cards[L.card];
-    el.innerHTML = head + `<div class="box lCard"><h3>${c.h}</h3><p>${X(c.p)}</p>${c.t ? tableHtml(c.t) : ""}${c.ex ? exHtml(c.ex) : ""}</div>
+    el.innerHTML = head + `<div class="box lCard">${cardHtml(c)}</div>
       <div class="lNav"><button class="opt" id="lBack">${L.card ? BACK : t("✕ Later", "✕ Později")}</button><button class="opt go" id="lNext">${NEXT}</button></div>`;
     $("lBack").onclick = () => { sfx("blip"); if (L.card) { L.card--; drawLesson(); } else closeLesson(); };
     $("lNext").onclick = () => { sfx("blip"); L.card++; drawLesson(); };
@@ -121,7 +122,8 @@ async function showMemory(idx, fresh) {
 function gainQuiet(cz, n) { const k = normKey(cz); S.mastery[k] = Math.min(5, Math.round(((S.mastery[k] || 0) + n) * 100) / 100); }
 $("lesson").addEventListener("click", e => {
   const c = e.target.closest(".ck"); if (c) return showGloss(c);
-  const ex = e.target.closest(".ex"); if (ex) speak(ex.dataset.say);
+  const ex = e.target.closest(".ex"); if (ex) return speak(ex.dataset.say);
+  const st = e.target.closest(".star"); if (st) toggleStar(st);
 });
 function lessonKey(k) {
   if (!L && $("lesson").classList.contains("hidden")) return false;
@@ -149,7 +151,7 @@ function buildDict() {
   addDict(String(giveSword), NPCS.karel.name);
   addDict(String(wakeAtInn), NPCS.hostinsky.name);
   addDict(String(shopSteps) + String(buyItem), NPCS.prodavacka.name);
-  for (const m of Object.values(MAPS)) addDict(JSON.stringify([m.signs, m.items, m.buildings.map(b => b.door_say)]), placeName(m));
-  dishDict(); steDict(); kapDict(); mesDict();
+  for (const m of Object.values(MAPS)) addDict(JSON.stringify([m.signs, m.items, m.buildings.map(b => b.door_say), (m.pickups || []).map(p => p.say || "")]), placeName(m));
+  dishDict(); steDict(); kapDict(); mesDict(); poleDict();
   addDict(String(thingAt) + String(pickMushroom) + String(pickUp), tl("Kolem · around you", "Around you · kolem"));
 }

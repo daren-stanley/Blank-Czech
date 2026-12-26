@@ -105,9 +105,10 @@ npcs = [
     {"id": "straznik", "x": 15, "y": 20, "dir": "down", "wander": 0},
     {"id": "pekarka", "x": 6, "y": 14, "dir": "down", "wander": 0},
     {"id": "hrackar", "x": 20, "y": 18, "dir": "down", "wander": 0},
-    {"id": "klara", "x": 19, "y": 15, "dir": "left", "wander": 0, "when": "m_ready"},
-    {"id": "anicka", "x": 16, "y": 17, "dir": "up", "wander": 1, "when": "m_ani"},
+    {"id": "klara", "x": 19, "y": 15, "dir": "left", "wander": 0, "when": "m_ready", "gone": "f_home"},
+    {"id": "anicka", "x": 16, "y": 17, "dir": "up", "wander": 1, "when": "m_ani", "gone": "f_home"},
     {"id": "holub", "x": 12, "y": 14, "dir": "down", "wander": 2},
+    {"id": "ridic", "x": 21, "y": 2, "dir": "down", "wander": 0, "when": "m_ani"},
 ]
 monsters = [
     {"kind": "rarasek", "x": 11, "y": 32, "wander": 2},
@@ -117,6 +118,7 @@ monsters = [
     {"kind": "meluzina", "x": 28, "y": 30, "wander": 2, "when": "c8"},
     {"kind": "plivnik", "x": 11, "y": 36, "wander": 2, "when": "c9"},
     {"kind": "plivnik", "x": 22, "y": 36, "wander": 2, "when": "c9"},
+    {"kind": "klekanice", "x": 13, "y": 32, "wander": 2, "when": "c11"},
 ]
 start = {"x": 16, "y": 1, "dir": "down"}
 for m in monsters + npcs + [start]:
@@ -140,12 +142,15 @@ bad += [s for s in signs if not near(s["x"], s["y"])] + [b["id"] for b in buildi
 bad += [p for p in [(16, 0), (16, 41), (17, 41)] if p not in seen]
 assert not bad, f"unreachable: {bad}"
 
+# the fields: open once the third-last lesson of the chapter is done; the first time, a scene
+SOUTH = {"y": 41, "to": "pole", "ty": 1, "dir": "down", "first": {"flag": "f_arrive", "scene": "field_arrive"},
+         "need": {"flag": "c11", "say": "Beyond the last tree the air shakes with heat, in December. Every hair on your arms stands up. [Ještě ne|Not yet|ještě=yet · ne=not]."}}
 mesto = {
     "id": "mesto", "name": "Městečko", "w": W, "h": H, "start": start,
     "ground": [''.join(r) for r in ground], "deco": [''.join(r) for r in deco],
     "buildings": buildings, "signs": signs, "npcs": npcs, "monsters": monsters,
     "exits": [{"x": 16, "y": 0, "to": "forest", "tx": 14, "ty": 38, "dir": "up"}, {"x": 17, "y": 0, "to": "forest", "tx": 15, "ty": 38, "dir": "up"},
-              {"x": 16, "y": 41, "soon": "pole"}, {"x": 17, "y": 41, "soon": "pole"}],   # the fields are not built yet
+              {**SOUTH, "x": 16, "tx": 14}, {**SOUTH, "x": 17, "tx": 15}],
     "pickups": [{"id": "krystal9", "x": 17, "y": 15, "flag": "krystal9", "item": "krystal", "when": "m_fount", "use": True}],
     "items": {
         "V": "[Kašna|The fountain|kašna=town fountain (feminine)]. [Voda nikdy nespí|Water never sleeps|voda=water · nikdy=never · nespí=doesn't sleep (a double negative is normal in Czech)].",
